@@ -1,0 +1,34 @@
+# One Life · versão final (app)
+
+App web instalável (PWA) para iPhone, iPad e Mac, sincronizado pelo Supabase e hospedado no Vercel. Custo R$ 0 nos planos gratuitos.
+
+## Arquivos
+
+| Arquivo | Para quê |
+|---|---|
+| `index.html` | O app inteiro |
+| `config.js` | Endereço e chave pública do Supabase (preencher uma vez) |
+| `sw.js` | Faz o app abrir sem internet e se atualizar sozinho |
+| `manifest.webmanifest` + `icons/` | Nome e ícone na tela de início |
+| `supabase.sql` | Cria a tabela e as regras de segurança no Supabase |
+| `vercel.json` | Evita que o navegador segure versões antigas do app |
+
+## Como a sincronização funciona
+
+- Cada parte dos dados (tarefas, metas, projetos, hábitos, sono, treinos…) é uma linha na tabela `onelife_kv`. Fotos de capa ficam em linhas separadas.
+- Ao salvar, só as partes alteradas sobem (~1 s depois). Os outros aparelhos recebem um aviso em tempo real e baixam o que mudou. Ao voltar para o app, ele também confere se há novidades.
+- Sem internet o app funciona normalmente com os dados do aparelho; as alterações sobem quando a conexão volta.
+- Num aparelho novo, depois do login, os dados da nuvem substituem os do aparelho.
+- Conflito: se a mesma parte (ex.: tarefas) for alterada em dois aparelhos sem internet, vale a última enviada.
+- Segurança: só a conta criada no Supabase entra; as regras do banco (RLS) só deixam cada conta ler as próprias linhas.
+
+## Publicar uma nova versão
+
+```
+cd "One Life/app"
+npx vercel deploy --prod
+```
+
+## Backup
+
+Ajustes › Baixar backup gera um arquivo `.json` com tudo. Ajustes › Restaurar backup volta esse arquivo (e sincroniza para todos os aparelhos).
