@@ -1,6 +1,6 @@
 # One Life · versão final (app)
 
-App web instalável (PWA) para iPhone, iPad e Mac, sincronizado pelo Supabase e hospedado no Vercel. Custo R$ 0 nos planos gratuitos.
+App web instalável (PWA) para iPhone, iPad e Mac, sincronizado pelo Supabase e hospedado no GitHub Pages: https://cabonatte.github.io/one-life/ Custo R$ 0 nos planos gratuitos.
 
 ## Arquivos
 
@@ -26,8 +26,13 @@ App web instalável (PWA) para iPhone, iPad e Mac, sincronizado pelo Supabase e 
 
 ```
 cd "One Life/app"
-npx vercel deploy --prod
+git add -A && git commit -m "descrição" && git push
 ```
+O GitHub Pages atualiza em ~1 minuto; os aparelhos pegam a versão nova ao reabrir o app (às vezes na segunda abertura).
+
+## Dados pessoais
+
+Nenhum dado pessoal fica neste código (o repositório é público). Os dados ficam só no Supabase, protegidos pelo login. Os dados iniciais vindos do Notion estão em `One Life/dados-iniciais/` (fora do repositório) e são importados uma vez pelo app.
 
 ## Backup
 
