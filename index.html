@@ -688,6 +688,30 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .bm small{display:block;font-size:10.5px;color:var(--muted)}
 .spark{width:100%;height:44px;display:block}
 .dimp{justify-content:flex-start;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.htop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 14px}
+.hring{position:relative;width:120px;height:120px}
+.hring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hring circle{fill:none;stroke-width:7}.hring .bg{stroke:var(--track)}.hring .fg{stroke:var(--accent);stroke-linecap:round}
+.hring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.hring b{font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+.hring span{font-size:11px;color:var(--muted)}
+.hring small{font-size:10px;color:var(--muted);margin-top:3px}
+.hkv{display:grid;grid-template-columns:auto auto;gap:6px 14px;margin:0;font-size:12.5px;justify-content:start}
+.hkv dt{color:var(--muted)}.hkv dd{margin:0;font-variant-numeric:tabular-nums}
+.lnk{color:var(--accent);font-size:inherit}
+.hq4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:4px}
+.hq4>div{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;min-width:0;border-left:1px solid var(--line);padding:0 4px}
+.hq4>div:first-child{border-left:0}
+.hq4 span{font-size:15px}.hq4 small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hq4 b{font-weight:400;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hq4 b em,.hmac b em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.hmacs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.hmac{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hmac span{font-size:11.5px}.hmac b{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.hmac small{font-size:10px;color:var(--muted)}
+.hbar{display:block;height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:3px}
+@media (max-width:380px){.htop{grid-template-columns:100px minmax(0,1fr)}.hring{width:100px;height:100px}.hq4 b em{display:none}}
 .lsrow{display:grid;grid-template-columns:110px 34px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .lsrow b{font-weight:500;font-size:12.5px}
 .lsrow small{grid-column:1/-1;font-size:11px;color:var(--muted)}
@@ -731,7 +755,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v11 · 05/12/2026';
+const APP_VERSION = 'v12 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1904,7 +1928,8 @@ V.treinos = () => {
     </div>
   </div>`;
 };
-V.evolucao = () => {
+V.evolucao = () => `<section class="dcard" style="margin-bottom:30px"><h2 class="label">Nutrição & bioimpedância <span class="r"><button class="add sm" data-xedit="bgoal|">Meta de peso</button></span></h2>${healthDetail()}</section>` + evoBody();
+const evoBody = () => {
   const B = S.body, last = B[B.length-1], first = B[0];
   if(!B.length) return `<p class="empty">Nenhuma medida ainda. ${addBtn('body','','Registrar primeira medida',1)}</p>`;
   const gk = r => r.peso*r.g/100, mm = r => r.peso-gk(r);
@@ -1990,6 +2015,72 @@ function miniBars(vals, goal, max, labels, fmtv=v=>v||''){
 function parseMoney(s){ s=String(s||'').replace(/[R$\s]/g,''); if(!s) return 0; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/\.\d{3}$/.test(s)) s=s.replace(/\./g,''); return parseFloat(s)||0; }
 const brl0 = v => 'R$ '+Math.round(+v||0).toLocaleString('pt-BR');
 
+const wspark = (B,h=44) => { if(B.length<2) return ''; const L8=B.slice(-10), ps=L8.map(x=>x.peso), lo=Math.min(...ps)-0.3, hi=Math.max(...ps)+0.3;
+  const X=i=>6+i*188/Math.max(1,L8.length-1), Y=v=>6+(hi-v)/(hi-lo)*(h-16);
+  return `<svg class="spark" viewBox="0 0 200 ${h}" style="height:${h}px" role="img" aria-label="Peso nas últimas medições"><polyline points="${L8.map((x,i)=>X(i).toFixed(1)+','+Y(x.peso).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>${L8.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.peso).toFixed(1)}" r="${i===L8.length-1?3.2:2.2}" fill="${i===L8.length-1?'var(--accent)':'var(--bg)'}" stroke="var(--accent)" stroke-width="1.2"><title>${fmt(x.d)} · ${nf(x.peso)} kg</title></circle>`).join('')}</svg>`; };
+const hrs = h => { const m=Math.round(h*60); return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''); };
+/* card resumido de saúde no painel */
+function healthMini(){
+  const B = S.body, first = B[0], last = B[B.length-1], tgt = BGP(), g = NG(), r = nday(TODAY)||{}, sl = S.sleep[TODAY];
+  let top;
+  if(last){ const pr = tgt && first.peso!==tgt ? pctOf(first.peso-last.peso, first.peso-tgt) : 0, C = 2*Math.PI*42;
+    top = `<div class="htop"><div class="hring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="${(C*pr/100).toFixed(1)} ${C.toFixed(1)}"/></svg>
+        <div><b>${nf(last.peso)}</b><span>kg</span>${tgt?`<small>${last.peso>tgt?'−'+nf(last.peso-tgt)+' kg<br>para a meta':'meta atingida'}</small>`:''}</div></div>
+      <dl class="hkv"><dt>Início</dt><dd>${nf(first.peso)} kg</dd><dt>Atual</dt><dd>${nf(last.peso)} kg</dd><dt>Meta</dt><dd>${tgt?`<button class="lnk" data-xedit="bgoal|">${nf(tgt)} kg</button>`:'<button class="add sm" data-xedit="bgoal|">Definir</button>'}</dd></dl></div>`;
+  } else top = `<p class="empty">Sem medições ainda. <button class="add sm" data-add="body" data-ctx="">Registrar</button></p>`;
+  const ag = r.agua||0;
+  const q4 = [['💧','Água', ag?`${nf(ag/1000)}<em> / ${nf(g.agua/1000)} L</em>`:'—'],['👟','Passos', r.passos?Math.round(r.passos).toLocaleString('pt-BR'):'—'],
+    ['🌙','Sono', sl?hrs(sl.h):'—'],['🔥','Calorias', r.kcal?Math.round(r.kcal).toLocaleString('pt-BR')+`<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`:'—']];
+  const days = last7(), logged = days.filter(d=>(nday(d)||{}).kcal);
+  const MAC = [['Carboidrato','c','var(--c-fin)',0],['Gordura','g','var(--c-self)',0],['Proteína','p','var(--warn)',1]];
+  const mac = MAC.map(([l,k,c,isMin])=>{ const vs=logged.map(d=>+nday(d)[k]||0), avg=vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):0, G=g[k]||0;
+    const hit = G ? vs.filter(v=>isMin ? v>=G*0.9 : v<=G*1.1 && v>0).length : 0;
+    return `<div class="hmac"><span>${l}</span><b>${vs.length?avg:'—'} g<em> / ${G||'—'}</em></b><i class="hbar"><i style="width:${pctOf(avg,G)}%;background:${c}"></i></i><small>${hit}/7 dias na meta</small></div>`; }).join('');
+  return `${top}
+    <div class="hq4">${q4.map(([i,l,v])=>`<div><span aria-hidden="true">${i}</span><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+    <div class="slot"><span>Macros da semana</span><span class="meta">média de ${logged.length} dia${logged.length===1?'':'s'} registrado${logged.length===1?'':'s'}</span></div>
+    <div class="hmacs">${mac}</div>
+    ${B.length>1?`<div class="slot"><span>Peso · últimas medições</span><span class="meta">${fmt(B[Math.max(0,B.length-10)].d)} → ${fmt(last.d)}</span></div>${wspark(B,60)}`:''}
+    <div class="btns" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="add" data-xedit="nutri|${TODAY}">Registrar dia</button><a class="add sm" href="#area-health-evolucao">Ver detalhes</a></div>`;
+}
+function bodyGoalForm(){
+  const bg = S.bodyGoal||{};
+  return `<h2 id="mtitle">Meta de peso</h2><form class="form" id="f-bgoal">
+    <label>Peso meta (kg)<input id="dbg-p" type="number" step="0.1" min="30" value="${bg.peso||''}" required></label>
+    <label>Descrição (opcional)<input id="dbg-t" value="${esc(bg.txt||'')}" placeholder="Ex.: 58 kg com 23% de gordura"></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function healthDetail(){
+  const nT = nday(TODAY), g = NG(), nOkN = last7(addDays(TODAY,-1)).filter(d=>nOk(nday(d))).length;
+  const r = nT||{}, mac = [['Proteína','p','g'],['Carboidrato','c','g'],['Gordura','g','g'],['Fibra','fib','g']], st = r.passos;
+  const B = S.body, b1 = B[B.length-1], b0 = B[B.length-2];
+  const dlt = (k,goodDown) => { if(!b1||!b0||b1[k]==null||b0[k]==null) return ''; const v=b1[k]-b0[k]; if(Math.abs(v)<0.05) return '<small>=</small>'; const good = goodDown ? v<0 : v>0;
+    return `<small class="${good?'ok':'warn'}">${v>0?'▲':'▼'} ${nf(Math.abs(v))}</small>`; };
+  const bm = (lab,k,u,goodDown) => `<div class="bm"><span>${lab}</span><b>${b1&&b1[k]!=null?nf(b1[k],k==='visc'?0:1):'—'}<em>${u}</em></b>${dlt(k,goodDown)}</div>`;
+  const kc7 = last7().map(d=>Math.round((nday(d)||{}).kcal||0));
+  const ag = r.agua||0;
+  return `<div class="dhealth">
+      <div>
+        <div class="slot"><span>Nutrição hoje${r.src?` · ${r.src==='mfp'?'MyFitnessPal':r.src==='atalho'?'via Atalho':'manual'}`:''}</span><span><button class="add sm" data-xedit="nutri|${TODAY}">${nT?'Editar':'Registrar'}</button></span></div>
+        <div class="dbig"><b>${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}</b><span>de ${g.kcal.toLocaleString('pt-BR')} kcal${r.kcal?` · ${r.kcal>g.kcal?'+':''}${Math.round(r.kcal-g.kcal)}`:''}</span></div>${bar(pctOf(r.kcal||0,g.kcal))}
+        <div class="dmac">${mac.map(([l,k,u])=>`<div><span>${l}</span>${bar(g[k]?pctOf(r[k]||0,g[k]):0)}<small>${r[k]!=null?Math.round(r[k]):'—'}${g[k]?' / '+g[k]:''} ${u}</small></div>`).join('')}
+          <div><span>Passos 👟</span>${bar(pctOf(st||0,10000))}<small>${st?Math.round(st).toLocaleString('pt-BR'):'—'}</small></div>
+          <div><span>Água 💧</span>${bar(pctOf(ag,g.agua))}<small>${ag?nf(ag/1000):'—'} / ${nf(g.agua/1000)} L</small></div></div>
+        <div class="slot"><span>Calorias · 7 dias</span><span class="meta">${nOkN}/7 na meta</span></div>
+        ${miniBars(kc7, g.kcal, 0, last7().map((d,i)=>i===6?'hoje':DAYN[pd(d).getDay()]), v=>v?String(v):'')}
+      </div>
+      <div>
+        <div class="slot"><span>Bioimpedância${b1?' · '+fmt(b1.d):''}</span><span><button class="add sm" data-add="body" data-ctx="">Registrar</button></span></div>
+        ${b1?`<div class="bms">${bm('Peso','peso',' kg',1)}${bm('Gordura','g','%',1)}${bm('Músculo','mus',' kg',0)}${bm('Visceral','visc','',1)}${bm('Água','agua','%',0)}
+            <div class="bm"><span>Massa magra</span><b>${nf(b1.peso-b1.peso*b1.g/100)}<em> kg</em></b></div></div>
+          ${B.length>1?`${wspark(B)}
+            <p class="meta">peso nas últimas ${Math.min(8,B.length)} medições</p>`:''}`
+          :'<p class="empty">Nenhuma medição ainda. Registre a bioimpedância 1x por semana.</p>'}
+      </div></div>
+    <div class="btns dimp"><label class="add" style="cursor:pointer">Importar MyFitnessPal (.csv)<input type="file" accept=".csv,text/csv" data-mfp="1" hidden></label><button class="add sm" data-xedit="mfp|">Como trazer do MyFitnessPal</button><button class="add sm" data-xedit="ngoal|">Metas de nutrição</button></div>`;
+
+}
+
 V.painel = () => {
   const ws = monday(TODAY), wdays = [...Array(7)].map((_,i)=>addDays(ws,i)), wk7 = last7();
   const P = lifeParts(), L = lifeScore(P);
@@ -2054,35 +2145,6 @@ V.painel = () => {
   const dsl = `<div class="dsleep"><span>💤 Como dormi<small>${sr?`${nf(sh)}h · qualidade ${sq||'—'}/5`:'registre ao acordar'}</small></span><div class="sleepctl"><button data-sleeph="-0.5" data-sd="${TODAY}" aria-label="Menos meia hora">−</button><span>${sh}h</span><button data-sleeph="0.5" data-sd="${TODAY}" aria-label="Mais meia hora">+</button><span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${TODAY}" class="${n<=sq?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></div>`;
   const hhC = `${dsl}<ul class="tl">${hh.map(h=>habBlock(h,{compact:true})).join('')}</ul>${hh.length?'':'<p class="meta" style="white-space:normal">Nenhum hábito da área Saúde hoje. Na Rotina, ✎ › Área = Health.</p>'}`;
 
-  /* saúde · visão geral */
-  const r = nT||{}, mac = [['Proteína','p','g'],['Carboidrato','c','g'],['Gordura','g','g'],['Fibra','fib','g']];
-  const B = S.body, b1 = B[B.length-1], b0 = B[B.length-2];
-  const dlt = (k,goodDown) => { if(!b1||!b0||b1[k]==null||b0[k]==null) return ''; const v=b1[k]-b0[k]; if(Math.abs(v)<0.05) return '<small>=</small>'; const good = goodDown ? v<0 : v>0;
-    return `<small class="${good?'ok':'warn'}">${v>0?'▲':'▼'} ${nf(Math.abs(v))}</small>`; };
-  const bm = (lab,k,u,goodDown) => `<div class="bm"><span>${lab}</span><b>${b1&&b1[k]!=null?nf(b1[k],k==='visc'?0:1):'—'}<em>${u}</em></b>${dlt(k,goodDown)}</div>`;
-  const kc7 = last7().map(d=>Math.round((nday(d)||{}).kcal||0));
-  const ag = r.agua||0;
-  const healthC = `<div class="dhealth">
-      <div>
-        <div class="slot"><span>Nutrição hoje${r.src?` · ${r.src==='mfp'?'MyFitnessPal':r.src==='atalho'?'via Atalho':'manual'}`:''}</span><span><button class="add sm" data-xedit="nutri|${TODAY}">${nT?'Editar':'Registrar'}</button></span></div>
-        <div class="dbig"><b>${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}</b><span>de ${g.kcal.toLocaleString('pt-BR')} kcal${r.kcal?` · ${r.kcal>g.kcal?'+':''}${Math.round(r.kcal-g.kcal)}`:''}</span></div>${bar(pctOf(r.kcal||0,g.kcal))}
-        <div class="dmac">${mac.map(([l,k,u])=>`<div><span>${l}</span>${bar(g[k]?pctOf(r[k]||0,g[k]):0)}<small>${r[k]!=null?Math.round(r[k]):'—'}${g[k]?' / '+g[k]:''} ${u}</small></div>`).join('')}
-          <div><span>Água 💧</span>${bar(pctOf(ag,g.agua))}<small>${ag?nf(ag/1000):'—'} / ${nf(g.agua/1000)} L</small></div></div>
-        <div class="slot"><span>Calorias · 7 dias</span><span class="meta">${nOkN}/7 na meta</span></div>
-        ${miniBars(kc7, g.kcal, 0, last7().map((d,i)=>i===6?'hoje':DAYN[pd(d).getDay()]), v=>v?String(v):'')}
-      </div>
-      <div>
-        <div class="slot"><span>Bioimpedância${b1?' · '+fmt(b1.d):''}</span><span><button class="add sm" data-add="body" data-ctx="">Registrar</button></span></div>
-        ${b1?`<div class="bms">${bm('Peso','peso',' kg',1)}${bm('Gordura','g','%',1)}${bm('Músculo','mus',' kg',0)}${bm('Visceral','visc','',1)}${bm('Água','agua','%',0)}
-            <div class="bm"><span>Massa magra</span><b>${nf(b1.peso-b1.peso*b1.g/100)}<em> kg</em></b></div></div>
-          ${B.length>1?`<svg class="spark" viewBox="0 0 200 44" role="img" aria-label="Peso nas últimas medições">${(()=>{ const L8=B.slice(-8), ps=L8.map(x=>x.peso), lo=Math.min(...ps)-0.3, hi=Math.max(...ps)+0.3;
-              const X=i=>4+i*192/Math.max(1,L8.length-1), Y=v=>4+(hi-v)/(hi-lo)*34;
-              return `<polyline points="${L8.map((x,i)=>X(i).toFixed(1)+','+Y(x.peso).toFixed(1)).join(' ')}" fill="none" stroke="var(--fg)" stroke-width="1.3"/>${L8.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.peso).toFixed(1)}" r="${i===L8.length-1?3:1.8}" fill="${i===L8.length-1?'var(--accent)':'var(--fg)'}"/>`).join('')}`; })()}</svg>
-            <p class="meta">peso nas últimas ${Math.min(8,B.length)} medições · <a href="#area-health-evolucao">ver evolução</a></p>`:''}`
-          :'<p class="empty">Nenhuma medição ainda. Registre a bioimpedância 1x por semana.</p>'}
-      </div></div>
-    <div class="btns dimp"><label class="add" style="cursor:pointer">Importar MyFitnessPal (.csv)<input type="file" accept=".csv,text/csv" data-mfp="1" hidden></label><button class="add sm" data-xedit="mfp|">Como trazer do MyFitnessPal</button><button class="add sm" data-xedit="ngoal|">Metas de nutrição</button></div>`;
-
   const vbC = S.vision ? `<a href="#metas"><img class="vbimg" src="${S.vision}" alt="Meu vision board"></a>`
     : `<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b></label>`;
 
@@ -2100,7 +2162,7 @@ V.painel = () => {
     ${dcard('Metas principais', '<a class="add sm" href="#metas">Todas</a>', goalsC)}
     ${dcard('Plano de hoje', '<a class="add sm" href="#hoje">Abrir dia</a>', todayC)}
     ${dcard('Semana '+isoWeek(TODAY), '<a class="add sm" href="#semana">Abrir semana</a>', weekC)}
-    ${dcard('Saúde · visão geral', '<a class="add sm" href="#area-health">Área</a>', healthC, 'w2')}
+    ${dcard('Saúde', '<a class="add sm" href="#area-health-evolucao">Detalhes</a>', healthMini())}
     ${dcard('Saúde · hábitos de hoje', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
     ${dcard('Estudo', `<button class="add sm" data-xedit="sgoal|">Meta ${SG()}h/sem ✎</button>`, studyC)}
     ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
@@ -2117,6 +2179,7 @@ function nutriForm(d){
     <div class="two">${f('dn-k','Calorias (kcal)','kcal')}${f('dn-a','Água (ml)','agua','50')}</div>
     <div class="two">${f('dn-p','Proteína (g)','p','0.1')}${f('dn-c','Carboidrato (g)','c','0.1')}</div>
     <div class="two">${f('dn-g','Gordura (g)','g','0.1')}${f('dn-f','Fibra (g)','fib','0.1')}</div>
+    ${f('dn-s','Passos','passos','100')}
     <p class="pcap">Os totais do dia como aparecem no MyFitnessPal (Nutrição › Diário).</p>
     <div class="btns">${nday(d)?`<button type="button" class="ghost" data-xdel="nutri|${d}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
@@ -2154,7 +2217,7 @@ function finForm(){
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
 function mfpHelp(){
-  const url = location.origin + location.pathname + '#nutri?kcal=1800&p=120&c=150&g=60&fib=25&agua=2000';
+  const url = location.origin + location.pathname + '#nutri?kcal=1800&p=120&c=150&g=60&fib=25&agua=2000&passos=8000';
   return `<h2 id="mtitle">Trazer dados do MyFitnessPal</h2>
     <div class="slot" style="margin-top:0"><span>Opção 1 · arquivo (vários dias de uma vez)</span></div>
     <ol class="rules"><li>No MyFitnessPal (Premium): Mais › Configurações › Exportar dados. Chega um .zip por e-mail.</li>
@@ -2162,7 +2225,7 @@ function mfpHelp(){
       <li>Aqui no painel: <b>Importar MyFitnessPal (.csv)</b>. Calorias, proteína, carboidrato, gordura e fibra entram por dia. Dias repetidos são atualizados.</li></ol>
     <div class="slot"><span>Opção 2 · automático todo dia, pelo Apple Saúde</span></div>
     <ol class="rules"><li>No MyFitnessPal: Mais › Apps e dispositivos › Apple Saúde, e permita escrever Nutrição e Água.</li>
-      <li>No app <b>Atalhos</b>, crie um atalho que, para cada item (Energia alimentar, Proteína, Carboidratos, Gordura total, Fibra, Água), faz <i>Buscar amostras de Saúde</i> de hoje e <i>Calcular estatísticas › Soma</i>.</li>
+      <li>No app <b>Atalhos</b>, crie um atalho que, para cada item (Energia alimentar, Proteína, Carboidratos, Gordura total, Fibra, Água, Passos), faz <i>Buscar amostras de Saúde</i> de hoje e <i>Calcular estatísticas › Soma</i>.</li>
       <li>No fim, <i>Abrir URL</i> com os totais no lugar dos números deste modelo:<br><code class="url">${esc(url)}</code></li>
       <li>Em Atalhos › Automação, rode todo dia às 22h. O link abre o One Life e grava o dia.</li></ol>
     <p class="meta" style="white-space:normal">O link abre no Safari, então entre na sua conta lá uma vez para os dados irem para a nuvem. A bioimpedância continua no botão Registrar (1x por semana).</p>
@@ -2198,13 +2261,13 @@ function importMFP(txt){
     if(iA>=0 && t.agua) o.agua = Math.round(t.agua); o.src='mfp'; S.nutri[d]=o; });
   return Object.keys(T).length;
 }
-/* link do Atalho: #nutri?d=AAAA-MM-DD&kcal=..&p=..&c=..&g=..&fib=..&agua=.. */
+/* link do Atalho: #nutri?d=AAAA-MM-DD&kcal=..&p=..&c=..&g=..&fib=..&agua=..&passos=.. */
 function importNutriURL(qs){
   const p = new URLSearchParams(qs), d = /^\d{4}-\d{2}-\d{2}$/.test(p.get('d')||'') ? p.get('d') : TODAY;
   const r = {...(nday(d)||{})}; let n = 0;
-  ['kcal','p','c','g','fib','agua'].forEach(k=>{ let s = p.get(k); if(s==null || !String(s).trim()) return;
+  ['kcal','p','c','g','fib','agua','passos'].forEach(k=>{ let s = p.get(k); if(s==null || !String(s).trim()) return;
     s = String(s).trim(); if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); let v = parseFloat(s); if(!isFinite(v) || v<0) return;
-    if(k==='agua' && v<20) v = v*1000; r[k] = k==='kcal'||k==='agua' ? Math.round(v) : Math.round(v*10)/10; n++; });
+    if(k==='agua' && v<20) v = v*1000; r[k] = k==='kcal'||k==='agua'||k==='passos' ? Math.round(v) : Math.round(v*10)/10; n++; });
   if(!n) return null;
   r.src = 'atalho'; (S.nutri = S.nutri||{})[d] = r; save(); return d;
 }
@@ -2561,7 +2624,7 @@ document.addEventListener('click', e => {
   const xe = t.closest('[data-xedit]');
   if(xe){ const [k,key]=xe.dataset.xedit.split('|');
     openModal({wheelnote:wheelNoteForm,why:whyForm,ms:msForm,loop:loopForm,contact:contactForm,habit:habitForm,area:areaForm,recipe:recipeForm,record:recordForm,wprio:wprioForm,session:i=>workoutForm('edit:'+i),body:bodyForm,
-      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x),life:lifeForm,nutri:nutriForm,ngoal:nutriGoalForm,study:studyForm,sgoal:studyGoalForm,fin:finForm,mfp:mfpHelp}[k](key)); return; }
+      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x),life:lifeForm,nutri:nutriForm,ngoal:nutriGoalForm,study:studyForm,sgoal:studyGoalForm,fin:finForm,mfp:mfpHelp,bgoal:bodyGoalForm}[k](key)); return; }
   const xd = t.closest('[data-xdel]');
   if(xd){ const [k,key]=xd.dataset.xdel.split('|');
     if(k==='habit') S.habits=S.habits.filter(h=>h.id!==key);
@@ -2701,11 +2764,12 @@ document.addEventListener('submit', async e => {
     if(i==='new') S.fichas.push(fi); else S.fichas[+i]=fi;
   }
   if(f.id==='f-nutri'){ const d=v('dn-d')||TODAY, r={...(nday(d)||{})};
-    [['kcal','dn-k'],['agua','dn-a'],['p','dn-p'],['c','dn-c'],['g','dn-g'],['fib','dn-f']].forEach(([k,id])=>{ const x=v(id); if(x==='') delete r[k]; else r[k]=+x; });
+    [['kcal','dn-k'],['agua','dn-a'],['passos','dn-s'],['p','dn-p'],['c','dn-c'],['g','dn-g'],['fib','dn-f']].forEach(([k,id])=>{ const x=v(id); if(x==='') delete r[k]; else r[k]=+x; });
     r.src='manual'; S.nutri=S.nutri||{}; const old=v('dn-old'); if(old && old!==d) delete S.nutri[old]; S.nutri[d]=r; }
   if(f.id==='f-ngoal') S.nutriGoal={kcal:+v('dg-k')||1800,agua:+v('dg-a')||0,p:+v('dg-p')||0,c:+v('dg-c')||0,g:+v('dg-g')||0};
   if(f.id==='f-study'){ const row={d:v('ds-d')||TODAY,min:+v('ds-m')||0,t:v('ds-t').trim()}; S.study=S.study||[]; const ex=S.study.find(x=>x.id===v('ds-id'));
     if(ex) Object.assign(ex,row); else S.study.push({id:nid(),...row}); S.study.sort((a,b)=>b.d.localeCompare(a.d)); }
+  if(f.id==='f-bgoal') S.bodyGoal={...(S.bodyGoal||{}),peso:+v('dbg-p')||0,txt:v('dbg-t').trim()};
   if(f.id==='f-sgoal') S.studyGoal={h:+v('dsg-h')||5};
   if(f.id==='f-fin'){ S.fin=S.fin||{}; const n=id=>v(id).trim()===''?null:parseMoney(v(id)); S.fin.inv={meta:n('df-meta'),atual:n('df-at'),prazo:v('df-pz')};
     const mo=v('df-mo')||TODAY.slice(0,7); S.fin.mes=S.fin.mes||{};
