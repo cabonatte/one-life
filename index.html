@@ -614,6 +614,84 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .form .daysel label{display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg)}
 .form .daysel input{width:auto;accent-color:var(--accent)}
 .form textarea{border:1px solid var(--line);background:transparent;padding:8px;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg);width:100%;resize:vertical}
+/* Painel da vida */
+.brand[aria-current="page"]{color:var(--accent)}
+.dstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:30px}
+@media (max-width:1000px){.dstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.dstats .dstat:first-child{grid-column:1/-1}}
+.dstat{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;width:100%;text-align:left;transition:border-color .15s}
+.dstat:hover{border-color:var(--accent)}
+.dstat:first-child{background:var(--soft);border-color:transparent}
+.dstat .dl{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dstat .dl i{font-style:normal;font-size:12px;letter-spacing:0}
+.dstat b{font-weight:400;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dstat b em{font-style:normal;font-size:12px;color:var(--muted);margin-left:2px}
+.dstat:first-child b{color:var(--accent)}
+.dstat small{font-size:11px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dash .w2{grid-column:span 2}
+@media (max-width:1000px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.dash{grid-template-columns:minmax(0,1fr)}.dash .w2{grid-column:auto}}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;min-width:0}
+.dcard .slot{display:flex;justify-content:space-between;align-items:center}
+.dsum{font-size:12px;color:var(--muted);margin:0 0 6px}
+.dbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:4px 0 6px}
+.dbig b{font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.dbig span{font-size:11.5px;color:var(--muted)}
+.dgoals{display:flex;flex-direction:column}
+.dgoal{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.dgoal:last-child{border-bottom:0}
+.dgoal .em{font-size:17px;line-height:1.3}
+.dgoal .gn{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dgoal .bar{flex:none;width:100%}
+.dsleep{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.dsleep>span{font-size:13px}
+.dsleep small{display:block;font-size:11px;color:var(--muted)}
+.dgoal .gn b{font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgoal small{font-size:11px;color:var(--muted)}
+.dgoal:hover b{color:var(--accent)}
+.dcard .warn{color:var(--warn)} .dcard .ok{color:var(--good)}
+.dcard .vbempty{aspect-ratio:auto;min-height:180px}
+.dweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.dwd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:8px;min-width:0}
+.dwd span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dwd b{font-weight:400;font-size:14px}
+.dwd.now{background:var(--soft)} .dwd.now b{color:var(--accent)}
+.dwd:hover{background:var(--soft)}
+.dwb{position:relative;display:block;width:8px;height:40px;background:var(--track);border-radius:4px;overflow:hidden}
+.dwb i{position:absolute;left:0;right:0;bottom:0;background:var(--fg);opacity:.7;border-radius:4px}
+.dwd.now .dwb i{background:var(--accent);opacity:1}
+.dwd small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dkv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted)}
+.dkv b{font-weight:500;color:var(--fg)}
+.wchart.mini{height:84px;gap:3px;margin-top:10px}
+.wchart.mini .v{font-size:8.5px;white-space:nowrap}
+.wchart.mini + .wlabels span{font-size:9px}
+.dbook{display:grid;grid-template-columns:auto minmax(0,110px) minmax(40px,1fr) auto;gap:8px;align-items:center;font-size:12px;margin-top:10px}
+.dbook span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbook small{font-size:11px;color:var(--muted)}
+.dempty{display:flex;flex-direction:column;gap:4px;width:100%;border:1px dashed var(--line);border-radius:10px;padding:18px 16px;color:var(--muted)}
+.dempty b{font-weight:500;color:var(--accent);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.dempty small{font-size:12px;line-height:1.45}
+.dempty:hover{border-color:var(--accent)}
+.dcats,.dmac{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.dcats>div,.dmac>div{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px}
+.dcats span,.dmac span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcats small,.dmac small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dhealth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media (max-width:760px){.dhealth{grid-template-columns:minmax(0,1fr)}}
+.bms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.bm{background:var(--soft);border-radius:8px;padding:8px 10px;min-width:0}
+.bm span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bm b{font-weight:400;font-size:17px;font-variant-numeric:tabular-nums}
+.bm b em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.bm small{display:block;font-size:10.5px;color:var(--muted)}
+.spark{width:100%;height:44px;display:block}
+.dimp{justify-content:flex-start;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lsrow{display:grid;grid-template-columns:110px 34px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lsrow b{font-weight:500;font-size:12.5px}
+.lsrow small{grid-column:1/-1;font-size:11px;color:var(--muted)}
+code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);border-radius:6px;font-size:11px;word-break:break-all}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -621,7 +699,7 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#hoje">ONE LIFE<span id="syncdot" class="syncdot" role="status" aria-label="Sincronização"></span></a>
+    <a class="brand" href="#painel" title="Painel da minha vida">ONE LIFE<span id="syncdot" class="syncdot" role="status" aria-label="Sincronização"></span></a>
     <nav id="nav"><a href="#hoje">Hoje</a><a href="#semana">Semana</a><a href="#mes">Mês</a><a href="#metas">Metas</a><a href="#habitos">Hábitos</a><a href="#ajustes">Ajustes</a></nav>
   </header>
   <main id="view"></main>
@@ -653,7 +731,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v10 · 05/12/2026';
+const APP_VERSION = 'v11 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1862,6 +1940,275 @@ V.evolucao = () => {
     <p class="meta" style="margin-top:8px;white-space:normal">Gordura kg, massa magra e RCQ são calculados.</p></section>`;
 };
 
+/* ---------- Painel da vida (dashboard: toque em ONE LIFE) ---------- */
+const last7 = (end=TODAY) => [...Array(7)].map((_,i)=>addDays(end,i-6));
+const NG = () => Object.assign({kcal:1800,p:120,c:180,g:60,agua:2500}, S.nutriGoal||{});
+const nday = d => (S.nutri||{})[d];
+const nOk = r => { const g=NG(); return !!(r && r.kcal && r.kcal>=g.kcal*0.9 && r.kcal<=g.kcal*1.1); };
+const studyMin = d => (S.study||[]).filter(x=>x.d===d).reduce((s,x)=>s+(+x.min||0),0);
+const SG = () => (S.studyGoal||{}).h || 5;
+const TG = () => S.trainGoal || 6;
+const hm = m => { m=Math.round(m); return m>=60 ? Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'') : m+' min'; };
+const pctOf = (a,b) => b ? Math.max(0,Math.min(100,Math.round(a/b*100))) : 0;
+function trainStreak(){
+  const has = new Set(S.sessions.map(s=>s.d)), planned = wd => !S.fichas.length || S.fichas.some(f=>f.days.includes(wd));
+  let st = 0, d = has.has(TODAY) ? TODAY : addDays(TODAY,-1);
+  for(let i=0;i<400;i++,d=addDays(d,-1)){ if(has.has(d)) st++; else if(planned(pd(d).getDay())) break; }
+  return st;
+}
+function studyStreak(){ let st=0, d = studyMin(TODAY)?TODAY:addDays(TODAY,-1); for(let i=0;i<400 && studyMin(d)>0;i++,d=addDays(d,-1)) st++; return st; }
+/* Life score: média simples dos pilares que têm dados (0–100) */
+function lifeParts(){
+  const P = [], past = last7(addDays(TODAY,-1)), wk = last7();
+  const qs = Object.keys(S.wheel||{}).sort().reverse(), w = qs.map(q=>S.wheel[q]).find(x=>x && S.areas.some(a=>((x.scores||{})[a.id]||0)>0));
+  if(w){ const v=S.areas.map(a=>w.scores[a.id]||0).filter(x=>x>0); P.push(['Roda da vida', Math.round(v.reduce((s,x)=>s+x,0)/v.length*10), 'média das notas da última roda (0–10 vira 0–100)']); }
+  let s=0,n=0; past.forEach(d=>S.habits.forEach(h=>{ const x=hdone(h,d); if(x!==null){ n++; if(x) s++; } }));
+  if(n) P.push(['Rotina', Math.round(s/n*100), 'itens da rotina feitos nos últimos 7 dias (sem contar hoje)']);
+  if(wk.some(d=>S.sleep[d])) P.push(['Sono', pctOf(wk.filter(d=>S.sleep[d]&&S.sleep[d].h>=7).length,7), 'noites com 7h ou mais, das últimas 7']);
+  if(S.sessions.length || S.fichas.length) P.push(['Treino', pctOf(S.sessions.filter(x=>x.d>=wk[0]&&x.d<=TODAY).length, TG()), `treinos nos últimos 7 dias, meta ${TG()}`]);
+  if(past.some(d=>nday(d))) P.push(['Alimentação', pctOf(past.filter(d=>nOk(nday(d))).length,7), 'dias com calorias a ±10% da meta, dos últimos 7']);
+  if((S.study||[]).length) P.push(['Estudo', pctOf(wk.reduce((a,d)=>a+studyMin(d),0), SG()*60), `horas de estudo nos últimos 7 dias, meta ${SG()}h`]);
+  return P;
+}
+const lifeScore = P => P.length ? Math.round(P.reduce((s,p)=>s+p[1],0)/P.length) : null;
+function lifeForm(){
+  const P = lifeParts(), L = lifeScore(P);
+  return `<h2 id="mtitle">Life score · ${L??'—'}</h2>
+    <p class="meta" style="white-space:normal;margin:0 0 12px">A média simples dos pilares abaixo. Cada pilar vai de 0 a 100 e só entra na conta quando tem registros, então o número fica mais fiel conforme você usa o app.</p>
+    ${P.map(([n,v,how])=>`<div class="lsrow"><b>${n}</b><span class="meta">${v}</span>${bar(v)}<small>${how}</small></div>`).join('')||'<p class="empty">Ainda sem registros suficientes.</p>'}
+    <div class="btns"><button class="primary" data-close>Fechar</button></div>`;
+}
+const goalExp = g => { if(!g.start||!g.end||g.end<=g.start) return null; return pctOf(pd(TODAY)-pd(g.start), pd(g.end)-pd(g.start)); };
+const dtile = (ico,lab,val,sub,href,unit='') => { const tg = href.startsWith('#') ? [`a href="${href}"`,'a'] : [`button type="button" data-xedit="${href}"`,'button']; return `<${tg[0]} class="dstat"><span class="dl"><i aria-hidden="true">${ico}</i>${lab}</span><b>${val}${unit?`<em>${unit}</em>`:''}</b><small>${sub}</small></${tg[1]}>`; };
+const dcard = (title,right,body,cls='') => `<section class="dcard ${cls}"><h2 class="label">${title}${right?`<span class="r">${right}</span>`:''}</h2>${body}</section>`;
+function miniBars(vals, goal, max, labels, fmtv=v=>v||''){
+  const top = Math.max(max, goal||0, ...vals) || 1;
+  return `<div class="wchart mini" style="grid-template-columns:repeat(${vals.length},minmax(0,1fr))">${vals.map((v,i)=>`<div class="wc${i===vals.length-1?' cur':''}"><span class="v">${fmtv(v)}</span><i style="height:${Math.max(2,v/top*78)}%" title="${labels[i]} · ${fmtv(v)||0}"></i></div>`).join('')}
+    ${goal?`<div class="goal-line" style="bottom:${goal/top*78}%"><span>${fmtv(goal)}</span></div>`:''}</div>
+    <div class="wlabels" style="grid-template-columns:repeat(${vals.length},minmax(0,1fr))">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+}
+function parseMoney(s){ s=String(s||'').replace(/[R$\s]/g,''); if(!s) return 0; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/\.\d{3}$/.test(s)) s=s.replace(/\./g,''); return parseFloat(s)||0; }
+const brl0 = v => 'R$ '+Math.round(+v||0).toLocaleString('pt-BR');
+
+V.painel = () => {
+  const ws = monday(TODAY), wdays = [...Array(7)].map((_,i)=>addDays(ws,i)), wk7 = last7();
+  const P = lifeParts(), L = lifeScore(P);
+  const trW = S.sessions.filter(s=>s.d>=ws&&s.d<=addDays(ws,6)).length;
+  const stW = wdays.reduce((a,d)=>a+studyMin(d),0);
+  const nT = nday(TODAY), g = NG(), nOkN = last7(addDays(TODAY,-1)).filter(d=>nOk(nday(d))).length;
+  const sl = wk7.map(d=>S.sleep[d]).filter(Boolean), slAvg = sl.length ? sl.reduce((s,r)=>s+r.h,0)/sl.length : null;
+  const d0 = pd(TODAY);
+
+  /* metas principais */
+  const tops = S.goals.filter(x=>['run','pilot','plan'].includes(x.s)).sort((a,b)=>(b.stars||0)-(a.stars||0) || (b.s==='run')-(a.s==='run') || b.p-a.p).slice(0,5);
+  const goalsC = tops.length ? `<div class="dgoals">${tops.map(x=>{ const e=goalExp(x), late=e!=null && x.p+10<e;
+      return `<a class="dgoal" href="#meta-${x.id}"><span class="em">${gem(x)}</span><span class="gn"><b>${esc(x.n)}</b>${bar(x.p,e)}<small>${x.p}% feito${e!=null?` · ${late?'<span class="warn">abaixo do ritmo</span>':'no ritmo'} (esperado ${e}%)`:''}</small></span></a>`; }).join('')}</div>`
+    : `<p class="empty">Nenhuma meta ativa. <a class="add sm" href="#metas">Abrir metas</a></p>`;
+
+  /* plano de hoje */
+  const SO = {foco:0,principal:1,descanso:2,bonus:3};
+  const tt = dayTasks(TODAY).filter(t=>t.status!=='cancel').sort((a,b)=>(SO[a.slot||'bonus']-SO[b.slot||'bonus'])||((a.o??1e9)-(b.o??1e9)));
+  const habs = S.habits.filter(h=>SCH(h,TODAY)), hDone = habs.filter(h=>h.today).length;
+  const todayC = `<p class="dsum">${tt.filter(t=>t.status==='done').length}/${tt.length} tarefas · rotina ${hDone}/${habs.length}${dayEvents(TODAY).length?` · ${dayEvents(TODAY).length} na agenda`:''}</p>
+    ${dayEvents(TODAY).length?`<ul class="rows">${dayEvents(TODAY).map(evRow).join('')}</ul>`:''}${tlist(tt,'date:'+TODAY,{},'Nova tarefa para hoje')}`;
+
+  /* semana */
+  const wkk = wkKey(TODAY), wpr = S.tasks.filter(t=>t.wprio===wkk);
+  let hs=0,hn=0; wdays.forEach(d=>{ if(d<=TODAY) S.habits.forEach(h=>{ const x=hdone(h,d); if(x!==null){ hn++; if(x) hs++; } }); });
+  const weekC = `<div class="dweek">${wdays.map((d,i)=>{ const ts=dayTasks(d).filter(t=>t.status!=='cancel'), dn=ts.filter(t=>t.status==='done').length;
+      return `<a class="dwd${d===TODAY?' now':''}${d<TODAY?' past':''}" href="#dia-${d}" aria-label="${DIA[pd(d).getDay()]} ${fmt(d)}: ${dn} de ${ts.length} tarefas"><span>${DS[i]}</span><b>${pd(d).getDate()}</b><i class="dwb"><i style="height:${ts.length?Math.max(6,dn/ts.length*100):0}%"></i></i><small>${ts.length?dn+'/'+ts.length:'—'}</small></a>`; }).join('')}</div>
+    <div class="dkv"><span>Rotina <b>${hn?Math.round(hs/hn*100):0}%</b></span><span>Treinos <b>${trW}/${TG()}</b></span><span>Estudo <b>${hm(stW)}</b></span><span>Sono <b>${slAvg!=null?nf(slAvg)+'h':'—'}</b></span></div>
+    <div class="slot"><span>Prioridades da semana</span></div>
+    <ul class="rows">${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
+
+  /* estudo */
+  const st14 = [...Array(14)].map((_,i)=>addDays(TODAY,i-13));
+  const recent = (S.study||[]).slice(0,4), lendo = S.books.filter(b=>b.status==='lendo');
+  const studyC = `<div class="dbig"><b>${hm(stW)}</b><span>de ${SG()}h nesta semana · 🔥 ${studyStreak()} dia${studyStreak()===1?'':'s'} seguidos</span></div>
+    ${bar(pctOf(stW,SG()*60))}
+    ${miniBars(st14.map(studyMin), 0, 60, st14.map((d,i)=>i===13?'hoje':String(pd(d).getDate())), v=>v?hm(v):'')}
+    <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="add" data-studyq="30">+30 min hoje</button><button class="add" data-studyq="60">+1h hoje</button><button class="add sm" data-xedit="study|">Registrar com tema</button></div>
+    ${recent.length?`<ul class="rows">${recent.map(x=>`<li class="row ed" data-xedit="study|${x.id}" role="button" tabindex="0"><span class="txt">${esc(x.t||'Estudo')}</span><span class="meta">${hm(x.min)} · ${fmt(x.d)}</span></li>`).join('')}</ul>`:''}
+    ${lendo.map(b=>`<a class="dbook" href="#area-self-leitura">📖 <span>${esc(b.t)}</span>${bar(pctOf(b.cur,b.pages))}<small>${pctOf(b.cur,b.pages)}%</small></a>`).join('')}`;
+
+  /* finanças */
+  const F = S.fin||{}, inv = F.inv||{}, mo = TODAY.slice(0,7), M = (F.mes||{})[mo];
+  let finC;
+  if(!inv.meta && !M) finC = `<button class="dempty" data-xedit="fin|"><b>＋ Definir finanças</b><small>Meta de investimento e resumo de gastos do mês. Você pode preencher quando quiser.</small></button>`;
+  else {
+    const left = Math.max(0,(inv.meta||0)-(inv.atual||0));
+    const mLeft = inv.prazo && inv.prazo>TODAY ? Math.max(1,(+inv.prazo.slice(0,4)-YR)*12 + (+inv.prazo.slice(5,7)) - (+TODAY.slice(5,7))) : 0;
+    const cats = M ? M.cats.slice().sort((a,b)=>b[1]-a[1]) : [], tot = cats.reduce((s,c)=>s+c[1],0), cmax = cats.length?cats[0][1]:1;
+    finC = `${inv.meta?`<div class="slot"><span>Meta de investimento</span></div>
+        <div class="dbig"><b>${brl0(inv.atual)}</b><span>de ${brl0(inv.meta)}${inv.prazo?' até '+fdate(inv.prazo):''}</span></div>${bar(pctOf(inv.atual,inv.meta))}
+        <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>`:''}
+      <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]}</span></div>
+      ${M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
+        <div class="dcats">${cats.slice(0,6).map(([n,v])=>`<div><span>${esc(n)}</span>${bar(v/cmax*100)}<small>${brl0(v)}</small></div>`).join('')}</div>`
+        :'<p class="empty">Sem resumo deste mês ainda</p>'}`;
+  }
+
+  /* saúde · hábitos */
+  const hh = S.habits.filter(h=>h.a==='health' && SCH(h,TODAY)).sort((a,b)=>htime(a,TODAY).localeCompare(htime(b,TODAY)));
+  const sr = S.sleep[TODAY], sq = sr?sr.q:0, sh = sr?sr.h:7;
+  const dsl = `<div class="dsleep"><span>💤 Como dormi<small>${sr?`${nf(sh)}h · qualidade ${sq||'—'}/5`:'registre ao acordar'}</small></span><div class="sleepctl"><button data-sleeph="-0.5" data-sd="${TODAY}" aria-label="Menos meia hora">−</button><span>${sh}h</span><button data-sleeph="0.5" data-sd="${TODAY}" aria-label="Mais meia hora">+</button><span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${TODAY}" class="${n<=sq?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></div>`;
+  const hhC = `${dsl}<ul class="tl">${hh.map(h=>habBlock(h,{compact:true})).join('')}</ul>${hh.length?'':'<p class="meta" style="white-space:normal">Nenhum hábito da área Saúde hoje. Na Rotina, ✎ › Área = Health.</p>'}`;
+
+  /* saúde · visão geral */
+  const r = nT||{}, mac = [['Proteína','p','g'],['Carboidrato','c','g'],['Gordura','g','g'],['Fibra','fib','g']];
+  const B = S.body, b1 = B[B.length-1], b0 = B[B.length-2];
+  const dlt = (k,goodDown) => { if(!b1||!b0||b1[k]==null||b0[k]==null) return ''; const v=b1[k]-b0[k]; if(Math.abs(v)<0.05) return '<small>=</small>'; const good = goodDown ? v<0 : v>0;
+    return `<small class="${good?'ok':'warn'}">${v>0?'▲':'▼'} ${nf(Math.abs(v))}</small>`; };
+  const bm = (lab,k,u,goodDown) => `<div class="bm"><span>${lab}</span><b>${b1&&b1[k]!=null?nf(b1[k],k==='visc'?0:1):'—'}<em>${u}</em></b>${dlt(k,goodDown)}</div>`;
+  const kc7 = last7().map(d=>Math.round((nday(d)||{}).kcal||0));
+  const ag = r.agua||0;
+  const healthC = `<div class="dhealth">
+      <div>
+        <div class="slot"><span>Nutrição hoje${r.src?` · ${r.src==='mfp'?'MyFitnessPal':r.src==='atalho'?'via Atalho':'manual'}`:''}</span><span><button class="add sm" data-xedit="nutri|${TODAY}">${nT?'Editar':'Registrar'}</button></span></div>
+        <div class="dbig"><b>${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}</b><span>de ${g.kcal.toLocaleString('pt-BR')} kcal${r.kcal?` · ${r.kcal>g.kcal?'+':''}${Math.round(r.kcal-g.kcal)}`:''}</span></div>${bar(pctOf(r.kcal||0,g.kcal))}
+        <div class="dmac">${mac.map(([l,k,u])=>`<div><span>${l}</span>${bar(g[k]?pctOf(r[k]||0,g[k]):0)}<small>${r[k]!=null?Math.round(r[k]):'—'}${g[k]?' / '+g[k]:''} ${u}</small></div>`).join('')}
+          <div><span>Água 💧</span>${bar(pctOf(ag,g.agua))}<small>${ag?nf(ag/1000):'—'} / ${nf(g.agua/1000)} L</small></div></div>
+        <div class="slot"><span>Calorias · 7 dias</span><span class="meta">${nOkN}/7 na meta</span></div>
+        ${miniBars(kc7, g.kcal, 0, last7().map((d,i)=>i===6?'hoje':DAYN[pd(d).getDay()]), v=>v?String(v):'')}
+      </div>
+      <div>
+        <div class="slot"><span>Bioimpedância${b1?' · '+fmt(b1.d):''}</span><span><button class="add sm" data-add="body" data-ctx="">Registrar</button></span></div>
+        ${b1?`<div class="bms">${bm('Peso','peso',' kg',1)}${bm('Gordura','g','%',1)}${bm('Músculo','mus',' kg',0)}${bm('Visceral','visc','',1)}${bm('Água','agua','%',0)}
+            <div class="bm"><span>Massa magra</span><b>${nf(b1.peso-b1.peso*b1.g/100)}<em> kg</em></b></div></div>
+          ${B.length>1?`<svg class="spark" viewBox="0 0 200 44" role="img" aria-label="Peso nas últimas medições">${(()=>{ const L8=B.slice(-8), ps=L8.map(x=>x.peso), lo=Math.min(...ps)-0.3, hi=Math.max(...ps)+0.3;
+              const X=i=>4+i*192/Math.max(1,L8.length-1), Y=v=>4+(hi-v)/(hi-lo)*34;
+              return `<polyline points="${L8.map((x,i)=>X(i).toFixed(1)+','+Y(x.peso).toFixed(1)).join(' ')}" fill="none" stroke="var(--fg)" stroke-width="1.3"/>${L8.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.peso).toFixed(1)}" r="${i===L8.length-1?3:1.8}" fill="${i===L8.length-1?'var(--accent)':'var(--fg)'}"/>`).join('')}`; })()}</svg>
+            <p class="meta">peso nas últimas ${Math.min(8,B.length)} medições · <a href="#area-health-evolucao">ver evolução</a></p>`:''}`
+          :'<p class="empty">Nenhuma medição ainda. Registre a bioimpedância 1x por semana.</p>'}
+      </div></div>
+    <div class="btns dimp"><label class="add" style="cursor:pointer">Importar MyFitnessPal (.csv)<input type="file" accept=".csv,text/csv" data-mfp="1" hidden></label><button class="add sm" data-xedit="mfp|">Como trazer do MyFitnessPal</button><button class="add sm" data-xedit="ngoal|">Metas de nutrição</button></div>`;
+
+  const vbC = S.vision ? `<a href="#metas"><img class="vbimg" src="${S.vision}" alt="Meu vision board"></a>`
+    : `<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b></label>`;
+
+  return `
+  <div class="head"><div><h1>Minha vida</h1><div class="sub">${DIA[d0.getDay()]}, ${d0.getDate()} de ${MES[d0.getMonth()]} · semana ${isoWeek(TODAY)} · dia ${DOY} de ${YR}</div></div>
+    <div class="actions">${affirmBox(TODAY)}</div></div>
+  <div class="dstats">
+    ${dtile('✦','Life score', L??'—', P.length?P.map(p=>p[0].split(' ')[0]+' '+p[1]).join(' · '):'registre para calcular', 'life|', L!=null?'/100':'')}
+    ${dtile('🔥','Treino', trainStreak(), `dias seguidos · ${trW}/${TG()} na semana`, '#area-health-treinos', trainStreak()===1?' dia':' dias')}
+    ${dtile('📚','Estudo', studyStreak(), `dias seguidos · ${hm(stW)} de ${SG()}h`, 'study|', studyStreak()===1?' dia':' dias')}
+    ${dtile('🥗','Alimentação', nOkN, nT&&nT.kcal?`dias na meta · hoje ${Math.round(nT.kcal)} kcal`:'dias na meta · hoje sem registro', 'nutri|'+TODAY, '/7')}
+    ${dtile('🌙','Sono', slAvg!=null?nf(slAvg):'—', `média de 7 noites · ${sl.filter(x=>x.h>=7).length} com 7h+`, '#habitos', slAvg!=null?'h':'')}
+  </div>
+  <div class="dash">
+    ${dcard('Metas principais', '<a class="add sm" href="#metas">Todas</a>', goalsC)}
+    ${dcard('Plano de hoje', '<a class="add sm" href="#hoje">Abrir dia</a>', todayC)}
+    ${dcard('Semana '+isoWeek(TODAY), '<a class="add sm" href="#semana">Abrir semana</a>', weekC)}
+    ${dcard('Saúde · visão geral', '<a class="add sm" href="#area-health">Área</a>', healthC, 'w2')}
+    ${dcard('Saúde · hábitos de hoje', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
+    ${dcard('Estudo', `<button class="add sm" data-xedit="sgoal|">Meta ${SG()}h/sem ✎</button>`, studyC)}
+    ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
+    ${dcard('Vision board', '', vbC)}
+  </div>`;
+};
+
+/* formulários do painel */
+function nutriForm(d){
+  d = d || TODAY; const r = nday(d)||{};
+  const f = (id,l,k,step='1') => `<label>${l}<input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${r[k]??''}"></label>`;
+  return `<h2 id="mtitle">Nutrição do dia</h2><form class="form" id="f-nutri"><input type="hidden" id="dn-old" value="${nday(d)?d:''}">
+    <label>Data<input id="dn-d" type="date" value="${d}" required></label>
+    <div class="two">${f('dn-k','Calorias (kcal)','kcal')}${f('dn-a','Água (ml)','agua','50')}</div>
+    <div class="two">${f('dn-p','Proteína (g)','p','0.1')}${f('dn-c','Carboidrato (g)','c','0.1')}</div>
+    <div class="two">${f('dn-g','Gordura (g)','g','0.1')}${f('dn-f','Fibra (g)','fib','0.1')}</div>
+    <p class="pcap">Os totais do dia como aparecem no MyFitnessPal (Nutrição › Diário).</p>
+    <div class="btns">${nday(d)?`<button type="button" class="ghost" data-xdel="nutri|${d}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function nutriGoalForm(){
+  const g = NG(), f = (id,l,k) => `<label>${l}<input id="${id}" type="number" min="0" value="${g[k]}"></label>`;
+  return `<h2 id="mtitle">Metas de nutrição</h2><form class="form" id="f-ngoal">
+    <div class="two">${f('dg-k','Calorias (kcal)','kcal')}${f('dg-a','Água (ml)','agua')}</div>
+    <div class="two">${f('dg-p','Proteína (g)','p')}${f('dg-c','Carboidrato (g)','c')}</div>
+    ${f('dg-g','Gordura (g)','g')}
+    <p class="pcap">Use as mesmas metas do MyFitnessPal. Um dia conta como “na meta” quando as calorias ficam a até 10% da meta, para mais ou para menos.</p>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function studyForm(id){
+  const x = (S.study||[]).find(s=>s.id===id) || {id:'',d:TODAY,min:30,t:((S.study||[])[0]||{}).t||''};
+  const topics = [...new Set((S.study||[]).map(s=>s.t).filter(Boolean))].slice(0,20);
+  return `<h2 id="mtitle">${x.id?'Editar estudo':'Registrar estudo'}</h2><form class="form" id="f-study"><input type="hidden" id="ds-id" value="${x.id}">
+    <div class="two"><label>Data<input id="ds-d" type="date" value="${x.d}" required></label><label>Minutos<input id="ds-m" type="number" min="1" step="5" value="${x.min}" required></label></div>
+    <label>Tema ou curso<input id="ds-t" list="ds-tl" value="${esc(x.t)}" placeholder="Ex.: Curso de IA · módulo 3"><datalist id="ds-tl">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+    <div class="btns">${x.id?`<button type="button" class="ghost" data-xdel="study|${x.id}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function studyGoalForm(){
+  return `<h2 id="mtitle">Meta de estudo</h2><form class="form" id="f-sgoal">
+    <label>Horas por semana<input id="dsg-h" type="number" min="0.5" step="0.5" value="${SG()}" required></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function finForm(){
+  const F = S.fin||{}, inv = F.inv||{}, mo = TODAY.slice(0,7), M = (F.mes||{})[mo]||{orc:null,cats:[]};
+  return `<h2 id="mtitle">Finanças</h2><form class="form" id="f-fin"><input type="hidden" id="df-mo" value="${mo}">
+    <div class="slot" style="margin-top:0"><span>Meta de investimento</span></div>
+    <div class="two"><label>Meta (R$)<input id="df-meta" inputmode="decimal" value="${inv.meta??''}" placeholder="Ex.: 500000"></label><label>Já investido (R$)<input id="df-at" inputmode="decimal" value="${inv.atual??''}"></label></div>
+    <label>Prazo<input id="df-pz" type="date" value="${inv.prazo||''}"></label>
+    <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]}</span></div>
+    <label>Orçamento do mês (R$)<input id="df-orc" inputmode="decimal" value="${M.orc??''}"></label>
+    <label>Gastos por categoria (uma por linha: categoria | valor)<textarea id="df-cats" rows="6" placeholder="Mercado | 1.800&#10;Casa | 4.500&#10;Lazer | 900">${esc(M.cats.map(([n,v])=>n+' | '+v).join('\n'))}</textarea></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function mfpHelp(){
+  const url = location.origin + location.pathname + '#nutri?kcal=1800&p=120&c=150&g=60&fib=25&agua=2000';
+  return `<h2 id="mtitle">Trazer dados do MyFitnessPal</h2>
+    <div class="slot" style="margin-top:0"><span>Opção 1 · arquivo (vários dias de uma vez)</span></div>
+    <ol class="rules"><li>No MyFitnessPal (Premium): Mais › Configurações › Exportar dados. Chega um .zip por e-mail.</li>
+      <li>Abra o .zip (no iPhone, toque nele no app Arquivos) e escolha o arquivo <b>Nutrition-Summary…csv</b>.</li>
+      <li>Aqui no painel: <b>Importar MyFitnessPal (.csv)</b>. Calorias, proteína, carboidrato, gordura e fibra entram por dia. Dias repetidos são atualizados.</li></ol>
+    <div class="slot"><span>Opção 2 · automático todo dia, pelo Apple Saúde</span></div>
+    <ol class="rules"><li>No MyFitnessPal: Mais › Apps e dispositivos › Apple Saúde, e permita escrever Nutrição e Água.</li>
+      <li>No app <b>Atalhos</b>, crie um atalho que, para cada item (Energia alimentar, Proteína, Carboidratos, Gordura total, Fibra, Água), faz <i>Buscar amostras de Saúde</i> de hoje e <i>Calcular estatísticas › Soma</i>.</li>
+      <li>No fim, <i>Abrir URL</i> com os totais no lugar dos números deste modelo:<br><code class="url">${esc(url)}</code></li>
+      <li>Em Atalhos › Automação, rode todo dia às 22h. O link abre o One Life e grava o dia.</li></ol>
+    <p class="meta" style="white-space:normal">O link abre no Safari, então entre na sua conta lá uma vez para os dados irem para a nuvem. A bioimpedância continua no botão Registrar (1x por semana).</p>
+    <div class="btns"><button class="primary" data-close>Fechar</button></div>`;
+}
+/* MyFitnessPal: CSV "Nutrition Summary" (uma linha por refeição) → totais por dia */
+function parseCSV(txt, dl){
+  const rows=[]; let row=[], cur='', q=false;
+  for(let i=0;i<txt.length;i++){ const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true; else if(c===dl){ row.push(cur); cur=''; } else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; } else if(c!=='\r') cur+=c; }
+  if(cur || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function importMFP(txt){
+  txt = txt.replace(/^﻿/,'');
+  const first = txt.split('\n')[0], dl = first.split(';').length > first.split(',').length ? ';' : ',';
+  const rows = parseCSV(txt, dl).filter(r=>r.some(x=>x.trim())); if(rows.length<2) return 0;
+  const H = rows[0].map(h=>h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''));
+  const find = (...ks) => H.findIndex(h=>ks.some(k=>typeof k==='string' ? h.startsWith(k) : k.test(h)));
+  const iD = find('date','data'), iK = find('calories','calorias','energia'), iP = find('protein','proteina'), iC = find('carbohydrates','carboidratos','carbs'),
+    iG = find(/^fat\b/, /^total fat/, /^gorduras?( totais| total)?( \(g\))?$/), iF = find('fiber','fibra'), iA = find('water','agua');
+  if(iD<0 || iK<0) return -1;
+  const num = s => { s = String(s||'').trim(); if(dl===';' || /^\d+,\d+$/.test(s)) s = s.replace(/\./g,'').replace(',','.'); return parseFloat(s)||0; };
+  const day = s => { s = String(s||'').trim(); let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0];
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; return null; };
+  const T = {};
+  rows.slice(1).forEach(r=>{ const d = day(r[iD]); if(!d) return; const t = T[d] = T[d]||{kcal:0,p:0,c:0,g:0,fib:0,agua:0};
+    t.kcal += num(r[iK]); if(iP>=0) t.p += num(r[iP]); if(iC>=0) t.c += num(r[iC]); if(iG>=0) t.g += num(r[iG]); if(iF>=0) t.fib += num(r[iF]); if(iA>=0) t.agua += num(r[iA]); });
+  S.nutri = S.nutri||{};
+  Object.entries(T).forEach(([d,t])=>{ const o = {...(S.nutri[d]||{})}; o.kcal=Math.round(t.kcal);
+    [['p',iP],['c',iC],['g',iG],['fib',iF]].forEach(([k,i])=>{ if(i>=0) o[k]=Math.round(t[k]*10)/10; });
+    if(iA>=0 && t.agua) o.agua = Math.round(t.agua); o.src='mfp'; S.nutri[d]=o; });
+  return Object.keys(T).length;
+}
+/* link do Atalho: #nutri?d=AAAA-MM-DD&kcal=..&p=..&c=..&g=..&fib=..&agua=.. */
+function importNutriURL(qs){
+  const p = new URLSearchParams(qs), d = /^\d{4}-\d{2}-\d{2}$/.test(p.get('d')||'') ? p.get('d') : TODAY;
+  const r = {...(nday(d)||{})}; let n = 0;
+  ['kcal','p','c','g','fib','agua'].forEach(k=>{ let s = p.get(k); if(s==null || !String(s).trim()) return;
+    s = String(s).trim(); if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); let v = parseFloat(s); if(!isFinite(v) || v<0) return;
+    if(k==='agua' && v<20) v = v*1000; r[k] = k==='kcal'||k==='agua' ? Math.round(v) : Math.round(v*10)/10; n++; });
+  if(!n) return null;
+  r.src = 'atalho'; (S.nutri = S.nutri||{})[d] = r; save(); return d;
+}
+
 /* ---------- modal & forms ---------- */
 function openModal(html){ $('#mbody').innerHTML = html; $('#modal').hidden = false; updRec(); const f=$('#mbody input:not([type=hidden]),#mbody select,#mbody button'); f&&f.focus(); }
 function closeModal(){ $('#modal').hidden = true; $('#mbody').innerHTML=''; if(typeof REFRESH!=='undefined' && REFRESH){ REFRESH=false; render(); } }
@@ -2104,13 +2451,15 @@ function taskDetail(id){
 /* ---------- router & events ---------- */
 function render(){
   recalc();
-  const h =(location.hash||'#hoje').slice(1);
+  let h =(location.hash||'#hoje').slice(1);
+  if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
   if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):(m[1]==='area'||m[1]==='revisao')?'mes':'metas'; }
   else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; if(h.startsWith('metas')) tab='metas'; }
   $('#view').innerHTML = html;
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
+  const br=$('.top .brand'); if(br){ if(tab==='painel') br.setAttribute('aria-current','page'); else br.removeAttribute('aria-current'); }
   document.querySelectorAll('#nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
 }
 const go = (hash) => { if(location.hash===hash) render(); else location.hash = hash; window.scrollTo(0,0); };
@@ -2208,10 +2557,11 @@ document.addEventListener('click', e => {
     if(act==='cancel') REPOS=null;
     if(act==='rm'){ delete o.cover; delete o.coverY; save(); }
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
+  const sqk = t.closest('[data-studyq]'); if(sqk){ const m=+sqk.dataset.studyq, last=(S.study||[])[0]; (S.study=S.study||[]).unshift({id:nid(),d:TODAY,min:m,t:last?last.t:''}); save(); render(); toast('+'+hm(m)+' de estudo hoje'); return; }
   const xe = t.closest('[data-xedit]');
   if(xe){ const [k,key]=xe.dataset.xedit.split('|');
     openModal({wheelnote:wheelNoteForm,why:whyForm,ms:msForm,loop:loopForm,contact:contactForm,habit:habitForm,area:areaForm,recipe:recipeForm,record:recordForm,wprio:wprioForm,session:i=>workoutForm('edit:'+i),body:bodyForm,
-      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x)}[k](key)); return; }
+      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x),life:lifeForm,nutri:nutriForm,ngoal:nutriGoalForm,study:studyForm,sgoal:studyGoalForm,fin:finForm,mfp:mfpHelp}[k](key)); return; }
   const xd = t.closest('[data-xdel]');
   if(xd){ const [k,key]=xd.dataset.xdel.split('|');
     if(k==='habit') S.habits=S.habits.filter(h=>h.id!==key);
@@ -2220,6 +2570,8 @@ document.addEventListener('click', e => {
     if(k==='contact'){ const [aid,i]=key.split(':'); A(aid).contacts.splice(+i,1); }
     if(k==='session') S.sessions.splice(+key,1);
     if(k==='body') S.body.splice(+key,1);
+    if(k==='study') S.study=(S.study||[]).filter(x=>x.id!==key);
+    if(k==='nutri' && S.nutri) delete S.nutri[key];
     save(); closeModal(); render(); return; }
   const td = t.closest('[data-tdel]'); if(td){ const [pid,list,i]=td.dataset.tdel.split('|'); S.trips[pid][list].splice(+i,1); save(); render(); return; }
   const sd = t.closest('[data-shopdel]'); if(sd){ S.shopManual=S.shopManual.filter(([n])=>n!==sd.dataset.shopdel); save(); render(); return; }
@@ -2348,6 +2700,16 @@ document.addEventListener('submit', async e => {
     const i=v('ff-i'); const fi={n:v('ff-n'),days:[...f.querySelectorAll('input[name="ff-day"]:checked')].map(x=>+x.value).sort(),ex:v('ff-ex').split('\n').map(s=>s.trim()).filter(Boolean)};
     if(i==='new') S.fichas.push(fi); else S.fichas[+i]=fi;
   }
+  if(f.id==='f-nutri'){ const d=v('dn-d')||TODAY, r={...(nday(d)||{})};
+    [['kcal','dn-k'],['agua','dn-a'],['p','dn-p'],['c','dn-c'],['g','dn-g'],['fib','dn-f']].forEach(([k,id])=>{ const x=v(id); if(x==='') delete r[k]; else r[k]=+x; });
+    r.src='manual'; S.nutri=S.nutri||{}; const old=v('dn-old'); if(old && old!==d) delete S.nutri[old]; S.nutri[d]=r; }
+  if(f.id==='f-ngoal') S.nutriGoal={kcal:+v('dg-k')||1800,agua:+v('dg-a')||0,p:+v('dg-p')||0,c:+v('dg-c')||0,g:+v('dg-g')||0};
+  if(f.id==='f-study'){ const row={d:v('ds-d')||TODAY,min:+v('ds-m')||0,t:v('ds-t').trim()}; S.study=S.study||[]; const ex=S.study.find(x=>x.id===v('ds-id'));
+    if(ex) Object.assign(ex,row); else S.study.push({id:nid(),...row}); S.study.sort((a,b)=>b.d.localeCompare(a.d)); }
+  if(f.id==='f-sgoal') S.studyGoal={h:+v('dsg-h')||5};
+  if(f.id==='f-fin'){ S.fin=S.fin||{}; const n=id=>v(id).trim()===''?null:parseMoney(v(id)); S.fin.inv={meta:n('df-meta'),atual:n('df-at'),prazo:v('df-pz')};
+    const mo=v('df-mo')||TODAY.slice(0,7); S.fin.mes=S.fin.mes||{};
+    S.fin.mes[mo]={orc:n('df-orc'),cats:v('df-cats').split('\n').map(l=>l.split('|')).filter(x=>x[0].trim()).map(x=>[x[0].trim(),parseMoney(x[1])])}; }
   if(f.id==='f-body'){
     const num = id => v(id)===''?null:+v(id); const d=v('fb-d');
     const row = {d,peso:+v('fb-peso'),g:+v('fb-g'),mus:num('fb-mus'),visc:num('fb-visc'),agua:num('fb-agua'),cint:num('fb-cint'),quad:num('fb-quad'),obs:v('fb-obs')};
@@ -2387,6 +2749,9 @@ const onFormChange = e => {
       if(!d||!Array.isArray(d.goals)||!Array.isArray(d.tasks)){ toast('Arquivo de backup inválido'); return; }
       if(S.goals.length && !confirm('Substituir todos os dados atuais pelo backup? Isso vale para todos os aparelhos.')) return;
       S=d; ensureFuture(); save(); render(); toast('Dados importados'); }); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.mfp){ const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+    file.text().then(txt=>{ const n=importMFP(txt); if(n<0) toast('Não reconheci o arquivo. Use o Nutrition-Summary do MyFitnessPal'); else if(!n) toast('Nenhum dia encontrado no arquivo');
+      else { save(); render(); toast(n+(n>1?' dias importados':' dia importado')); } }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.vision){
     readVision(e.target).then(u=>{ if(!u){ toast('Não consegui ler a imagem'); return; } S.vision=u; try{ save(); }catch(_){ toast('Imagem grande demais'); } render(); toast('Vision board salvo'); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.coverset){ const [k,oid]=e.target.dataset.coverset.split('|'); const o=OBJ(k,oid);
