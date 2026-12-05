@@ -361,7 +361,58 @@ svg.line text{fill:var(--muted);font-size:9px;font-family:var(--font)}
 .clinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:12px}.clinks a{color:var(--muted);text-decoration:none;overflow-wrap:anywhere}.clinks a:hover{color:var(--fg);text-decoration:underline}
 .emsel{display:flex;flex-direction:column;gap:6px}.emin{width:64px!important;font-size:20px;text-align:center}
 .empick{display:flex;flex-wrap:wrap;gap:2px}.empick button{font-size:18px;width:32px;height:32px;border-radius:6px;background:none;border:0;cursor:pointer}.empick button:hover{background:var(--soft)}
-.empty.clk{cursor:pointer}.empty.clk:hover{color:var(--fg)}
+.empty.clk{cursor:pointer}
+/* roda da vida */
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media (max-width:860px){.wheelwrap{grid-template-columns:1fr}}
+.wheel{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.wheel .seg{cursor:pointer;transition:fill-opacity .15s}
+.wheel .seg:hover{fill-opacity:.35}
+.wheel text{font-family:var(--font);fill:var(--muted)}
+.wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 28px 90px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.wrow b{font-weight:400;display:flex;align-items:center;gap:8px}
+.wrow input[type=range]{width:100%;accent-color:var(--accent)}
+.wrow output{font-variant-numeric:tabular-nums;text-align:right}
+.spark{width:90px;height:22px;overflow:visible}
+@media (max-width:520px){.wrow{grid-template-columns:110px minmax(0,1fr) 24px}.wrow .spark{display:none}}
+.prio-a{margin-bottom:14px}.prio-a h3{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin:0 0 4px}
+.prio-a select{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;background:var(--bg)}
+/* odyssey */
+.ody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:980px){.ody{grid-template-columns:1fr}}
+.ocard{border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ocard.dream{border-color:var(--accent)}
+.ocard .kind{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ocard h3{margin:0;font-size:17px;font-weight:400;cursor:pointer}
+.ocard .yrs{display:grid;grid-template-columns:38px 1fr;gap:3px 8px;font-size:12.5px;margin:0}
+.ocard .yrs dt{color:var(--muted);font-size:10px;letter-spacing:.1em;padding-top:2px}
+.ocard .yrs dd{margin:0}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gauge{font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.gauge i{display:block;height:4px;border-radius:2px;background:var(--track);margin-top:4px;position:relative;overflow:hidden}
+.gauge i b{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.mvp .acts{display:flex;gap:6px;flex:none}
+.mvp .acts button{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.mvp small{display:block;color:var(--muted);font-size:11.5px;white-space:normal}
+.mvp .txt{white-space:normal}
+.aibtn{border:1px dashed var(--accent);color:var(--accent);border-radius:8px;padding:8px 10px;font-size:12px;text-align:center}
+.aibtn[disabled]{opacity:.45;cursor:default;border-color:var(--line);color:var(--muted)}
+/* tarefas: linha de inclusão, edição na linha, arrastar */
+.row.qadd{border-bottom:1px dashed var(--line);min-height:38px}
+.rows>.row.qadd:first-child{border-top:0}
+.check.ghost{border-style:dashed;opacity:.5}
+.qadd-in,.tinline,.sinline{flex:1;min-width:0;border:0;background:transparent;padding:4px 0;font:inherit;font-size:inherit;color:var(--fg);text-transform:none;letter-spacing:0;outline:none}
+.qadd-in::placeholder{color:var(--muted);opacity:.7}
+.tinline,.sinline{border-bottom:1px solid var(--accent)}
+.tmore{flex:none;color:var(--muted);font-size:16px;padding:0 6px;line-height:1}
+.tmore:hover{color:var(--accent)}
+[data-tedit]{cursor:text}
+[data-dnd]>li[data-tid],[data-dnd]>li[data-si]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+li.dragging{position:relative;z-index:5;background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.14);opacity:.95;transition:none}
+.dropmark{height:2px;background:var(--accent);border-radius:2px;margin:-1px 0;list-style:none}
+body.dnd-on,body.dnd-on *{cursor:grabbing!important}
+.day .row.qadd{min-height:30px}.day .qadd-in{font-size:12px}
+.subs .txt,.subs input,.row.sub .txt{text-transform:none!important;letter-spacing:0!important;font-size:13px}.empty.clk:hover{color:var(--fg)}
 .pcap{font-size:11.5px;color:var(--muted);margin:6px 0 0}
 .form .inl{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg)}
 .form .inl input{width:auto;accent-color:var(--accent)}
@@ -604,10 +655,14 @@ function crumbs(c){
 }
 function trow(t,o={}){
   const when = [o.date&&t.date?fmt(t.date):'', t.time].filter(Boolean).join(' · ');
-  return `<li class="row st-${t.status}"><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
-    ${t.review?`<a class="txt" href="#revisao-${t.review}">${esc(t.t)} <span class="pill run">Abrir revisão</span></a>`:`<button class="txt" data-open="${t.id}">${t.prio&&!o.noStar?'<span class="star" title="Prioridade do mês">★</span> ':''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}</button>`}
+  const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : '';
+  return `<li class="row st-${t.status}" data-tid="${t.id}"><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
+    ${href?`<a class="txt" href="${href}">${esc(t.t)} <span class="pill run">Abrir</span></a>`:`<span class="txt" data-tedit="${t.id}" role="button" tabindex="0" title="Toque para editar · dois toques para detalhes">${t.prio&&!o.noStar?'<span class="star" title="Prioridade do mês">★</span> ':''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}${t.ody?' <span class="pill plan" title="Veio do Odyssey Planning">odyssey</span>':''}</span>`}
     ${t.subs&&t.subs.length?`<span class="meta" title="Subtarefas">☑ ${t.subs.filter(s=>s.done).length}/${t.subs.length}</span>`:''}${when?`<span class="meta">${when}</span>`:''}${o.link===false?'':ltag(t.link)}</li>`;
 }
+/* lista de tarefas: arrastar para ordenar + linha vazia no fim para escrever uma nova */
+const byO = ts => ts.slice().sort((a,b)=>(a.o??1e9)-(b.o??1e9));
+const tlist = (ts, ctx, o={}, ph='Nova tarefa') => `<ul class="rows tl-tasks" data-dnd="${esc(ctx)}">${ts.map(t=>trow(t,o)).join('')}<li class="row qadd"><span class="check ghost" aria-hidden="true"></span><input class="qadd-in" data-qctx="${esc(ctx)}" placeholder="${ph}" aria-label="Nova tarefa" enterkeyhint="enter" autocomplete="off"></li></ul>`;
 const addBtn = (kind,ctx,label,sm) => `<button class="add${sm?' sm':''}" data-add="${kind}" data-ctx="${esc(ctx||'')}">+ ${label}</button>`;
 const EMOJI = {p61:'💰',p62:'💡',p6a:'✅',p6b:'✅',p41:'🥗',p42:'🏋️‍♀️',p81:'🧭',p82:'🤖',p83:'🎓',p31:'📚',p32:'🧘‍♀️',p71:'🏖️',p72:'🌏',p91:'🛼',p11:'🙏',p21:'🗣️',p101:'🏡'};
 const GEMOJI = {'6':'💸','4':'💪','8':'🚀','3':'🌱','7':'✈️','9':'🎾','1':'🕊️','2':'🌍','10':'🏡'};
@@ -836,8 +891,8 @@ function affirmForm(k){
 function subsBlock(t){
   const subs = t.subs||[]; const d = subs.filter(s=>s.done).length;
   return `<div class="subs" id="subs-${t.id}"><div class="slot" style="margin-top:0"><span>Subtarefas${subs.length?` · ${d}/${subs.length}`:''}</span></div>
-    <ul class="rows">${subs.map((s,i)=>`<li class="row sub${s.done?' st-done':''}"><button type="button" class="check" data-subchk="${t.id}|${i}" aria-label="Marcar ${esc(s.t)}"></button><span class="txt">${esc(s.t)}</span><button type="button" class="x" data-subdel="${t.id}|${i}" aria-label="Remover">×</button></li>`).join('')}</ul>
-    <div class="subadd"><input class="sub-new" id="sub-new-${t.id}" data-tid="${t.id}" placeholder="Adicionar subtarefa" aria-label="Nova subtarefa"><button type="button" class="add" data-subadd="${t.id}">+</button></div></div>`;
+    <ul class="rows" data-dnd="sub:${t.id}">${subs.map((s,i)=>`<li class="row sub${s.done?' st-done':''}" data-si="${i}"><button type="button" class="check" data-subchk="${t.id}|${i}" aria-label="Marcar ${esc(s.t)}"></button><span class="txt" data-sedit="${t.id}|${i}" role="button" tabindex="0">${esc(s.t)}</span><button type="button" class="x" data-subdel="${t.id}|${i}" aria-label="Remover">×</button></li>`).join('')}</ul>
+    <div class="subadd"><input class="sub-new" id="sub-new-${t.id}" data-tid="${t.id}" placeholder="Adicionar subtarefa" aria-label="Nova subtarefa" enterkeyhint="enter" autocomplete="off"></div></div>`;
 }
 function refreshSubs(tid){ const t=S.tasks.find(x=>x.id===tid), el=document.getElementById('subs-'+tid); if(t&&el) el.outerHTML=subsBlock(t); save(); render(); const inp=document.getElementById('sub-new-'+tid); if(inp) inp.focus(); }
 function addSub(tid){ const inp=document.getElementById('sub-new-'+tid); const v=(inp&&inp.value||'').trim(); if(!v) return; const t=S.tasks.find(x=>x.id===tid); (t.subs=t.subs||[]).push({t:v,done:false}); refreshSubs(tid); }
@@ -875,10 +930,10 @@ V.dia = D => {
   <div class="cols">
     <div class="stack">
       <section>
-        <h2 class="label">${isT?'Hoje':past?'Neste dia':'Planejado'} <span class="r">${addBtn('task','date:'+D,'Tarefa')}</span></h2>
+        <h2 class="label">${isT?'Hoje':past?'Neste dia':'Planejado'}</h2>
         ${dayEvents(D).length?`<div class="slot"><span>Agenda Google</span></div><ul class="rows">${dayEvents(D).map(evRow).join('')}</ul>`:''}
-        ${Object.entries(SLOTS).map(([k,l])=>`<div class="slot"><span>${l}</span>${addBtn('task','date:'+D+'|slot:'+k,'adicionar',1)}</div>
-          <ul class="rows">${bySlot(k).map(t=>trow(t)).join('')||'<li class="empty">Nada aqui ainda</li>'}</ul>`).join('')}
+        ${Object.entries(SLOTS).map(([k,l])=>`<div class="slot"><span>${l}</span></div>
+          ${tlist(byO(bySlot(k)),'date:'+D+'|slot:'+k)}`).join('')}
       </section>
       <section>
         <h2 class="label">${isT?'Rotina de hoje':'Rotina do dia'} <span class="r">${D>TODAY?'<small>marque no dia</small>':''}<a class="add sm" href="#habitos">Ver evolução</a></span></h2>
@@ -921,13 +976,13 @@ V.semana = () => {
     <div class="stack">
       <section><h2 class="label">Prioridades</h2>
         <ul class="rows prio">${[0,1,2].map(i=>`<li class="row ed${prio[i]?'':' ph'}" data-xedit="wprio|${wkKey(ws)}" role="button" tabindex="0">${prio[i]?esc(prio[i]):'Adicionar prioridade'}</li>`).join('')}</ul></section>
-      <section><h2 class="label">Sem data <span class="r">${addBtn('task','','Tarefa',1)}</span></h2>
-        <ul class="rows">${undated.map(t=>trow(t)).join('')||'<li class="empty">Nenhuma tarefa sem data</li>'}</ul></section>
+      <section><h2 class="label">Sem data</h2>
+        ${tlist(byO(undated),'nodate:1')}</section>
       <div class="notes ed" data-xedit="wnote|${wk}" role="button" tabindex="0"><h4>NOTAS ✎</h4>${(S.wnotes||{})[wk]?esc(S.wnotes[wk]).replace(/\n/g,'<br>'):'<span class="meta">Toque para escrever</span>'}</div>
     </div>
     <div class="week">${days.map(d=>{const dt=pd(d);return `<div class="day${d===TODAY?' today':''}">
-      <h4><a class="dlink" href="#dia-${d}" aria-label="Abrir ${fmt(d)}">${String(dt.getDate()).padStart(2,'0')} <span>${DS[(dt.getDay()+6)%7]}</span></a>${HOL[d]?` <span class="hol">${esc(HOL[d])}</span>`:''}${addBtn('task','date:'+d,'',1)}</h4>
-      <ul class="rows">${dayEvents(d).map(evRow).join('')}${dayTasks(d).map(t=>trow(t)).join('')}</ul></div>`;}).join('')}</div>
+      <h4><a class="dlink" href="#dia-${d}" aria-label="Abrir ${fmt(d)}">${String(dt.getDate()).padStart(2,'0')} <span>${DS[(dt.getDay()+6)%7]}</span></a>${HOL[d]?` <span class="hol">${esc(HOL[d])}</span>`:''}</h4>
+      ${dayEvents(d).length?`<ul class="rows">${dayEvents(d).map(evRow).join('')}</ul>`:''}${tlist(byO(dayTasks(d)),'date:'+d,{},'+')}</div>`;}).join('')}</div>
   </div>`;
 };
 
@@ -987,6 +1042,7 @@ V.metas = () => {
     <div><h1>Painel de metas</h1><div class="sub">${YR} · ${S.goals.length} metas · ${S.projects.length} projetos</div></div>
     <div class="actions">${filterBar()}${addBtn('goal','','Meta')}${addBtn('project','','Projeto')}</div>
   </div>
+  ${metasTabs('')}
   <h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
   ${byA}
   <h2 class="label">Por trimestre <span class="r"><small>projetos ativos em cada trimestre</small></span></h2>
@@ -995,6 +1051,155 @@ V.metas = () => {
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
     return `<div class="kcol"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}</div>`}).join('')}</div></div>`;
 };
+
+/* ---------- Painel de metas: sub-abas ---------- */
+const metasTabs = cur => `<div class="tabs">${[['','Metas'],['roda','Roda da vida'],['odyssey','Odyssey Planning']].map(([k,l])=>`<a href="#metas${k?'-'+k:''}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</div>`;
+const qLabel = qk => 'Q'+qk.slice(-1)+'/'+qk.slice(2,4);
+const qPrev = qk => { let y=+qk.slice(0,4), q=+qk.slice(-1)-1; if(q<1){ q=4; y--; } return y+'-Q'+q; };
+function wheelQ(qk){ S.wheel = S.wheel||{}; return S.wheel[qk] = S.wheel[qk] || {scores:{}, note:''}; }
+function setWheel(aid, n){
+  const qk = S.wheelSel || (YR+'-Q'+CUR_Q), w = wheelQ(qk);
+  w.scores[aid] = Math.max(0, Math.min(10, n)); w.at = TODAY;
+  if(qk===YR+'-Q'+CUR_Q){ const a=A(aid); if(a && n>0) a.r = Math.max(1, Math.min(5, Math.round(n/2))); }
+  if(S.areas.every(a=>w.scores[a.id]>0)){ w.done = true; const tk=S.tasks.find(t=>t.wheel===qk); if(tk && tk.status!=='done') tk.status='done'; }
+  save(); render();
+}
+function wheelSVG(scores, prev){
+  const N=S.areas.length, R=200, r0=44, w=(R-r0)/10, cx=260, cy=260;
+  const pt=(r,a)=>[cx+r*Math.cos(a), cy+r*Math.sin(a)].map(v=>v.toFixed(1)).join(' ');
+  const sector=(a0,a1,r1,r2)=>`M${pt(r2,a0)} A${r2} ${r2} 0 0 1 ${pt(r2,a1)} L${pt(r1,a1)} A${r1} ${r1} 0 0 0 ${pt(r1,a0)}Z`;
+  let out='';
+  S.areas.forEach((a,i)=>{
+    const a0=-Math.PI/2+i*2*Math.PI/N, a1=a0+2*Math.PI/N, sc=scores[a.id]||0;
+    for(let k=0;k<10;k++){ const on=k<sc;
+      out+=`<path class="seg" data-wheel="${a.id}|${k+1}" d="${sector(a0,a1,r0+k*w,r0+(k+1)*w)}" fill="var(--c-${a.id})" fill-opacity="${on?0.28+0.06*k:0}" stroke="var(--line)" stroke-width="1"><title>${esc(a.n)}: ${k+1}</title></path>`; }
+    const ps=(prev||{})[a.id]; if(ps){ const rr=r0+ps*w; out+=`<path d="M${pt(rr,a0+0.04)} A${rr} ${rr} 0 0 1 ${pt(rr,a1-0.04)}" fill="none" stroke="var(--fg)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".45"/>`; }
+    const am=(a0+a1)/2, [lx,ly]=pt(R+22,am).split(' ').map(Number), anchor=Math.abs(Math.cos(am))<0.2?'middle':Math.cos(am)>0?'start':'end';
+    const nm=a.n.toUpperCase(), sp=nm.length>11&&nm.includes(' ')?nm.lastIndexOf(' ',Math.ceil(nm.length/2)+2):-1, lines=sp>0?[nm.slice(0,sp),nm.slice(sp+1)]:[nm];
+    const y0=ly-(lines.length-1)*7-(Math.sin(am)<-0.5?10:0);
+    lines.forEach((ln,j)=>{ out+=`<text x="${lx}" y="${y0+j*14}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11.5" letter-spacing="1.4" style="fill:var(--fg)">${esc(ln)}</text>`; });
+    out+=`<text x="${lx}" y="${y0+lines.length*14+1}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11">${sc||'—'}</text>`;
+    for(let k=1;k<=10;k+=3){ const [nx,ny]=pt(r0+(k-0.5)*w, a0+0.07).split(' '); out+=`<text x="${nx}" y="${ny}" font-size="8" text-anchor="middle" dominant-baseline="middle" opacity=".7">${k}</text>`; }
+  });
+  out+=`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="var(--bg)" stroke="var(--line)"/>`;
+  return `<svg class="wheel" viewBox="-110 0 740 520" role="img" aria-label="Roda da vida">${out}</svg>`;
+}
+function spark(vals){
+  const pts=vals.map((v,i)=>v==null?null:[i*(84/Math.max(1,vals.length-1))+3, 19-(v/10)*16]).filter(Boolean);
+  if(pts.length<2) return '<span class="meta" style="font-size:10px">—</span>';
+  return `<svg class="spark" viewBox="0 0 90 22" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?2:1.2}" fill="var(--muted)"/>`).join('')}</svg>`;
+}
+V['metas-roda'] = () => {
+  const cur = YR+'-Q'+CUR_Q; S.wheel = S.wheel||{};
+  const qs = [...new Set([...Object.keys(S.wheel), cur])].sort();
+  const qk = qs.includes(S.wheelSel) ? S.wheelSel : cur; S.wheelSel = qk;
+  const w = wheelQ(qk), prev = (S.wheel[qPrev(qk)]||{}).scores;
+  const hist = qs.slice(-8);
+  const ranked = S.areas.slice().sort((x,y)=>(w.scores[x.id]||0)-(w.scores[y.id]||0));
+  const task = S.tasks.find(t=>t.wheel===qk);
+  return `
+  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Roda da vida · revisão no início de cada trimestre</div></div>
+    <div class="actions"><select data-wsel="1" aria-label="Trimestre">${qs.map(q=>opt(q,qLabel(q)+(q===cur?' (atual)':''),qk)).join('')}</select></div></div>
+  ${metasTabs('roda')}
+  <div class="wheelwrap">
+    <section>${wheelSVG(w.scores, prev)}
+      <p class="meta" style="text-align:center;white-space:normal">Toque num anel para dar a nota (1 a 10). A linha tracejada é o trimestre anterior.</p></section>
+    <div class="stack">
+      <section><h2 class="label">Notas de ${qLabel(qk)} <span class="r">${task?`<small>${task.status==='done'?'✓ revisão feita':'revisão pendente · '+fmt(task.date)}</small>`:''}</span></h2>
+        ${S.areas.map(a=>{ const sc=w.scores[a.id]||0, vals=hist.map(q=>((S.wheel[q]||{}).scores||{})[a.id]??null);
+          return `<div class="wrow"><b><span class="adot" style="background:${col(a.id)}"></span>${esc(a.n)}</b>
+            <input type="range" min="0" max="10" step="1" value="${sc}" data-wscore="${a.id}" aria-label="Nota de ${esc(a.n)}">
+            <output id="wv-${a.id}">${sc||'—'}</output><span title="${hist.map((q,i)=>qLabel(q)+': '+(vals[i]??'—')).join(' · ')}">${spark(vals)}</span></div>`; }).join('')}
+        <p class="meta" style="margin-top:6px">Linha à direita: histórico das notas por trimestre.</p></section>
+      <section><h2 class="label">Reflexão do trimestre <span class="r"><button class="add sm" data-xedit="wheelnote|${qk}">Editar</button></span></h2>
+        ${w.note?`<p style="white-space:pre-wrap;margin:0">${esc(w.note)}</p>`:`<p class="empty clk" data-xedit="wheelnote|${qk}" role="button" tabindex="0">O que mudou? Onde quero colocar energia no próximo trimestre?</p>`}</section>
+    </div>
+  </div>
+  <section style="margin-top:28px"><h2 class="label">Repriorizar projetos <span class="r"><small>áreas com nota mais baixa primeiro</small></span></h2>
+    <div class="grid2">${ranked.map(a=>{ const ps=S.projects.filter(p=>{const g=G(p.goal); return g&&g.a===a.id && !['done'].includes(p.s);});
+      return `<div class="prio-a"><h3><span class="adot" style="background:${col(a.id)}"></span><a href="#area-${a.id}">${esc(a.n)}</a><span class="meta" style="letter-spacing:0">· nota ${w.scores[a.id]||'—'}</span></h3>
+        <ul class="rows">${ps.map(p=>`<li class="row"><span class="txt"><a href="#projeto-${p.id}">${pem(p)} ${esc(p.short||p.n)}</a></span><span class="meta">${p.p}%</span>
+          <select data-pst="${p.id}" aria-label="Status de ${esc(p.n)}">${Object.entries(STATUS).map(([k,l])=>opt(k,l,p.s)).join('')}</select></li>`).join('')||'<li class="empty">Sem projetos</li>'}</ul></div>`; }).join('')}</div></section>`;
+};
+function wheelNoteForm(qk){ const w=wheelQ(qk);
+  return `<h2 id="mtitle">Reflexão · ${qLabel(qk)}</h2><form class="form" id="f-wnote"><input type="hidden" id="fwn-k" value="${qk}">
+    <label>O que mudou e onde quero colocar energia<textarea id="fwn-t" rows="6">${esc(w.note||'')}</textarea></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
+
+/* Odyssey Planning (Designing Your Life): três versões dos próximos 5 anos + protótipos/MVPs */
+const ODY_KINDS = {a:['Vida 1 · Caminho atual','O que você já está fazendo, levado adiante'],b:['Vida 2 · Plano B','Se o caminho 1 de repente deixasse de existir'],c:['Vida 3 · Sem limites','Se dinheiro e a opinião dos outros não importassem']};
+const ODY_G = [['rec','Recursos'],['gosto','Gosto'],['conf','Confiança'],['coer','Coerência']];
+function odyData(){ S.odyssey = S.odyssey || {plans:Object.keys(ODY_KINDS).map(id=>({id,title:'',story:'',years:['','','','',''],questions:'',g:{rec:50,gosto:50,conf:50,coer:50},mvps:[]})), dream:''}; return S.odyssey; }
+const odyPlan = id => odyData().plans.find(p=>p.id===id);
+const odyMvp = key => { const [pid,mid]=(key||'').split('~'); const pl=odyPlan(pid); return pl && pl.mvps.find(m=>m.id===mid); };
+function mvpDone(m){ const tk=m.taskId&&S.tasks.find(t=>t.id===m.taskId), pr=m.projId&&PR(m.projId); return !!(m.done || (tk&&tk.status==='done') || (pr&&pr.s==='done')); }
+V['metas-odyssey'] = () => {
+  const od = odyData();
+  return `
+  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Odyssey Planning · três versões dos seus próximos 5 anos</div></div></div>
+  ${metasTabs('odyssey')}
+  <div class="ody">${od.plans.map(pl=>{ const [kind,hint]=ODY_KINDS[pl.id], dn=pl.mvps.filter(mvpDone).length, all=pl.mvps.length, canAI=!all||dn===all;
+    return `<div class="ocard${od.dream===pl.id?' dream':''}">
+      <div class="kind"><span>${kind}</span><button data-ody="dream|${pl.id}" title="Marcar como caminho do sonho" aria-pressed="${od.dream===pl.id}" style="color:${od.dream===pl.id?'var(--accent)':'var(--muted)'}">${od.dream===pl.id?'★ caminho do sonho':'☆'}</button></div>
+      <h3 data-ody="edit|${pl.id}" role="button" tabindex="0">${pl.title?esc(pl.title):`<span class="meta">${hint} · toque para escrever</span>`}</h3>
+      ${pl.story?`<p style="margin:0;font-size:13px;white-space:pre-wrap">${esc(pl.story)}</p>`:''}
+      ${pl.years.some(Boolean)?`<dl class="yrs">${pl.years.map((y,i)=>y?`<dt>ANO ${i+1}</dt><dd>${esc(y)}</dd>`:'').join('')}</dl>`:''}
+      ${pl.questions?`<p class="meta" style="white-space:pre-wrap;margin:0"><b style="font-weight:500">Perguntas:</b> ${esc(pl.questions)}</p>`:''}
+      <div class="gauges">${ODY_G.map(([k,l])=>`<div class="gauge">${l}<i><b style="width:${pl.g[k]||0}%"></b></i></div>`).join('')}</div>
+      <div><div class="slot" style="margin-top:4px"><span>MVPs e protótipos · ${dn}/${all}</span><button class="add sm" data-ody="edit|${pl.id}">Editar caminho</button></div>
+        <ul class="rows">${pl.mvps.map(m=>{ const done=mvpDone(m), tk=m.taskId&&S.tasks.find(t=>t.id===m.taskId), pr=m.projId&&PR(m.projId);
+          return `<li class="row mvp${done?' st-done':''}"><button class="check" data-ody="check|${pl.id}|${m.id}" aria-label="Marcar ${esc(m.t)}"${tk||pr?' disabled':''}></button>
+            <span class="txt">${m.ai?'✨ ':''}${esc(m.t)}${m.why?`<small>${esc(m.why)}</small>`:''}</span>
+            ${tk?`<button class="ltag" data-open="${tk.id}">tarefa</button>`:pr?`<a class="ltag" href="#projeto-${pr.id}">projeto</a>`:`<span class="acts"><button data-ody="task|${pl.id}|${m.id}">→ Tarefa</button><button data-ody="proj|${pl.id}|${m.id}">→ Projeto</button><button class="x" data-ody="del|${pl.id}|${m.id}" aria-label="Remover">×</button></span>`}</li>`; }).join('')}
+          <li class="row qadd"><span class="check ghost" aria-hidden="true"></span><input class="ody-add" data-plan="${pl.id}" placeholder="Novo MVP ou protótipo" aria-label="Novo MVP" enterkeyhint="enter" autocomplete="off"></li></ul></div>
+      <button class="aibtn" data-ody="ai|${pl.id}"${canAI?'':' disabled'}>${canAI?'✨ Sugerir próximos MVPs com IA':`✨ Conclua os ${all-dn} MVPs restantes para pedir novas sugestões`}</button>
+    </div>`; }).join('')}</div>
+  <p class="meta" style="white-space:normal;margin-top:14px">Painel de cada caminho: Recursos (tempo, dinheiro, contatos), Gosto (o quanto te anima), Confiança (o quanto acredita que consegue) e Coerência (o quanto combina com quem você é). Transforme MVPs em tarefas ou projetos para que entrem no planner.</p>`;
+};
+function odyForm(id){ const pl=odyPlan(id), [kind,hint]=ODY_KINDS[id];
+  return `<h2 id="mtitle">${kind}</h2><form class="form" id="f-ody"><input type="hidden" id="fo-id" value="${id}">
+    <p class="meta" style="margin:0;white-space:normal">${hint}</p>
+    <label>Título (até 6 palavras)<input id="fo-t" value="${esc(pl.title)}" maxlength="70"></label>
+    <label>Como seria essa vida<textarea id="fo-s" rows="3">${esc(pl.story)}</textarea></label>
+    ${pl.years.map((y,i)=>`<label>Ano ${i+1}<input id="fo-y${i}" value="${esc(y)}"></label>`).join('')}
+    <label>Perguntas que esse caminho levanta<textarea id="fo-q" rows="2">${esc(pl.questions)}</textarea></label>
+    ${ODY_G.map(([k,l])=>`<label>${l} <output id="fo-g-${k}-v">${pl.g[k]||0}%</output><input type="range" id="fo-g-${k}" min="0" max="100" step="10" value="${pl.g[k]||0}"></label>`).join('')}
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
+function odyPrompt(pl){
+  const [kind]=ODY_KINDS[pl.id], g=pl.g||{};
+  const goals=S.goals.filter(x=>x.s!=='done').map(x=>'- '+x.n+' ('+(A(x.a)||{}).n+')').join('\n');
+  return `Estou fazendo o exercício Odyssey Planning (Designing Your Life). Sugira de 3 a 5 próximos MVPs/protótipos (conversas, experiências ou pequenos testes de 1 a 4 semanas) para eu avançar neste caminho.
+
+Caminho: ${kind}${odyData().dream===pl.id?' (meu caminho do sonho)':''}
+Título: ${pl.title||'(sem título)'}
+Como seria: ${pl.story||'—'}
+Linha do tempo: ${pl.years.map((y,i)=>'Ano '+(i+1)+': '+(y||'—')).join(' | ')}
+Perguntas em aberto: ${pl.questions||'—'}
+Painel: Recursos ${g.rec}%, Gosto ${g.gosto}%, Confiança ${g.conf}%, Coerência ${g.coer}%
+MVPs já feitos: ${pl.mvps.filter(mvpDone).map(m=>m.t).join('; ')||'nenhum'}
+MVPs ainda abertos: ${pl.mvps.filter(m=>!mvpDone(m)).map(m=>m.t).join('; ')||'nenhum'}
+Minhas metas atuais:
+${goals||'—'}
+
+Responda em português, uma sugestão por linha, no formato: Título curto começando com verbo — por que ajuda.`; }
+async function odyAI(pid){
+  const pl = odyPlan(pid), btn = document.querySelector(`[data-ody="ai|${pid}"]`);
+  if(btn){ btn.disabled=true; btn.textContent='✨ Pensando…'; }
+  try {
+    if(!SB || !SESSION) throw new Error('offline');
+    const {data, error} = await SB.functions.invoke('odyssey-ai', {body:{prompt:odyPrompt(pl)}});
+    if(error || !data || !Array.isArray(data.suggestions)) throw error || new Error('sem resposta');
+    data.suggestions.slice(0,6).forEach(s=>pl.mvps.push({id:'m'+nid(), t:String(s.title||'').trim(), why:String(s.why||'').trim(), ai:true}));
+    save(); render(); toast(data.suggestions.length+' sugestões adicionadas');
+  } catch(e){
+    console.warn('odyssey-ai', e); render();
+    openModal(`<h2 id="mtitle">Sugestões com IA</h2><form class="form" id="f-aipaste"><input type="hidden" id="fai-id" value="${pid}">
+      <p style="margin:0;white-space:normal">A IA automática ainda não está ligada (ou não respondeu). Dá para fazer em 3 passos com o seu Claude:</p>
+      <p style="margin:0;white-space:normal">1. <button type="button" class="add sm" data-ody="copy|${pid}">Copiar pedido</button> 2. Abra <a href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:underline">claude.ai</a> e cole. 3. Cole a resposta aqui:</p>
+      <label>Resposta do Claude (uma sugestão por linha)<textarea id="fai-t" rows="7" placeholder="Conversar com 2 pessoas que já vivem esse caminho — para testar se..."></textarea></label>
+      <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Adicionar sugestões</button></div></form>`);
+  }
+}
 
 const AREA_TABS = {
   health:[['','Visão geral'],['treinos','Treinos'],['evolucao','Evolução física'],['cardapio','Cardápio & compras']],
@@ -1031,7 +1236,7 @@ V.areaBody = id => {
     <div class="stack">
       <section><h2 class="label">Valores <span class="r"><button class="add sm" data-xedit="area|${id}">Editar</button></span></h2><div class="chips">${a.values.map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</div></section>
       ${hs.length?`<section><h2 class="label">Rotina da área</h2><ul class="tl">${hs.map(h=>habBlock(h)).join('')}</ul></section>`:''}
-      ${direct.length?`<section><h2 class="label">Tarefas da área</h2><ul class="rows">${direct.map(t=>trow(t,{date:1,link:false})).join('')}</ul></section>`:''}
+      <section><h2 class="label">Tarefas da área</h2>${tlist(byO(direct),'link:a:'+id,{date:1,link:false})}</section>
       <section><h2 class="label">Contatos importantes <span class="r"><button class="add sm" data-xedit="contact|${id}:new">+ Contato</button></span></h2>
         <ul class="rows">${a.contacts.map(([n,tel,mail,addr],i)=>`<li class="row ctc"><div class="txt"><b>${esc(n)}</b>
           <span class="clinks">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">📞 ${esc(tel)}</a>`:''}${mail?`<a href="mailto:${esc(mail)}">✉️ ${esc(mail)}</a>`:''}${addr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>`:''}</span></div>
@@ -1065,8 +1270,8 @@ V.meta = id => {
     <div class="stack">
       <section><h2 class="label">Projetos <span class="r">${filterBar()}${addBtn('project','goal:'+id,'Projeto',1)}</span></h2>
         <div class="stack" style="gap:10px">${ps.map(p=>projCard(p)).join('')||'<p class="empty">Nenhum projeto neste filtro</p>'}</div>${hiddenNote(pall.length-ps.length)}</section>
-      <section><h2 class="label">Tarefas da meta <span class="r">${addBtn('task','link:g:'+id,'Tarefa',1)}</span></h2>
-        <ul class="rows">${direct.map(t=>trow(t,{date:1,link:false})).join('')||'<li class="empty">Revisões e tarefas ligadas direto à meta aparecem aqui</li>'}</ul></section>
+      <section><h2 class="label">Tarefas da meta</h2>
+        ${tlist(byO(direct.filter(t=>!['done','cancel'].includes(t.status))),'link:g:'+id,{date:1,link:false})}</section>
     </div>
   </div>`;
 };
@@ -1111,9 +1316,10 @@ V.projeto = id => {
         <p class="meta" style="margin-top:6px">${lidos2026().length} de 12 livros · o progresso do projeto é calculado pelos livros lidos</p></section>`:''}
     </div>
     <div class="stack">
-      <section><h2 class="label">Tarefas <span class="r"><small>${open.length} abertas · ${done.length} concluídas</small>${addBtn('task','link:p:'+id,'',1)}</span></h2>
-        <ul class="rows">${open.slice(0,12).map(t=>trow(t,{date:1,link:false})).join('')||'<li class="empty">Nenhuma tarefa aberta</li>'}</ul>
-        ${open.length>12?`<details><summary>Mais ${open.length-12} abertas</summary><ul class="rows">${open.slice(12).map(t=>trow(t,{date:1,link:false})).join('')}</ul></details>`:''}
+      <section><h2 class="label">Tarefas <span class="r"><small>${open.length} abertas · ${done.length} concluídas</small></span></h2>
+        ${tlist(byO(open.filter(t=>!t.series)),'link:p:'+id,{date:1,link:false})}
+        ${(()=>{ const sr={}; open.filter(t=>t.series).forEach(t=>{ if(!sr[t.series]||(t.date||'')<(sr[t.series].date||'')) sr[t.series]=t; }); const ls=Object.values(sr);
+          return ls.length?`<details><summary>Rotinas (${ls.length}) · próxima de cada</summary><ul class="rows">${ls.map(t=>trow(t,{date:1,link:false})).join('')}</ul></details>`:''; })()}
         ${done.length?`<details><summary>Concluídas e canceladas (${done.length})</summary><ul class="rows">${done.map(t=>trow(t,{date:1,link:false})).join('')}</ul></details>`:''}
       </section>
     </div>
@@ -1605,7 +1811,8 @@ function projectForm(ctx){
   const v = (k,d='') => p ? (p[k]??d) : d;
   const start = v('start',TODAY), end = v('end',YR+'-12-31');
   return `<h2 id="mtitle">${p?'Editar projeto':'Novo projeto'}</h2><form class="form" id="f-proj"><input type="hidden" id="fp-id" value="${p?p.id:''}">
-    <label>Projeto<input id="fp-n" required value="${esc(v('n'))}" placeholder="Ex.: Montar reserva de emergência"></label>
+    <input type="hidden" id="fp-ody" value="${esc(ctxGet(ctx,'ody'))}">
+    <label>Projeto<input id="fp-n" required value="${esc(v('n',ctxGet(ctx,'name')))}" placeholder="Ex.: Montar reserva de emergência"></label>
     ${emField('fp-em', p?pem(p):'📌')}
     <div class="two"><label>Meta<select id="fp-g">${S.goals.map(g=>opt(g.id,g.n,v('goal',ctxGet(ctx,'goal')||(S.goals[0]||{}).id))).join('')}</select></label>
       <label>Status<select id="fp-st">${Object.entries(STATUS).map(([k,l])=>opt(k,l,v('s','plan'))).join('')}</select></label></div>
@@ -1685,6 +1892,7 @@ function bodyForm(i){
     <div class="btns">${ed?`<button type="button" class="ghost" data-xdel="body|${i}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${ed?'Salvar':'Registrar'}</button></div></form>`;
 }
 function taskDetail(id){
+  commitAllInline();
   const t = S.tasks.find(x=>x.id===id); if(!t) return;
   const c = chain(t.link);
   openModal(`${crumbs(c)}<h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(t.t)}</h2>
@@ -1703,7 +1911,7 @@ function render(){
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
   if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):(m[1]==='area'||m[1]==='revisao')?'mes':'metas'; }
-  else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; }
+  else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; if(h.startsWith('metas')) tab='metas'; }
   $('#view').innerHTML = html;
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
   document.querySelectorAll('#nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
@@ -1712,6 +1920,7 @@ const go = (hash) => { if(location.hash===hash) render(); else location.hash = h
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if(DND_SUPPRESS){ DND_SUPPRESS=false; e.preventDefault(); return; }
   if(!t.closest('.fdrop')){ FOPEN=null; document.querySelectorAll('.fdrop[open]').forEach(d=>d.open=false); }
   else if(t.closest('summary')){ const all=[...document.querySelectorAll('.fdrop')]; const me=t.closest('.fdrop'); all.forEach(d=>{ if(d!==me) d.open=false; }); FOPEN = me.open ? null : all.indexOf(me); }
   const fs = t.closest('[data-filtset]');
@@ -1763,6 +1972,25 @@ document.addEventListener('click', e => {
   if(op){ e.preventDefault(); taskDetail(op.dataset.open); return; }
   const ad = t.closest('[data-add]');
   const ep = t.closest('[data-empick]'); if(ep){ const [id,e]=ep.dataset.empick.split('|'); const i=document.getElementById(id); if(i){ i.value=e; i.focus(); } return; }
+  const trw = t.closest('li[data-tid]');
+  if(trw && !t.closest('.check,a,.tmore')){ const now=Date.now();
+    if(LASTTAP.id===trw.dataset.tid && now-LASTTAP.t<450){ LASTTAP={}; taskDetail(trw.dataset.tid); return; }
+    LASTTAP={id:trw.dataset.tid,t:now}; }
+  const ted = t.closest('[data-tedit]'); if(ted){ startInline(ted); return; }
+  const sed = t.closest('[data-sedit]'); if(sed){ startSubInline(sed); return; }
+  const ody = t.closest('[data-ody]');
+  if(ody){ const [act,a,b]=ody.dataset.ody.split('|');
+    if(act==='edit'){ openModal(odyForm(a)); return; }
+    if(act==='dream'){ odyData().dream = odyData().dream===a ? '' : a; save(); render(); return; }
+    if(act==='check'){ const m=odyMvp(a+'~'+b); m.done=!m.done; save(); render(); return; }
+    if(act==='del'){ const pl=odyPlan(a); pl.mvps=pl.mvps.filter(m=>m.id!==b); save(); render(); return; }
+    if(act==='task'){ const m=odyMvp(a+'~'+b); const tk={id:nid(),t:m.t,link:'',date:null,time:'',slot:'',rec:'',status:'todo',ody:a}; S.tasks.push(tk); m.taskId=tk.id; save(); render(); openModal(taskForm('edit:'+tk.id)); return; }
+    if(act==='proj'){ const m=odyMvp(a+'~'+b); openModal(projectForm('ody:'+a+'~'+b+'|name:'+m.t.replace(/[|:]/g,' '))); return; }
+    if(act==='ai'){ odyAI(a); return; }
+    if(act==='copy'){ const txt=odyPrompt(odyPlan(a)); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Pedido copiado · cole no Claude'),()=>toast('Não consegui copiar')); return; }
+    return; }
+  const wh = t.closest('[data-wheel]');
+  if(wh){ const [aid,n]=wh.dataset.wheel.split('|'); setWheel(aid,+n); return; }
   const sy = t.closest('[data-sync]');
   if(sy){ const a=sy.dataset.sync;
     if(a==='now'){ setSync('busy','Sincronizando…'); render(); pull().then(push).then(render); }
@@ -1780,7 +2008,7 @@ document.addEventListener('click', e => {
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
   const xe = t.closest('[data-xedit]');
   if(xe){ const [k,key]=xe.dataset.xedit.split('|');
-    openModal({why:whyForm,ms:msForm,loop:loopForm,contact:contactForm,habit:habitForm,area:areaForm,recipe:recipeForm,record:recordForm,wprio:wprioForm,session:i=>workoutForm('edit:'+i),body:bodyForm,
+    openModal({wheelnote:wheelNoteForm,why:whyForm,ms:msForm,loop:loopForm,contact:contactForm,habit:habitForm,area:areaForm,recipe:recipeForm,record:recordForm,wprio:wprioForm,session:i=>workoutForm('edit:'+i),body:bodyForm,
       wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x)}[k](key)); return; }
   const xd = t.closest('[data-xdel]');
   if(xd){ const [k,key]=xd.dataset.xdel.split('|');
@@ -1826,6 +2054,11 @@ document.addEventListener('submit', async e => {
     S.habits.sort((a,b)=>a.h.localeCompare(b.h)); }
   if(f.id==='f-area'){ const a=A(v('fx-a')); a.r=+v('fx-r')||a.r; a.values=v('fx-v').split(',').map(s=>s.trim()).filter(Boolean);
     a.contacts=v('fx-c').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,c='']=l.split('|').map(x=>x.trim()); return [n,c];}); }
+  if(f.id==='f-ody'){ const pl=odyPlan(v('fo-id')); Object.assign(pl,{title:v('fo-t').trim(),story:v('fo-s').trim(),years:[0,1,2,3,4].map(i=>v('fo-y'+i).trim()),questions:v('fo-q').trim(),
+    g:{rec:+v('fo-g-rec')||0,gosto:+v('fo-g-gosto')||0,conf:+v('fo-g-conf')||0,coer:+v('fo-g-coer')||0}}); }
+  if(f.id==='f-wnote'){ const w=wheelQ(v('fwn-k')); w.note=v('fwn-t').trim(); }
+  if(f.id==='f-aipaste'){ const pl=odyPlan(v('fai-id')); v('fai-t').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,8)
+      .forEach(l=>{ const [t,why='']=l.split(/\s[—–-]\s|:\s/); pl.mvps.push({id:'m'+nid(),t:t.trim(),why:why.trim(),ai:true}); }); }
   if(f.id==='f-why'){ Object.assign(G(v('fy-id')),{why:v('fy-w').trim(),motivos:v('fy-m').trim(),feliz:v('fy-f').trim()}); }
   if(f.id==='f-ms'){ const p=PR(v('fms-id')); const col=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=col('ms-q'), tt=col('ms-t'), c=col('ms-c');
     p.ms = tt.map((t,i)=>[q[i]||'—',t,c[i]]).filter(x=>x[1]); }
@@ -1882,6 +2115,7 @@ document.addEventListener('submit', async e => {
     p.travel = g.a==='social' && !!(document.getElementById('fp-travel')||{}).checked;
     if(p.travel) tripOf(p);
     if(cover){ p.cover=cover; p.coverY=50; } else if(rmCover) delete p.cover;
+    if(v('fp-ody')){ const m=odyMvp(v('fp-ody')); if(m) m.projId=p.id; }
     closeModal(); save(); go(p.travel && !v('fp-id') ? '#area-social-viagens-'+p.id : '#projeto-'+p.id); return; }
   if(f.id==='f-wo' && v('fw-i')!==''){ Object.assign(S.sessions[+v('fw-i')],{d:v('fw-d'),f:v('fw-f'),min:+v('fw-min')||0,feel:+v('fw-feel')||2}); S.sessions.sort((a,b)=>b.d.localeCompare(a.d)); }
   else if(f.id==='f-wo'){
@@ -1903,6 +2137,15 @@ document.addEventListener('submit', async e => {
   closeModal(); save(); render();
 });
 document.addEventListener('keydown', e => {
+  if(e.target.classList && e.target.classList.contains('ody-add') && e.key==='Enter' && !e.isComposing){ e.preventDefault();
+    const v=e.target.value.trim(), pid=e.target.dataset.plan; if(v){ odyPlan(pid).mvps.push({id:'m'+nid(),t:v}); save(); render(); const el=document.querySelector('.ody-add[data-plan="'+pid+'"]'); el&&el.focus(); } return; }
+  if(e.target.classList && e.target.classList.contains('qadd-in')){
+    if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); quickAdd(e.target); return; }
+    if(e.key==='Escape'){ e.target.value=''; e.target.blur(); return; } }
+  if(e.target.classList && (e.target.classList.contains('tinline') || e.target.classList.contains('sinline'))){
+    if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); e.target.classList.contains('tinline') ? commitInline(e.target) : commitSubInline(e.target); return; }
+    if(e.key==='Escape'){ e.target.dataset.done='1'; render(); return; } }
+  if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tedit],[data-sedit]')){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Enter' && e.target.classList && e.target.classList.contains('sub-new')){ e.preventDefault(); addSub(e.target.dataset.tid); return; }
   if(e.key==='Escape' && !$('#modal').hidden) closeModal();
   if(REPOS && (e.key==='ArrowUp'||e.key==='ArrowDown') && e.target.closest && e.target.closest('.banner.repos')){ e.preventDefault();
@@ -1913,6 +2156,11 @@ document.addEventListener('keydown', e => {
 function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=msg; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
 const onFormChange = e => {
   const id = e.target.id;
+  if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
+    if(e.type==='change') setWheel(e.target.dataset.wscore, +e.target.value); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.wsel){ S.wheelSel=e.target.value; render(); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.pst){ const p=PR(e.target.dataset.pst); if(p){ p.s=e.target.value; save(); render(); } return; }
+  if(e.target.id && e.target.id.startsWith('fo-g-')){ const o=document.getElementById(e.target.id+'-v'); if(o) o.textContent=e.target.value+'%'; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.restore){ const file=e.target.files&&e.target.files[0]; if(!file) return;
     file.text().then(txt=>{ let d; try{ d=JSON.parse(txt); }catch(_){ d=null; } if(!d||!Array.isArray(d.goals)||!Array.isArray(d.tasks)){ toast('Arquivo de backup inválido'); return; }
       if(S.goals.length && !confirm('Substituir todos os dados atuais pelo backup? Isso vale para todos os aparelhos.')) return;
@@ -1942,6 +2190,111 @@ document.addEventListener('pointermove', e => { if(!DRAG) return; REPOS.y = Math
 document.addEventListener('pointerup', () => { DRAG = null; });
 document.addEventListener('pointercancel', () => { DRAG = null; });
 
+/* ---------- tarefas: incluir na linha, editar na linha, dois toques = detalhes, arrastar ---------- */
+let LASTTAP = {}, DND = null, DND_SUPPRESS = false;
+function listIds(ul){ return [...ul.querySelectorAll(':scope > li[data-tid]')].map(l=>l.dataset.tid); }
+function quickAdd(inp){
+  const v = inp.value.trim(); if(!v) return;
+  const ctx = inp.dataset.qctx||'', ul = inp.closest('ul');
+  if(ul) listIds(ul).forEach((id,i)=>{ const x=S.tasks.find(t=>t.id===id); if(x) x.o=i; });
+  const t = {id:nid(), t:v, link:ctxGet(ctx,'link')||'', date:ctxGet(ctx,'date')||null, time:'', slot:ctxGet(ctx,'slot')||'', rec:'', status:'todo', o:ul?listIds(ul).length:0};
+  S.tasks.push(t); save(); render();
+  const el = [...document.querySelectorAll('.qadd-in')].find(x=>x.dataset.qctx===ctx); if(el) el.focus();
+}
+function startInline(span){
+  commitAllInline(false);
+  const id = span.dataset.tedit, t = S.tasks.find(x=>x.id===id); if(!t) return;
+  const inp = document.createElement('input'); inp.className='tinline'; inp.value=t.t; inp.dataset.tid=id; inp.setAttribute('aria-label','Editar tarefa'); inp.setAttribute('enterkeyhint','done');
+  const more = document.createElement('button'); more.type='button'; more.className='tmore'; more.dataset.open=id; more.textContent='⋯'; more.title='Detalhes: projeto, horário, recorrência'; more.setAttribute('aria-label','Detalhes da tarefa');
+  span.replaceWith(inp); inp.after(more); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
+}
+function commitInline(inp, rerender=true){
+  if(!inp || inp.dataset.done) return; inp.dataset.done='1';
+  const t = S.tasks.find(x=>x.id===inp.dataset.tid), v = inp.value.trim();
+  if(t && v && v!==t.t){ t.t=v; save(); }
+  if(rerender) render();
+}
+function startSubInline(span){
+  commitAllInline(false);
+  const [tid,i] = span.dataset.sedit.split('|'), t = S.tasks.find(x=>x.id===tid); if(!t||!t.subs||!t.subs[+i]) return;
+  const inp = document.createElement('input'); inp.className='sinline'; inp.value=t.subs[+i].t; inp.dataset.sk=span.dataset.sedit; inp.setAttribute('aria-label','Editar subtarefa'); inp.setAttribute('enterkeyhint','done');
+  span.replaceWith(inp); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
+}
+function commitSubInline(inp){
+  if(!inp || inp.dataset.done) return; inp.dataset.done='1';
+  const [tid,i] = inp.dataset.sk.split('|'), t = S.tasks.find(x=>x.id===tid), v = inp.value.trim();
+  if(t && t.subs && t.subs[+i]){ if(v) t.subs[+i].t=v; else t.subs.splice(+i,1); }
+  refreshSubs(tid);
+}
+function commitAllInline(rerender){ document.querySelectorAll('.tinline').forEach(x=>commitInline(x, rerender)); }
+document.addEventListener('focusout', e=>{
+  const x = e.target;
+  if(x.classList && x.classList.contains('tinline')) setTimeout(()=>{ if(!x.dataset.done && document.activeElement!==x) commitInline(x); }, 180);
+  if(x.classList && x.classList.contains('sinline')) setTimeout(()=>{ if(!x.dataset.done && document.activeElement!==x) commitSubInline(x); }, 180);
+});
+/* arrastar: mouse arrasta direto; no toque, segure ~0,35 s e arraste */
+document.addEventListener('pointerdown', e=>{
+  if(e.button>0 || !e.target.closest) return;
+  const li = e.target.closest('[data-dnd] > li[data-tid], [data-dnd] > li[data-si]');
+  if(!li || e.target.closest('input,.check,.x,a,select,.tmore')) return;
+  DND = {li, ul:li.parentElement, x0:e.clientX, y0:e.clientY, y:e.clientY, active:false, touch:e.pointerType!=='mouse', pid:e.pointerId};
+  if(DND.touch) DND.timer = setTimeout(()=>{ if(DND && !DND.active) dndStart(); }, 350);
+});
+function dndStart(){
+  DND.active = true; DND.li.classList.add('dragging'); document.body.classList.add('dnd-on');
+  DND.mark = document.createElement('li'); DND.mark.className='dropmark';
+  if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){}
+  dndMove(DND.y);
+}
+function dndTargets(){
+  const sub = DND.li.dataset.si!=null;
+  return sub ? [DND.ul] : [...document.querySelectorAll('ul[data-dnd]')].filter(u=>!u.dataset.dnd.startsWith('sub:') && u.offsetParent);
+}
+function dndMove(y){
+  DND.y = y; DND.li.style.transform = `translateY(${y-DND.y0}px)`;
+  const lists = dndTargets(); let ul = DND.ul;
+  for(const u of lists){ const r=u.getBoundingClientRect(); if(y>=r.top-10 && y<=r.bottom+10){ ul=u; break; } }
+  const rows = [...ul.querySelectorAll(':scope > li[data-tid], :scope > li[data-si]')].filter(l=>l!==DND.li);
+  let idx = rows.length; for(let i=0;i<rows.length;i++){ const r=rows[i].getBoundingClientRect(); if(y < r.top + r.height/2){ idx=i; break; } }
+  DND.tul = ul; DND.idx = idx;
+  const before = rows[idx] || ul.querySelector(':scope > li.qadd') || null;
+  ul.insertBefore(DND.mark, before);
+}
+document.addEventListener('pointermove', e=>{
+  if(!DND) return;
+  if(!DND.active){
+    const d = Math.hypot(e.clientX-DND.x0, e.clientY-DND.y0);
+    if(DND.touch){ if(d>8){ clearTimeout(DND.timer); DND=null; } return; }
+    if(d>6) dndStart(); else return;
+  }
+  e.preventDefault(); dndMove(e.clientY);
+});
+document.addEventListener('touchmove', e=>{ if(DND && DND.active) e.preventDefault(); }, {passive:false});
+function dndEnd(apply){
+  if(!DND) return; clearTimeout(DND.timer);
+  const d = DND; DND = null;
+  if(!d.active) return;
+  document.body.classList.remove('dnd-on'); d.li.classList.remove('dragging'); d.li.style.transform=''; if(d.mark) d.mark.remove();
+  DND_SUPPRESS = true; setTimeout(()=>{ DND_SUPPRESS=false; }, 60);
+  if(!apply || !d.tul) return;
+  if(d.li.dataset.si!=null){
+    const tid = d.ul.dataset.dnd.slice(4), t = S.tasks.find(x=>x.id===tid); if(!t||!t.subs) return;
+    const from = +d.li.dataset.si, item = t.subs.splice(from,1)[0]; t.subs.splice(Math.min(d.idx, t.subs.length), 0, item);
+    refreshSubs(tid); return;
+  }
+  const id = d.li.dataset.tid, t = S.tasks.find(x=>x.id===id); if(!t) return;
+  const ids = listIds(d.tul).filter(x=>x!==id); ids.splice(d.idx, 0, id);
+  ids.forEach((x,i)=>{ const tk=S.tasks.find(y=>y.id===x); if(tk) tk.o=i; });
+  if(d.tul!==d.ul){ const ctx = d.tul.dataset.dnd;
+    if(ctx.includes('date:')) t.date = ctxGet(ctx,'date')||null;
+    if(ctx.includes('nodate:')) t.date = null;
+    if(ctx.includes('slot:')) t.slot = ctxGet(ctx,'slot');
+    if(ctx.includes('link:')) t.link = ctxGet(ctx,'link'); }
+  save(); render();
+}
+document.addEventListener('pointerup', ()=>dndEnd(true));
+document.addEventListener('pointercancel', ()=>dndEnd(false));
+
 /* ---------- dias futuros: séries sem fim e revisões mensais ---------- */
 function ensureFuture(){
   let ch = false; const horizon = addDays(TODAY,365);
@@ -1958,6 +2311,9 @@ function ensureFuture(){
   [TODAY.slice(0,7), iso(new Date(YR,+TODAY.slice(5,7),1)).slice(0,7)].forEach(mo=>{
     if(S.tasks.some(t=>t.review===mo)) return; const [y,m]=mo.split('-').map(Number);
     S.tasks.push({id:'rev-'+mo,t:'Revisão mensal · '+MES[m-1],link:'a:self',date:iso(new Date(y,m,0)),time:'',slot:'',review:mo,rec:'último dia do mês',status:'todo'}); ch = true; });
+  const qNow = YR+'-Q'+CUR_Q, nq = CUR_Q===4 ? (YR+1)+'-Q1' : YR+'-Q'+(CUR_Q+1);
+  [qNow, nq].forEach(qk=>{ if(S.tasks.some(t=>t.wheel===qk)) return; const [y,q]=[+qk.slice(0,4), +qk.slice(-1)];
+    S.tasks.push({id:'wheel-'+qk,t:'Roda da vida · revisar Q'+q+' e repriorizar projetos',link:'a:self',date:iso(new Date(y,(q-1)*3,1)),time:'',slot:'',wheel:qk,rec:'início de cada trimestre',status:(S.wheel&&S.wheel[qk]&&S.wheel[qk].done)?'done':'todo'}); ch = true; });
   if(ch) save();
 }
 function tick(){
@@ -1976,7 +2332,7 @@ function tick(){
 const CFG = window.ONELIFE_CONFIG || {};
 const SB = (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase)
   ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'onelife-auth'}}) : null;
-const LOCAL_KEYS = ['filter','weekStart','month','goalMode','n'];
+const LOCAL_KEYS = ['filter','weekStart','month','goalMode','n','wheelSel'];
 const SYKEY = 'onelife-sync';
 let SY = (()=>{ try { return JSON.parse(localStorage.getItem(SYKEY))||{}; } catch(e){ return {}; } })();
 SY.last = SY.last||{}; SY.dirty = SY.dirty||[];
