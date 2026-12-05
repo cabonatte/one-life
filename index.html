@@ -653,6 +653,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
+const APP_VERSION = 'v8 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -943,6 +944,10 @@ const ajustesView = () => {
           <li><b>Mac:</b> abra no Safari › menu Arquivo › “Adicionar ao Dock”.</li>
           <li>Entre com o mesmo e-mail e senha em cada aparelho, uma vez só.</li>
         </ul>
+      </section>
+      <section>
+        <h2 class="label">Versão do app</h2>
+        <p class="meta" style="margin:0 0 18px">${APP_VERSION} · se algo novo não aparecer, feche o app por completo e abra de novo</p>
       </section>
       <section>
         <h2 class="label">Próximas integrações</h2>
@@ -2666,7 +2671,10 @@ async function loginSubmit(f){
 }
 async function boot(){
   render();
-  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    navigator.serviceWorker.register('sw.js').then(reg=>{ SWREG=reg; reg.update().catch(()=>{}); }).catch(()=>{});
+    let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloaded) return; reloaded=true; if($('#modal').hidden) location.reload(); else toast('Nova versão instalada · reabra o app'); });
+  }
   if(!SB){ setSync('off','Sincronização não configurada'); ensureFuture(); render(); return; }
   setSync('busy','Conectando…');
   SB.auth.onAuthStateChange((ev, session)=>{ if(session) SESSION = session; if(ev==='SIGNED_OUT'){ SESSION = null; } });
@@ -2674,7 +2682,8 @@ async function boot(){
   if(!session){ showLogin(); return; }
   await startSession(session);
 }
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ tick(); pull(); push(); } });
+let SWREG = null;
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ tick(); pull(); push(); if(SWREG) SWREG.update().catch(()=>{}); } });
 addEventListener('online', ()=>{ pull(); push(); });
 setInterval(()=>{ if(document.visibilityState==='visible'){ tick(); pull(); } }, 60000);
 boot();
