@@ -233,6 +233,29 @@ section{min-width:0}
 .facts dd{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:11px;border:1px solid var(--line);padding:2px 10px;border-radius:20px}
+.qms{border:1px solid var(--line);border-left:3px solid var(--cc);border-radius:8px;padding:10px 12px;margin-bottom:10px;cursor:pointer;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.qms:hover{border-color:var(--cc)}
+.qms-p{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.08em;color:var(--muted);min-width:0}
+.qms-p .qms-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.qms-p .pill{font-size:8.5px;padding:0 6px}
+.qms-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qms-l li{display:grid;grid-template-columns:16px 1fr;gap:6px;font-size:15px;line-height:1.3;color:var(--fg)}
+.qms-l li i{font-style:normal;color:var(--cc);font-size:12px;padding-top:2px}
+.qms-l li.ok span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.qms-l li.cur span{font-weight:400}
+.qms-none{margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qms-f{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.qms-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mstl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.mstl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mstl>div{border-top:2px solid var(--line);padding-top:6px;min-width:0}
+.mstl>div.has{border-color:var(--accent)}
+.mstl b{font-size:11px;font-weight:500;letter-spacing:.12em}
+.mstl ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;font-size:12px}
+.mstl li{display:grid;grid-template-columns:14px 1fr;gap:4px}
+.mstl li i{font-style:normal;color:var(--accent);font-size:10px;padding-top:2px}
+.mstl li.ok span{color:var(--muted);text-decoration:line-through}
+.msrow{grid-template-columns:70px minmax(0,1fr) 120px 22px!important;align-items:center}
 .timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:11px}
 .timeline div{border-top:2px solid var(--line);padding-top:6px}
 .timeline div.ok{border-color:var(--accent)}
@@ -1072,7 +1095,7 @@ V.mes = () => {
 V.metas = () => {
   const cols = ['plan','pilot','run','fut','pause','done'].filter(s=>vis(s) && (S.goals.some(g=>g.s===s) || ['plan','run'].includes(s)));
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlaps(p,q)), ps=all.filter(p=>vis(p.s));
-    return `<div class="qcol"><div class="qh${q===CUR_Q?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>projCard(p)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
+    return `<div class="qcol"><div class="qh${q===CUR_Q?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
   const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
     return `<section class="abox"><h2 class="label"><span class="adot" style="background:${col(a.id)}"></span><a href="#area-${a.id}">${esc(a.n)}</a><span class="r"><span class="dots">${dots(a.r)}</span></span></h2>
      <div>${gs.map(g=>`<div class="grow" data-href="#meta-${g.id}" role="link" tabindex="0"><span class="em">${gem(g)}</span>
@@ -1092,7 +1115,7 @@ V.metas = () => {
     <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
       ${byA}</section>
   </div>
-  <h2 class="label">Por trimestre <span class="r"><small>projetos ativos em cada trimestre</small></span></h2>
+  <h2 class="label">Por trimestre <span class="r"><small>o marco de cada projeto no trimestre</small></span></h2>
   ${tri}
   <h2 class="label">Detalhamento de metas <span class="r"><small>por status</small></span></h2>
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
@@ -1120,6 +1143,17 @@ function confirmDelete(kind, id){
   S.goals = S.goals.filter(g=>!gIds.includes(g.id));
   if(kind==='area') S.areas = S.areas.filter(a=>a.id!==id);
   closeModal(); save(); toast('Excluído'); go(back);
+}
+
+/* card do trimestre: o marco do trimestre em destaque, o projeto discreto */
+function qmsCard(p, q){
+  const g = G(p.goal), a = g ? g.a : '', ms = (p.ms||[]).filter(m=>msQ(m[0])==='Q'+q);
+  return `<div class="qms" data-href="#projeto-${p.id}" role="link" tabindex="0" style="--cc:${col(a)}">
+    <div class="qms-p"><span class="adot" style="background:${col(a)}"></span><span class="qms-n">${pem(p)} ${esc(p.short||p.n)}</span>${pill(p.s)}</div>
+    ${ms.length ? `<ul class="qms-l">${ms.map(([,t,c])=>`<li class="${c||'todo'}"><i>${MSMARK[c||'']}</i><span>${esc(t)}</span></li>`).join('')}</ul>`
+      : `<p class="qms-none">Sem marco neste trimestre <button class="add sm" data-xedit="ms|${p.id}">Definir</button></p>`}
+    <div class="qms-f"><span>${esc(g?g.n:'')}</span><span>${p.p}%</span></div>
+  </div>`;
 }
 
 /* ---------- Painel de metas: sub-abas ---------- */
@@ -1405,10 +1439,10 @@ V.projeto = id => {
         ${p.deliv?`<dt>Entregável</dt><dd>${esc(p.deliv)}</dd>`:''}
         <dt>Prazo</dt><dd>${fmt(p.end)}/${p.end.slice(2,4)}${p.end>g.end?' <span class="pill pause">depois do fim da meta</span>':''}</dd>
         ${p.custo?`<dt>Custo</dt><dd>${esc(p.custo)}</dd>`:''}
-        ${p.principles.length?`<dt>Princípios</dt><dd class="chips">${p.principles.map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</dd>`:''}
+        <dt>Princípios</dt><dd class="chips">${(p.principles||[]).map(v=>`<span class="chip">${esc(v)}</span>`).join('')}<button class="add sm" data-edit="project:${p.id}">${(p.principles||[]).length?'✎':'+ Princípios'}</button></dd>
       </dl></section>
       <section><h2 class="label">Milestones <span class="r"><button class="add sm" data-xedit="ms|${id}">Editar</button></span></h2>
-        ${p.ms.length?`<div class="timeline">${p.ms.map(([q,t,c])=>`<div class="${c}">${esc(q)}<small>${esc(t)}</small></div>`).join('')}</div>`
+        ${p.ms.length?`<div class="mstl">${['Q1','Q2','Q3','Q4'].map(q=>{ const ms=p.ms.filter(m=>msQ(m[0])===q); return `<div class="${ms.length?'has':''}"><b>${q}</b><ul>${ms.map(([,t,c])=>`<li class="${c||''}"><i>${MSMARK[c||'']}</i><span>${esc(t)}</span></li>`).join('')||'<li class="meta"><span>—</span></li>'}</ul></div>`; }).join('')}</div>`
         :`<p class="empty clk" data-xedit="ms|${id}" role="button" tabindex="0">Defina os marcos de cada trimestre do projeto</p>`}</section>
       <section><h2 class="label">Rotina a mudar <span class="r"><button class="add sm" data-xedit="loop|${id}">Editar</button></span></h2>
         ${p.loop?`<div class="loop">${esc(p.loop[0])} <span>→ gatilho:</span> ${esc(p.loop[1])} <span>→ recompensa:</span> ${esc(p.loop[2])}</div>`
@@ -1927,6 +1961,7 @@ function projectForm(ctx){
     <div class="two"><label>Início<input id="fp-s" type="date" value="${start}" required></label><label>Fim<input id="fp-e" type="date" value="${end}" required></label></div>
     ${qprev(start,end)}
     <label class="inl" id="fp-tw"${G(v('goal',ctxGet(ctx,'goal')||(S.goals[0]||{}).id)).a==='social'?'':' hidden'}><input type="checkbox" id="fp-travel"${v('travel')||ctxGet(ctx,'travel')==='1'?' checked':''}> É uma viagem (abre o planejamento em Social › Viagens)</label>
+    <label>Princípios (separados por vírgula)<input id="fp-pr" value="${esc((v('principles',[])||[]).join(', '))}" placeholder="Ex.: Bem-estar, Autoestima"></label>
     <label>Custo (do que abro mão)<input id="fp-c" value="${esc(v('custo'))}"></label>
     <p class="pcap">O progresso é calculado sozinho pelas tarefas concluídas. Milestones e rotina a mudar são editados na página do projeto.</p>
     ${coverField(p)}
@@ -1940,14 +1975,20 @@ function whyForm(id){
     <label>O que me faz feliz<input id="fy-f" value="${esc(g.feliz||'')}" placeholder="Ex.: Usar bikini sem medo"></label>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
+/* milestones: sempre Q1–Q4 (sem ano); vários marcos no mesmo trimestre ficam juntos */
+const MES3 = {jan:1,fev:1,mar:1,abr:2,mai:2,jun:2,jul:3,ago:3,set:3,out:4,nov:4,dez:4};
+function msQ(q){ const s=String(q||'').toLowerCase(); const m=s.match(/q\s*([1-4])/); if(m) return 'Q'+m[1];
+  const mm=s.match(/jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez/); return mm ? 'Q'+MES3[mm[0]] : ''; }
+const msByQ = p => ['Q1','Q2','Q3','Q4'].map(q=>[q, (p.ms||[]).filter(m=>msQ(m[0])===q)]).filter(x=>x[1].length);
+const MSMARK = {ok:'✓', cur:'●', '':'○'};
+const msRow = (q,t,c) => `<div class="msrow"><select name="ms-q" aria-label="Trimestre">${['Q1','Q2','Q3','Q4'].map(x=>opt(x,x,q||'Q1')).join('')}</select><input name="ms-t" value="${esc(t)}" placeholder="Marco / fase" aria-label="Marco">
+  <select name="ms-c" aria-label="Situação">${opt('','Pendente',c)}${opt('cur','Em andamento',c)}${opt('ok','Concluído',c)}</select><button type="button" class="x" data-msdel="1" aria-label="Excluir marco">×</button></div>`;
 function msForm(id){
-  const p = PR(id), rows = p.ms.concat([['','',''],['','',''],['','','']]);
-  const qs = quarters(p.start,p.end);
+  const p = PR(id), rows = (p.ms||[]).map(([q,t,c])=>[msQ(q)||'Q1',t,c]);
   return `<h2 id="mtitle">Milestones</h2><form class="form" id="f-ms"><input type="hidden" id="fms-id" value="${id}">
-    <p class="pcap" style="margin:0 0 10px">Período do projeto: ${qs.join(', ')||'—'}. Escolha o trimestre (ou escreva, ex. "Ago–Set") e o marco. Para remover, apague o texto do marco.</p>
-    <datalist id="ms-ql">${qs.map(q=>`<option value="${q}">`).join('')}</datalist>
-    ${rows.map(([q,t,c])=>`<div class="msrow"><input name="ms-q" list="ms-ql" value="${esc(q)}" placeholder="${qs[0]||'Q1'}" aria-label="Trimestre"><input name="ms-t" value="${esc(t)}" placeholder="Marco" aria-label="Marco">
-      <select name="ms-c" aria-label="Situação">${opt('','Pendente',c)}${opt('cur','Em andamento',c)}${opt('ok','Concluído',c)}</select></div>`).join('')}
+    <p class="pcap" style="margin:0 0 10px">Um marco por linha. Pode ter mais de um no mesmo trimestre. Use × para excluir.</p>
+    <div id="ms-rows">${(rows.length?rows:[['Q'+CUR_Q,'','']]).map(([q,t,c])=>msRow(q,t,c)).join('')}</div>
+    <button type="button" class="add sm" data-msadd="1">+ Marco</button>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
 function loopForm(id){
@@ -2086,6 +2127,8 @@ document.addEventListener('click', e => {
   const ted = t.closest('[data-tedit]'); if(ted){ startInline(ted); return; }
   const sed = t.closest('[data-sedit]'); if(sed){ startSubInline(sed); return; }
   if(t.closest('[data-vision-rm]')){ if(confirm('Remover o vision board?')){ delete S.vision; save(); render(); } return; }
+  if(t.closest('[data-msadd]')){ const box=document.getElementById('ms-rows'); box.insertAdjacentHTML('beforeend', msRow('Q'+CUR_Q,'','')); const ins=box.querySelectorAll('input[name="ms-t"]'); ins[ins.length-1].focus(); return; }
+  if(t.closest('[data-msdel]')){ t.closest('.msrow').remove(); return; }
   const dx = t.closest('[data-delx]'); if(dx){ const [k,id]=dx.dataset.delx.split('|'); confirmDelete(k,id); return; }
   const ody = t.closest('[data-ody]');
   if(ody){ const [act,a]=ody.dataset.ody.split('|'), od=odyData();
@@ -2173,8 +2216,8 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-aipaste'){ const od=odyData(); v('fai-t').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,8)
       .forEach(l=>{ const [t,why='']=l.split(/\s[—–-]\s|:\s/); od.tests.push({id:'m'+nid(),t:t.trim(),why:why.trim(),ai:true}); }); }
   if(f.id==='f-why'){ Object.assign(G(v('fy-id')),{why:v('fy-w').trim(),motivos:v('fy-m').trim(),feliz:v('fy-f').trim()}); }
-  if(f.id==='f-ms'){ const p=PR(v('fms-id')); const col=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=col('ms-q'), tt=col('ms-t'), c=col('ms-c');
-    p.ms = tt.map((t,i)=>[q[i]||'—',t,c[i]]).filter(x=>x[1]); }
+  if(f.id==='f-ms'){ const p=PR(v('fms-id')); const cl=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=cl('ms-q'), tt=cl('ms-t'), c=cl('ms-c');
+    p.ms = tt.map((t,i)=>[q[i]||'Q1',t,c[i]]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0])); }
   if(f.id==='f-loop'){ const p=PR(v('fl-id')); const l=[v('fl-a').trim(),v('fl-b').trim(),v('fl-c').trim()]; p.loop = l.some(Boolean) ? l : null; }
   if(f.id==='f-contact'){ const [aid,i]=v('fc-k').split(':'), a=A(aid), c=[v('fc-n').trim(),v('fc-t').trim(),v('fc-e').trim(),v('fc-a').trim()]; if(i==='new') a.contacts.push(c); else a.contacts[+i]=c; }
   if(f.id==='f-note'){ const [k,key]=v('fn-k').split('|'); const st=k==='w'?S.wnotes:S.mnotes; const t=v('fn-t').trim(); if(t) st[key]=t; else delete st[key]; }
@@ -2224,7 +2267,7 @@ document.addEventListener('submit', async e => {
     const g=G(v('fp-g'));
     if(!p){ p={id:'p'+Date.now(),no:g.no+'.'+(goalProjects(g.id).filter(x=>x.no!=='✓').length+1),principles:[],loop:null,ms:[]}; S.projects.push(p); }
     let start=v('fp-s'), end=v('fp-e'); if(end<start) [start,end]=[end,start];
-    Object.assign(p,{goal:g.id,n:v('fp-n'),short:p.short&&p.n===v('fp-n')?p.short:v('fp-n').slice(0,28),s:v('fp-st'),start,end,deliv:v('fp-d'),custo:v('fp-c'),em:v('fp-em').trim()||undefined});
+    Object.assign(p,{goal:g.id,n:v('fp-n'),short:p.short&&p.n===v('fp-n')?p.short:v('fp-n').slice(0,28),s:v('fp-st'),start,end,deliv:v('fp-d'),custo:v('fp-c'),em:v('fp-em').trim()||undefined,principles:v('fp-pr').split(',').map(x=>x.trim()).filter(Boolean)});
     p.travel = g.a==='social' && !!(document.getElementById('fp-travel')||{}).checked;
     if(p.travel) tripOf(p);
     if(cover){ p.cover=cover; p.coverY=50; } else if(rmCover) delete p.cover;
