@@ -628,7 +628,17 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dstat b em{font-style:normal;font-size:12px;color:var(--muted);margin-left:2px}
 .dstat:first-child b{color:var(--accent)}
 .dstat small{font-size:11px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.dcard.vbc{display:flex;flex-direction:column}
+.vbfill{flex:1;display:block;min-height:340px;border-radius:10px;background:var(--soft) center/cover no-repeat}
+.dcard.vbc .vbempty{flex:1;aspect-ratio:auto}
+.dmot{display:flex;align-items:flex-end;width:100%;height:230px;border-radius:10px;background:var(--soft) center/cover no-repeat;padding:16px;position:relative;overflow:hidden}
+.dmot.img::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(30,22,18,.55))}
+.dmot q{position:relative;font-size:16px;line-height:1.4;font-style:italic;color:var(--fg);quotes:"“" "”"}
+.dmot.img q{color:#fff}
+.dafs{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dafs li{font-size:12.5px;padding-left:20px;position:relative}
+.dafs li::before{content:"♥";position:absolute;left:0;color:var(--accent);font-size:11px;top:1px}
 .dash .w2{grid-column:span 2}
 @media (max-width:1000px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.dash{grid-template-columns:minmax(0,1fr)}.dash .w2{grid-column:auto}}
@@ -755,7 +765,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v12 · 05/12/2026';
+const APP_VERSION = 'v13 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2038,10 +2048,18 @@ function healthMini(){
     return `<div class="hmac"><span>${l}</span><b>${vs.length?avg:'—'} g<em> / ${G||'—'}</em></b><i class="hbar"><i style="width:${pctOf(avg,G)}%;background:${c}"></i></i><small>${hit}/7 dias na meta</small></div>`; }).join('');
   return `${top}
     <div class="hq4">${q4.map(([i,l,v])=>`<div><span aria-hidden="true">${i}</span><small>${l}</small><b>${v}</b></div>`).join('')}</div>
-    <div class="slot"><span>Macros da semana</span><span class="meta">média de ${logged.length} dia${logged.length===1?'':'s'} registrado${logged.length===1?'':'s'}</span></div>
+    <div class="slot"><span>Macros da semana</span><span class="meta">média · ${logged.length}/7 dias</span></div>
     <div class="hmacs">${mac}</div>
     ${B.length>1?`<div class="slot"><span>Peso · últimas medições</span><span class="meta">${fmt(B[Math.max(0,B.length-10)].d)} → ${fmt(last.d)}</span></div>${wspark(B,60)}`:''}
     <div class="btns" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="add" data-xedit="nutri|${TODAY}">Registrar dia</button><a class="add sm" href="#area-health-evolucao">Ver detalhes</a></div>`;
+}
+function motivForm(){
+  const M = S.motiv||{};
+  return `<h2 id="mtitle">Motivação</h2><form class="form" id="f-motiv">
+    <label>Frase<input id="dm-f" value="${esc(M.frase||'')}" maxlength="120" placeholder="Ex.: Eu escolho a mim, sempre."></label>
+    <label>Afirmações (uma por linha)<textarea id="dm-a" rows="5" placeholder="Estou me tornando a melhor versão de mim.&#10;Sou saudável, forte e confiante.">${esc((M.afirm||[]).join('\n'))}</textarea></label>
+    <label>Imagem<input type="file" id="dm-img" accept="image/*"></label>${M.img?'<label class="inl"><input type="checkbox" id="dm-rm"> Remover a imagem atual</label>':''}
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
 function bodyGoalForm(){
   const bg = S.bodyGoal||{};
@@ -2112,16 +2130,6 @@ V.painel = () => {
     <div class="slot"><span>Prioridades da semana</span></div>
     <ul class="rows">${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
 
-  /* estudo */
-  const st14 = [...Array(14)].map((_,i)=>addDays(TODAY,i-13));
-  const recent = (S.study||[]).slice(0,4), lendo = S.books.filter(b=>b.status==='lendo');
-  const studyC = `<div class="dbig"><b>${hm(stW)}</b><span>de ${SG()}h nesta semana · 🔥 ${studyStreak()} dia${studyStreak()===1?'':'s'} seguidos</span></div>
-    ${bar(pctOf(stW,SG()*60))}
-    ${miniBars(st14.map(studyMin), 0, 60, st14.map((d,i)=>i===13?'hoje':String(pd(d).getDate())), v=>v?hm(v):'')}
-    <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="add" data-studyq="30">+30 min hoje</button><button class="add" data-studyq="60">+1h hoje</button><button class="add sm" data-xedit="study|">Registrar com tema</button></div>
-    ${recent.length?`<ul class="rows">${recent.map(x=>`<li class="row ed" data-xedit="study|${x.id}" role="button" tabindex="0"><span class="txt">${esc(x.t||'Estudo')}</span><span class="meta">${hm(x.min)} · ${fmt(x.d)}</span></li>`).join('')}</ul>`:''}
-    ${lendo.map(b=>`<a class="dbook" href="#area-self-leitura">📖 <span>${esc(b.t)}</span>${bar(pctOf(b.cur,b.pages))}<small>${pctOf(b.cur,b.pages)}%</small></a>`).join('')}`;
-
   /* finanças */
   const F = S.fin||{}, inv = F.inv||{}, mo = TODAY.slice(0,7), M = (F.mes||{})[mo];
   let finC;
@@ -2145,7 +2153,10 @@ V.painel = () => {
   const dsl = `<div class="dsleep"><span>💤 Como dormi<small>${sr?`${nf(sh)}h · qualidade ${sq||'—'}/5`:'registre ao acordar'}</small></span><div class="sleepctl"><button data-sleeph="-0.5" data-sd="${TODAY}" aria-label="Menos meia hora">−</button><span>${sh}h</span><button data-sleeph="0.5" data-sd="${TODAY}" aria-label="Mais meia hora">+</button><span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${TODAY}" class="${n<=sq?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></div>`;
   const hhC = `${dsl}<ul class="tl">${hh.map(h=>habBlock(h,{compact:true})).join('')}</ul>${hh.length?'':'<p class="meta" style="white-space:normal">Nenhum hábito da área Saúde hoje. Na Rotina, ✎ › Área = Health.</p>'}`;
 
-  const vbC = S.vision ? `<a href="#metas"><img class="vbimg" src="${S.vision}" alt="Meu vision board"></a>`
+  const MO = S.motiv||{}, afs = (MO.afirm||[]).filter(Boolean);
+  const motC = `<button class="dmot${MO.img?' img':''}" data-xedit="motiv|" aria-label="Editar motivação"${MO.img?` style="background-image:url(${MO.img})"`:''}><q>${esc(MO.frase||'Escolha uma frase que te lembre por que você começou.')}</q></button>
+    ${afs.length?`<ul class="dafs">${afs.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="meta" style="white-space:normal;margin-top:10px">Toque na imagem para escrever sua frase, suas afirmações e escolher uma foto.</p>'}`;
+  const vbC = S.vision ? `<a class="vbfill" href="#metas" role="img" aria-label="Meu vision board" style="background-image:url(${S.vision})"></a>`
     : `<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b></label>`;
 
   return `
@@ -2164,9 +2175,9 @@ V.painel = () => {
     ${dcard('Semana '+isoWeek(TODAY), '<a class="add sm" href="#semana">Abrir semana</a>', weekC)}
     ${dcard('Saúde', '<a class="add sm" href="#area-health-evolucao">Detalhes</a>', healthMini())}
     ${dcard('Saúde · hábitos de hoje', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
-    ${dcard('Estudo', `<button class="add sm" data-xedit="sgoal|">Meta ${SG()}h/sem ✎</button>`, studyC)}
     ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
-    ${dcard('Vision board', '', vbC)}
+    ${dcard('Motivação', '<button class="add sm" data-xedit="motiv|">Editar</button>', motC, 'motc')}
+    ${dcard('Vision board', S.vision?'<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label>':'', vbC, 'w2 vbc')}
   </div>`;
 };
 
@@ -2624,7 +2635,7 @@ document.addEventListener('click', e => {
   const xe = t.closest('[data-xedit]');
   if(xe){ const [k,key]=xe.dataset.xedit.split('|');
     openModal({wheelnote:wheelNoteForm,why:whyForm,ms:msForm,loop:loopForm,contact:contactForm,habit:habitForm,area:areaForm,recipe:recipeForm,record:recordForm,wprio:wprioForm,session:i=>workoutForm('edit:'+i),body:bodyForm,
-      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x),life:lifeForm,nutri:nutriForm,ngoal:nutriGoalForm,study:studyForm,sgoal:studyGoalForm,fin:finForm,mfp:mfpHelp,bgoal:bodyGoalForm}[k](key)); return; }
+      wnote:x=>noteForm('w',x),mnote:x=>noteForm('m',x),life:lifeForm,nutri:nutriForm,ngoal:nutriGoalForm,study:studyForm,sgoal:studyGoalForm,fin:finForm,mfp:mfpHelp,bgoal:bodyGoalForm,motiv:motivForm}[k](key)); return; }
   const xd = t.closest('[data-xdel]');
   if(xd){ const [k,key]=xd.dataset.xdel.split('|');
     if(k==='habit') S.habits=S.habits.filter(h=>h.id!==key);
@@ -2770,6 +2781,8 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-study'){ const row={d:v('ds-d')||TODAY,min:+v('ds-m')||0,t:v('ds-t').trim()}; S.study=S.study||[]; const ex=S.study.find(x=>x.id===v('ds-id'));
     if(ex) Object.assign(ex,row); else S.study.push({id:nid(),...row}); S.study.sort((a,b)=>b.d.localeCompare(a.d)); }
   if(f.id==='f-bgoal') S.bodyGoal={...(S.bodyGoal||{}),peso:+v('dbg-p')||0,txt:v('dbg-t').trim()};
+  if(f.id==='f-motiv'){ const M=S.motiv=S.motiv||{}; M.frase=v('dm-f').trim(); M.afirm=v('dm-a').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+    const rm=document.getElementById('dm-rm'); if(rm&&rm.checked) delete M.img; const u=await readVision(document.getElementById('dm-img')); if(u) M.img=u; }
   if(f.id==='f-sgoal') S.studyGoal={h:+v('dsg-h')||5};
   if(f.id==='f-fin'){ S.fin=S.fin||{}; const n=id=>v(id).trim()===''?null:parseMoney(v(id)); S.fin.inv={meta:n('df-meta'),atual:n('df-at'),prazo:v('df-pz')};
     const mo=v('df-mo')||TODAY.slice(0,7); S.fin.mes=S.fin.mes||{};
