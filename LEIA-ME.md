@@ -37,3 +37,12 @@ Nenhum dado pessoal fica neste código (o repositório é público). Os dados fi
 ## Backup
 
 Ajustes › Baixar backup gera um arquivo `.json` com tudo. Ajustes › Restaurar backup volta esse arquivo (e sincroniza para todos os aparelhos).
+
+## IA do Odyssey Planning (opcional)
+
+O botão "✨ Sugerir próximos MVPs com IA" chama a função `odyssey-ai` do Supabase (`supabase/functions/odyssey-ai/index.ts`), que usa o Claude (claude-opus-5-5). Sem a função, o app oferece o caminho manual: copiar o pedido, colar no claude.ai e colar a resposta de volta.
+
+Para ligar:
+1. Crie uma chave em platform.claude.com › API Keys (o uso é cobrado por consumo; cada pedido custa poucos centavos).
+2. Supabase › Edge Functions › Secrets: adicione `ANTHROPIC_API_KEY` com a chave.
+3. Supabase › Edge Functions › Deploy a new function › Via Editor: nome `odyssey-ai`, cole o conteúdo de `index.ts` e clique em Deploy.
