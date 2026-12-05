@@ -377,20 +377,41 @@ svg.line text{fill:var(--muted);font-size:9px;font-family:var(--font)}
 @media (max-width:520px){.wrow{grid-template-columns:110px minmax(0,1fr) 24px}.wrow .spark{display:none}}
 .prio-a{margin-bottom:14px}.prio-a h3{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin:0 0 4px}
 .prio-a select{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;background:var(--bg)}
-/* odyssey */
-.ody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-@media (max-width:980px){.ody{grid-template-columns:1fr}}
-.ocard{border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.ocard.dream{border-color:var(--accent)}
-.ocard .kind{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
-.ocard h3{margin:0;font-size:17px;font-weight:400;cursor:pointer}
-.ocard .yrs{display:grid;grid-template-columns:38px 1fr;gap:3px 8px;font-size:12.5px;margin:0}
-.ocard .yrs dt{color:var(--muted);font-size:10px;letter-spacing:.1em;padding-top:2px}
-.ocard .yrs dd{margin:0}
-.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.gauge{font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.gauge i{display:block;height:4px;border-radius:2px;background:var(--track);margin-top:4px;position:relative;overflow:hidden}
-.gauge i b{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+/* odyssey · layout da análise */
+.odyhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:4px}
+.odyt{font-size:clamp(20px,3vw,28px);letter-spacing:.2em;font-weight:400}
+.odyhead p{margin:4px 0 0;font-style:italic;color:var(--muted);font-size:12.5px}
+.orow{display:grid;grid-template-columns:200px minmax(0,1fr) 230px 170px;grid-template-areas:"l tl q g";gap:14px 26px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}
+.o-l{grid-area:l}.o-tl{grid-area:tl;min-width:0}.o-q{grid-area:q}.o-g{grid-area:g}
+@media (max-width:1100px){.orow{grid-template-columns:180px minmax(0,1fr) 170px;grid-template-areas:"l tl tl" "l q g"}}
+@media (max-width:640px){.orow{grid-template-columns:1fr;grid-template-areas:"l" "tl" "q" "g"}.o-tl{overflow-x:auto}.o-tl>*{min-width:520px}.o-g{max-width:280px}}
+.o-tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;display:flex;align-items:center;gap:6px}
+.o-tag>span{color:var(--muted);font-weight:300}
+.o-star{color:var(--accent);font-size:13px;margin-left:auto}
+.o-l i{display:block;color:var(--muted);font-size:12px;margin:4px 0 8px}
+.o-l h3{margin:0;font-weight:400;font-size:16px;color:var(--accent);line-height:1.35;cursor:pointer}
+.o-line{width:100%;height:22px;display:block;margin-top:14px}
+.o-yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.o-yrs div{display:flex;flex-direction:column;gap:6px}
+.o-yrs b{font-weight:500;font-size:11px;text-align:right;border-right:1px solid var(--line);padding-right:4px;margin-top:-26px;height:20px}
+.o-yrs span{font-size:11.5px;text-align:center;line-height:1.35}
+.o-h,.o-h2{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.o-h2>span{color:var(--muted);font-weight:300}
+.o-q ol{margin:0;padding-left:16px;font-size:12.5px;display:grid;gap:4px}
+.o-q li::marker{color:var(--accent)}
+.o-g{display:grid;gap:8px}
+.o-gr{display:grid;grid-template-columns:1fr auto;gap:3px 6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.o-gr b{color:var(--accent);font-weight:400}
+.sq{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.sq i{height:9px;border:1px solid var(--line)}
+.sq i.on{background:var(--accent);border-color:var(--accent);opacity:.75}
+.o-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;padding-top:22px}
+@media (max-width:900px){.o-foot{grid-template-columns:1fr}}
+.o-common{color:var(--accent);font-size:16px;margin:0 0 10px;white-space:pre-wrap}
+.o-note{font-style:italic;color:var(--muted);font-size:12.5px;margin:0;white-space:pre-wrap}
+.o-nums{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:10px}
+.o-nums small{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.o-nums b{font-weight:400;font-size:17px}
 .mvp .acts{display:flex;gap:6px;flex:none}
 .mvp .acts button{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .mvp small{display:block;color:var(--muted);font-size:11.5px;white-space:normal}
@@ -1052,6 +1073,29 @@ V.metas = () => {
     return `<div class="kcol"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}</div>`}).join('')}</div></div>`;
 };
 
+/* excluir área / meta / projeto (com tudo o que depende deles) */
+function delPlan(kind, id){
+  const gIds = kind==='area' ? S.goals.filter(g=>g.a===id).map(g=>g.id) : kind==='goal' ? [id] : [];
+  const pIds = kind==='project' ? [id] : S.projects.filter(p=>gIds.includes(p.goal)).map(p=>p.id);
+  const links = new Set([...pIds.map(x=>'p:'+x), ...gIds.map(x=>'g:'+x), ...(kind==='area'?['a:'+id]:[])]);
+  const tks = S.tasks.filter(t=>links.has(t.link));
+  return {gIds, pIds, tks};
+}
+function confirmDelete(kind, id){
+  const name = kind==='area' ? (A(id)||{}).n : kind==='goal' ? (G(id)||{}).n : (PR(id)||{}).n;
+  const {gIds, pIds, tks} = delPlan(kind, id);
+  const parts = [gIds.length&&kind==='area'?gIds.length+' meta(s)':'', pIds.length&&kind!=='project'?pIds.length+' projeto(s)':'', tks.length?tks.length+' tarefa(s)':''].filter(Boolean);
+  const what = {area:'a área', goal:'a meta', project:'o projeto'}[kind];
+  if(!confirm(`Excluir ${what} "${name}"?${parts.length?'\n\nTambém serão excluídos: '+parts.join(', ')+'.':''}\n\nIsso vale para todos os aparelhos e não dá para desfazer (a não ser por um backup).`)) return;
+  const back = kind==='project' ? '#meta-'+(PR(id)||{}).goal : '#metas';
+  const tIds = new Set(tks.map(t=>t.id));
+  S.tasks = S.tasks.filter(t=>!tIds.has(t.id));
+  S.projects = S.projects.filter(p=>!pIds.includes(p.id));
+  S.goals = S.goals.filter(g=>!gIds.includes(g.id));
+  if(kind==='area') S.areas = S.areas.filter(a=>a.id!==id);
+  closeModal(); save(); toast('Excluído'); go(back);
+}
+
 /* ---------- Painel de metas: sub-abas ---------- */
 const metasTabs = cur => `<div class="tabs">${[['','Metas'],['roda','Roda da vida'],['odyssey','Odyssey Planning']].map(([k,l])=>`<a href="#metas${k?'-'+k:''}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</div>`;
 const qLabel = qk => 'Q'+qk.slice(-1)+'/'+qk.slice(2,4);
@@ -1126,77 +1170,113 @@ function wheelNoteForm(qk){ const w=wheelQ(qk);
     <label>O que mudou e onde quero colocar energia<textarea id="fwn-t" rows="6">${esc(w.note||'')}</textarea></label>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
 
-/* Odyssey Planning (Designing Your Life): três versões dos próximos 5 anos + protótipos/MVPs */
-const ODY_KINDS = {a:['Vida 1 · Caminho atual','O que você já está fazendo, levado adiante'],b:['Vida 2 · Plano B','Se o caminho 1 de repente deixasse de existir'],c:['Vida 3 · Sem limites','Se dinheiro e a opinião dos outros não importassem']};
-const ODY_G = [['rec','Recursos'],['gosto','Gosto'],['conf','Confiança'],['coer','Coerência']];
-function odyData(){ S.odyssey = S.odyssey || {plans:Object.keys(ODY_KINDS).map(id=>({id,title:'',story:'',years:['','','','',''],questions:'',g:{rec:50,gosto:50,conf:50,coer:50},mvps:[]})), dream:''}; return S.odyssey; }
+/* Odyssey Planning (Designing Your Life) · layout da análise: 3 caminhos, linha do tempo de 5 anos,
+   perguntas, painel (0–10), o que os caminhos têm em comum, números e testes/MVPs */
+const ODY_G = [['rec','Recursos'],['anim','Animação'],['conf','Confiança'],['coer','Coerência']];
+const ODY_DEF = {a:['Caminho 1','o caminho em que já estou','flat'], b:['Caminho 2','se o caminho 1 sumisse amanhã','rise'], c:['Caminho 3 · Coringa','se dinheiro e status não importassem','wave']};
+function odyData(){
+  const o = S.odyssey;
+  if(o && o.v===2) return o;
+  const old = (o && o.plans) || [];
+  const fresh = {v:2, who:'', when:'', dream:(o&&o.dream)||'', common:{title:'',note:''}, numbers:[], foot:'', tests:[],
+    plans:Object.entries(ODY_DEF).map(([id,[tag,sub,line]])=>{ const op=old.find(p=>p.id===id)||{};
+      return {id, tag, sub, line, title:op.title||'', years:[1,2,3,4,5].map(i=>[YR+i,(op.years||[])[i-1]||'']),
+        questions:op.questions?String(op.questions).split('\n').filter(Boolean):[], g:{rec:0,anim:0,conf:0,coer:0}}; })};
+  old.forEach(p=>(p.mvps||[]).forEach(m=>fresh.tests.push(m)));
+  S.odyssey = fresh; return fresh;
+}
 const odyPlan = id => odyData().plans.find(p=>p.id===id);
-const odyMvp = key => { const [pid,mid]=(key||'').split('~'); const pl=odyPlan(pid); return pl && pl.mvps.find(m=>m.id===mid); };
+const odyMvp = key => { const id=String(key||'').split('~').pop(); return odyData().tests.find(m=>m.id===id); };
 function mvpDone(m){ const tk=m.taskId&&S.tasks.find(t=>t.id===m.taskId), pr=m.projId&&PR(m.projId); return !!(m.done || (tk&&tk.status==='done') || (pr&&pr.s==='done')); }
+const ODY_COL = {flat:'var(--fg)', rise:'var(--accent)', wave:'#b39548'};
+function odyLine(kind){
+  const d = kind==='rise' ? 'M6 16 L120 16 L494 4' : kind==='wave' ? 'M6 10 C 60 18, 120 18, 200 12 S 380 2, 494 10' : 'M6 12 L494 12';
+  const cy = kind==='wave'?10:kind==='rise'?16:12;
+  return `<svg class="o-line" viewBox="0 0 500 22" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${ODY_COL[kind]||ODY_COL.flat}" stroke-width="1.4" vector-effect="non-scaling-stroke"/><circle cx="6" cy="${cy}" r="3" fill="var(--fg)"/></svg>`;
+}
+const odySq = v => `<span class="sq">${[...Array(10)].map((_,i)=>`<i${i<v?' class="on"':''}></i>`).join('')}</span>`;
 V['metas-odyssey'] = () => {
-  const od = odyData();
+  const od = odyData(), empty = !od.plans.some(p=>p.title);
+  const dn = od.tests.filter(mvpDone).length, all = od.tests.length, canAI = !all || dn===all;
   return `
-  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Odyssey Planning · três versões dos seus próximos 5 anos</div></div></div>
+  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Odyssey Planning</div></div>
+    <div class="actions"><button class="add" data-ody="meta">Editar análise</button></div></div>
   ${metasTabs('odyssey')}
-  <div class="ody">${od.plans.map(pl=>{ const [kind,hint]=ODY_KINDS[pl.id], dn=pl.mvps.filter(mvpDone).length, all=pl.mvps.length, canAI=!all||dn===all;
-    return `<div class="ocard${od.dream===pl.id?' dream':''}">
-      <div class="kind"><span>${kind}</span><button data-ody="dream|${pl.id}" title="Marcar como caminho do sonho" aria-pressed="${od.dream===pl.id}" style="color:${od.dream===pl.id?'var(--accent)':'var(--muted)'}">${od.dream===pl.id?'★ caminho do sonho':'☆'}</button></div>
-      <h3 data-ody="edit|${pl.id}" role="button" tabindex="0">${pl.title?esc(pl.title):`<span class="meta">${hint} · toque para escrever</span>`}</h3>
-      ${pl.story?`<p style="margin:0;font-size:13px;white-space:pre-wrap">${esc(pl.story)}</p>`:''}
-      ${pl.years.some(Boolean)?`<dl class="yrs">${pl.years.map((y,i)=>y?`<dt>ANO ${i+1}</dt><dd>${esc(y)}</dd>`:'').join('')}</dl>`:''}
-      ${pl.questions?`<p class="meta" style="white-space:pre-wrap;margin:0"><b style="font-weight:500">Perguntas:</b> ${esc(pl.questions)}</p>`:''}
-      <div class="gauges">${ODY_G.map(([k,l])=>`<div class="gauge">${l}<i><b style="width:${pl.g[k]||0}%"></b></i></div>`).join('')}</div>
-      <div><div class="slot" style="margin-top:4px"><span>MVPs e protótipos · ${dn}/${all}</span><button class="add sm" data-ody="edit|${pl.id}">Editar caminho</button></div>
-        <ul class="rows">${pl.mvps.map(m=>{ const done=mvpDone(m), tk=m.taskId&&S.tasks.find(t=>t.id===m.taskId), pr=m.projId&&PR(m.projId);
-          return `<li class="row mvp${done?' st-done':''}"><button class="check" data-ody="check|${pl.id}|${m.id}" aria-label="Marcar ${esc(m.t)}"${tk||pr?' disabled':''}></button>
-            <span class="txt">${m.ai?'✨ ':''}${esc(m.t)}${m.why?`<small>${esc(m.why)}</small>`:''}</span>
-            ${tk?`<button class="ltag" data-open="${tk.id}">tarefa</button>`:pr?`<a class="ltag" href="#projeto-${pr.id}">projeto</a>`:`<span class="acts"><button data-ody="task|${pl.id}|${m.id}">→ Tarefa</button><button data-ody="proj|${pl.id}|${m.id}">→ Projeto</button><button class="x" data-ody="del|${pl.id}|${m.id}" aria-label="Remover">×</button></span>`}</li>`; }).join('')}
-          <li class="row qadd"><span class="check ghost" aria-hidden="true"></span><input class="ody-add" data-plan="${pl.id}" placeholder="Novo MVP ou protótipo" aria-label="Novo MVP" enterkeyhint="enter" autocomplete="off"></li></ul></div>
-      <button class="aibtn" data-ody="ai|${pl.id}"${canAI?'':' disabled'}>${canAI?'✨ Sugerir próximos MVPs com IA':`✨ Conclua os ${all-dn} MVPs restantes para pedir novas sugestões`}</button>
-    </div>`; }).join('')}</div>
-  <p class="meta" style="white-space:normal;margin-top:14px">Painel de cada caminho: Recursos (tempo, dinheiro, contatos), Gosto (o quanto te anima), Confiança (o quanto acredita que consegue) e Coerência (o quanto combina com quem você é). Transforme MVPs em tarefas ou projetos para que entrem no planner.</p>`;
+  ${empty?`<div class="alert" style="margin-bottom:18px"><span>Já fez o exercício? Importe o arquivo da sua análise (<b>.json</b>) para ver tudo aqui sem refazer.</span><label class="add" style="cursor:pointer;flex:none">Importar análise<input type="file" accept="application/json,.json" data-restore="1" hidden></label></div>`:''}
+  <div class="odyhead"><div><div class="odyt">ODYSSEY PLANNING</div><p>3 versões possíveis dos meus próximos 5 anos · método do livro O Design da Sua Vida</p></div>
+    <span class="sub">${esc([od.who,od.when].filter(Boolean).join(' · '))}</span></div>
+  ${od.plans.map(pl=>`<section class="orow">
+    <div class="o-l"><div class="o-tag"><span>✦</span> ${esc(pl.tag)} <button class="o-star" data-ody="dream|${pl.id}" aria-pressed="${od.dream===pl.id}" title="Caminho do sonho">${od.dream===pl.id?'★':'☆'}</button></div>
+      <i>${esc(pl.sub)}</i><h3 data-ody="edit|${pl.id}" role="button" tabindex="0">${pl.title?esc(pl.title):'<span class="meta">Toque para escrever</span>'}</h3></div>
+    <div class="o-tl">${odyLine(pl.line)}<div class="o-yrs">${pl.years.map(([y,t])=>`<div><b>${y}</b><span>${esc(t)}</span></div>`).join('')}</div></div>
+    <div class="o-q"><div class="o-h">Perguntas</div><ol>${pl.questions.map(q=>`<li>${esc(q)}</li>`).join('')||'<li class="meta">—</li>'}</ol></div>
+    <div class="o-g">${ODY_G.map(([k,l])=>`<div class="o-gr"><span>${l}</span><b>${pl.g[k]||0}</b>${odySq(pl.g[k]||0)}</div>`).join('')}</div>
+  </section>`).join('')}
+  <div class="o-foot">
+    <section><div class="o-h2"><span>✦</span> O que os 3 caminhos têm em comum</div>
+      <p class="o-common">${esc(od.common.title)||'<span class="meta">—</span>'}</p>
+      ${od.common.note?`<p class="o-note">${esc(od.common.note)}</p>`:''}</section>
+    <section><div class="o-h2"><span>✦</span> Números</div>
+      <div class="o-nums">${od.numbers.map(([l,val])=>`<div><small>${esc(l)}</small><b>${esc(val)}</b></div>`).join('')||'<span class="meta">—</span>'}</div>
+      ${od.foot?`<p class="o-note" style="font-size:10.5px">${esc(od.foot)}</p>`:''}</section>
+    <section><div class="o-h2"><span>✦</span> Teste pequeno · MVPs <small class="meta" style="letter-spacing:0;margin-left:auto">${dn}/${all}</small></div>
+      <ul class="rows">${od.tests.map(m=>{ const done=mvpDone(m), tk=m.taskId&&S.tasks.find(t=>t.id===m.taskId), pr=m.projId&&PR(m.projId);
+        return `<li class="row mvp${done?' st-done':''}"><button class="check" data-ody="check|${m.id}" aria-label="Marcar ${esc(m.t)}"${tk||pr?' disabled':''}></button>
+          <span class="txt">${m.ai?'✨ ':''}${esc(m.t)}${m.why?`<small>${esc(m.why)}</small>`:''}</span>
+          ${tk?`<button class="ltag" data-open="${tk.id}">tarefa</button>`:pr?`<a class="ltag" href="#projeto-${pr.id}">projeto</a>`:`<span class="acts"><button data-ody="task|${m.id}">→ Tarefa</button><button data-ody="proj|${m.id}">→ Projeto</button><button class="x" data-ody="del|${m.id}" aria-label="Remover">×</button></span>`}</li>`; }).join('')}
+        <li class="row qadd"><span class="check ghost" aria-hidden="true"></span><input class="ody-add" placeholder="Novo teste ou MVP" aria-label="Novo teste ou MVP" enterkeyhint="enter" autocomplete="off"></li></ul>
+      <button class="aibtn" data-ody="ai"${canAI?'':' disabled'}>${canAI?'✨ Sugerir próximos MVPs com IA':`✨ Conclua os ${all-dn} testes restantes para pedir novas sugestões`}</button></section>
+  </div>`;
 };
-function odyForm(id){ const pl=odyPlan(id), [kind,hint]=ODY_KINDS[id];
-  return `<h2 id="mtitle">${kind}</h2><form class="form" id="f-ody"><input type="hidden" id="fo-id" value="${id}">
-    <p class="meta" style="margin:0;white-space:normal">${hint}</p>
-    <label>Título (até 6 palavras)<input id="fo-t" value="${esc(pl.title)}" maxlength="70"></label>
-    <label>Como seria essa vida<textarea id="fo-s" rows="3">${esc(pl.story)}</textarea></label>
-    ${pl.years.map((y,i)=>`<label>Ano ${i+1}<input id="fo-y${i}" value="${esc(y)}"></label>`).join('')}
-    <label>Perguntas que esse caminho levanta<textarea id="fo-q" rows="2">${esc(pl.questions)}</textarea></label>
-    ${ODY_G.map(([k,l])=>`<label>${l} <output id="fo-g-${k}-v">${pl.g[k]||0}%</output><input type="range" id="fo-g-${k}" min="0" max="100" step="10" value="${pl.g[k]||0}"></label>`).join('')}
+function odyForm(id){ const pl=odyPlan(id);
+  return `<h2 id="mtitle">${esc(pl.tag)}</h2><form class="form" id="f-ody"><input type="hidden" id="fo-id" value="${id}">
+    <div class="two"><label>Nome<input id="fo-tag" value="${esc(pl.tag)}"></label><label>Subtítulo<input id="fo-sub" value="${esc(pl.sub)}"></label></div>
+    <label>Título do caminho<input id="fo-t" value="${esc(pl.title)}" maxlength="80"></label>
+    ${pl.years.map(([y,t],i)=>`<div class="two" style="grid-template-columns:90px 1fr"><label>Ano<input id="fo-yy${i}" type="number" value="${y}"></label><label>O que acontece<input id="fo-y${i}" value="${esc(t)}"></label></div>`).join('')}
+    <label>Perguntas (uma por linha)<textarea id="fo-q" rows="3">${esc(pl.questions.join('\n'))}</textarea></label>
+    ${ODY_G.map(([k,l])=>`<label>${l} <output id="fo-g-${k}-v">${pl.g[k]||0}</output><input type="range" id="fo-g-${k}" min="0" max="10" step="1" value="${pl.g[k]||0}"></label>`).join('')}
+    <label>Linha do tempo<select id="fo-line">${opt('flat','Reta',pl.line)}${opt('rise','Subindo',pl.line)}${opt('wave','Ondulada',pl.line)}</select></label>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
-function odyPrompt(pl){
-  const [kind]=ODY_KINDS[pl.id], g=pl.g||{};
-  const goals=S.goals.filter(x=>x.s!=='done').map(x=>'- '+x.n+' ('+(A(x.a)||{}).n+')').join('\n');
-  return `Estou fazendo o exercício Odyssey Planning (Designing Your Life). Sugira de 3 a 5 próximos MVPs/protótipos (conversas, experiências ou pequenos testes de 1 a 4 semanas) para eu avançar neste caminho.
+function odyMetaForm(){ const od=odyData();
+  return `<h2 id="mtitle">Análise do Odyssey</h2><form class="form" id="f-odymeta">
+    <div class="two"><label>Nome<input id="fm-who" value="${esc(od.who)}"></label><label>Quando<input id="fm-when" value="${esc(od.when)}" placeholder="nov 2026"></label></div>
+    <label>O que os 3 caminhos têm em comum<input id="fm-ct" value="${esc(od.common.title)}"></label>
+    <label>Conclusão / pergunta-chave<textarea id="fm-cn" rows="3">${esc(od.common.note)}</textarea></label>
+    <label>Números (um por linha · "rótulo | valor")<textarea id="fm-num" rows="4">${esc(od.numbers.map(n=>n.join(' | ')).join('\n'))}</textarea></label>
+    <label>Observação dos números<input id="fm-foot" value="${esc(od.foot)}"></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
+function odyPrompt(){
+  const od=odyData();
+  const plans=od.plans.map(p=>`${p.tag} (${p.sub})${od.dream===p.id?' ★ caminho do sonho':''}: ${p.title||'—'}
+  Linha do tempo: ${p.years.map(([y,t])=>y+': '+(t||'—')).join(' | ')}
+  Perguntas: ${p.questions.join(' / ')||'—'}
+  Painel (0–10): Recursos ${p.g.rec}, Animação ${p.g.anim}, Confiança ${p.g.conf}, Coerência ${p.g.coer}`).join('\n\n');
+  return `Fiz o exercício Odyssey Planning (O Design da Sua Vida). Sugira de 3 a 5 próximos testes/MVPs pequenos (conversas, experiências ou testes de 1 a 4 semanas) que me levem ao caminho do sonho com um risco que eu aguente.
 
-Caminho: ${kind}${odyData().dream===pl.id?' (meu caminho do sonho)':''}
-Título: ${pl.title||'(sem título)'}
-Como seria: ${pl.story||'—'}
-Linha do tempo: ${pl.years.map((y,i)=>'Ano '+(i+1)+': '+(y||'—')).join(' | ')}
-Perguntas em aberto: ${pl.questions||'—'}
-Painel: Recursos ${g.rec}%, Gosto ${g.gosto}%, Confiança ${g.conf}%, Coerência ${g.coer}%
-MVPs já feitos: ${pl.mvps.filter(mvpDone).map(m=>m.t).join('; ')||'nenhum'}
-MVPs ainda abertos: ${pl.mvps.filter(m=>!mvpDone(m)).map(m=>m.t).join('; ')||'nenhum'}
-Minhas metas atuais:
-${goals||'—'}
+${plans}
 
-Responda em português, uma sugestão por linha, no formato: Título curto começando com verbo — por que ajuda.`; }
-async function odyAI(pid){
-  const pl = odyPlan(pid), btn = document.querySelector(`[data-ody="ai|${pid}"]`);
+O que os 3 caminhos têm em comum: ${od.common.title||'—'}
+Conclusão: ${od.common.note||'—'}
+Números: ${od.numbers.map(n=>n.join(': ')).join('; ')||'—'}
+Testes já feitos: ${od.tests.filter(mvpDone).map(m=>m.t).join('; ')||'nenhum'}
+Testes em aberto: ${od.tests.filter(m=>!mvpDone(m)).map(m=>m.t).join('; ')||'nenhum'}
+
+Responda em português, uma sugestão por linha, no formato: Título curto começando com verbo — o que esse teste ajuda a descobrir.`; }
+async function odyAI(){
+  const od = odyData(), btn = document.querySelector('[data-ody="ai"]');
   if(btn){ btn.disabled=true; btn.textContent='✨ Pensando…'; }
   try {
     if(!SB || !SESSION) throw new Error('offline');
-    const {data, error} = await SB.functions.invoke('odyssey-ai', {body:{prompt:odyPrompt(pl)}});
+    const {data, error} = await SB.functions.invoke('odyssey-ai', {body:{prompt:odyPrompt()}});
     if(error || !data || !Array.isArray(data.suggestions)) throw error || new Error('sem resposta');
-    data.suggestions.slice(0,6).forEach(s=>pl.mvps.push({id:'m'+nid(), t:String(s.title||'').trim(), why:String(s.why||'').trim(), ai:true}));
+    data.suggestions.slice(0,6).forEach(s=>od.tests.push({id:'m'+nid(), t:String(s.title||'').trim(), why:String(s.why||'').trim(), ai:true}));
     save(); render(); toast(data.suggestions.length+' sugestões adicionadas');
   } catch(e){
     console.warn('odyssey-ai', e); render();
-    openModal(`<h2 id="mtitle">Sugestões com IA</h2><form class="form" id="f-aipaste"><input type="hidden" id="fai-id" value="${pid}">
+    openModal(`<h2 id="mtitle">Sugestões com IA</h2><form class="form" id="f-aipaste">
       <p style="margin:0;white-space:normal">A IA automática ainda não está ligada (ou não respondeu). Dá para fazer em 3 passos com o seu Claude:</p>
-      <p style="margin:0;white-space:normal">1. <button type="button" class="add sm" data-ody="copy|${pid}">Copiar pedido</button> 2. Abra <a href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:underline">claude.ai</a> e cole. 3. Cole a resposta aqui:</p>
-      <label>Resposta do Claude (uma sugestão por linha)<textarea id="fai-t" rows="7" placeholder="Conversar com 2 pessoas que já vivem esse caminho — para testar se..."></textarea></label>
+      <p style="margin:0;white-space:normal">1. <button type="button" class="add sm" data-ody="copy">Copiar pedido</button> 2. Abra <a href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:underline">claude.ai</a> e cole. 3. Cole a resposta aqui:</p>
+      <label>Resposta do Claude (uma sugestão por linha)<textarea id="fai-t" rows="7"></textarea></label>
       <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Adicionar sugestões</button></div></form>`);
   }
 }
@@ -1479,10 +1559,11 @@ function habitForm(id){
 function areaForm(id){
   const a = A(id);
   return `<h2 id="mtitle">Editar ${esc(a.n)}</h2><form class="form" id="f-area"><input type="hidden" id="fx-a" value="${a.id}">
+    <label>Nome da área<input id="fx-n" required value="${esc(a.n)}"></label>
     <label>Nota da última revisão<select id="fx-r">${[1,2,3,4,5].map(n=>opt(String(n),'●'.repeat(n),String(a.r))).join('')}</select></label>
     <label>Valores (separados por vírgula)<input id="fx-v" value="${esc(a.values.join(', '))}"></label>
-    <label>Contatos importantes (um por linha · "nome | contato")<textarea id="fx-c" rows="4">${esc(a.contacts.map(c=>c.join(' | ')).join('\n'))}</textarea></label>
-    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+    <p class="pcap">Contatos são editados na própria página da área.</p>
+    <div class="btns"><button type="button" class="ghost" data-delx="area|${a.id}">Excluir área</button><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
 function noteForm(kind,key){
   const store = kind==='w'?(S.wnotes=S.wnotes||{}):(S.mnotes=S.mnotes||{});
@@ -1803,7 +1884,7 @@ function goalForm(ctx){
     <label>Prioridade<select id="fg-stars">${[1,2,3,4,5].map(n=>opt(String(n),'★'.repeat(n),String(v('stars',3)))).join('')}</select></label>
     <p class="pcap">O progresso é calculado sozinho pelos projetos e tarefas da meta.</p>
     ${coverField(g)}
-    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${g?'Salvar':'Criar meta'}</button></div></form>`;
+    <div class="btns">${g?`<button type="button" class="ghost" data-delx="goal|${g.id}">Excluir meta</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${g?'Salvar':'Criar meta'}</button></div></form>`;
 }
 function projectForm(ctx){
   if(!S.goals.length) return `<h2 id="mtitle">Novo projeto</h2><p>Todo projeto pertence a uma meta. Crie uma meta primeiro.</p><div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-add="goal" data-ctx="">Criar meta</button></div>`;
@@ -1823,7 +1904,7 @@ function projectForm(ctx){
     <label>Custo (do que abro mão)<input id="fp-c" value="${esc(v('custo'))}"></label>
     <p class="pcap">O progresso é calculado sozinho pelas tarefas concluídas. Milestones e rotina a mudar são editados na página do projeto.</p>
     ${coverField(p)}
-    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${p?'Salvar':'Criar projeto'}</button></div></form>`;
+    <div class="btns">${p?`<button type="button" class="ghost" data-delx="project|${p.id}">Excluir projeto</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${p?'Salvar':'Criar projeto'}</button></div></form>`;
 }
 function whyForm(id){
   const g = G(id);
@@ -1978,16 +2059,18 @@ document.addEventListener('click', e => {
     LASTTAP={id:trw.dataset.tid,t:now}; }
   const ted = t.closest('[data-tedit]'); if(ted){ startInline(ted); return; }
   const sed = t.closest('[data-sedit]'); if(sed){ startSubInline(sed); return; }
+  const dx = t.closest('[data-delx]'); if(dx){ const [k,id]=dx.dataset.delx.split('|'); confirmDelete(k,id); return; }
   const ody = t.closest('[data-ody]');
-  if(ody){ const [act,a,b]=ody.dataset.ody.split('|');
+  if(ody){ const [act,a]=ody.dataset.ody.split('|'), od=odyData();
+    if(act==='meta'){ openModal(odyMetaForm()); return; }
     if(act==='edit'){ openModal(odyForm(a)); return; }
-    if(act==='dream'){ odyData().dream = odyData().dream===a ? '' : a; save(); render(); return; }
-    if(act==='check'){ const m=odyMvp(a+'~'+b); m.done=!m.done; save(); render(); return; }
-    if(act==='del'){ const pl=odyPlan(a); pl.mvps=pl.mvps.filter(m=>m.id!==b); save(); render(); return; }
-    if(act==='task'){ const m=odyMvp(a+'~'+b); const tk={id:nid(),t:m.t,link:'',date:null,time:'',slot:'',rec:'',status:'todo',ody:a}; S.tasks.push(tk); m.taskId=tk.id; save(); render(); openModal(taskForm('edit:'+tk.id)); return; }
-    if(act==='proj'){ const m=odyMvp(a+'~'+b); openModal(projectForm('ody:'+a+'~'+b+'|name:'+m.t.replace(/[|:]/g,' '))); return; }
-    if(act==='ai'){ odyAI(a); return; }
-    if(act==='copy'){ const txt=odyPrompt(odyPlan(a)); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Pedido copiado · cole no Claude'),()=>toast('Não consegui copiar')); return; }
+    if(act==='dream'){ od.dream = od.dream===a ? '' : a; save(); render(); return; }
+    if(act==='check'){ const m=odyMvp(a); m.done=!m.done; save(); render(); return; }
+    if(act==='del'){ od.tests=od.tests.filter(m=>m.id!==a); save(); render(); return; }
+    if(act==='task'){ const m=odyMvp(a); const tk={id:nid(),t:m.t,link:'',date:null,time:'',slot:'',rec:'',status:'todo',ody:1}; S.tasks.push(tk); m.taskId=tk.id; save(); render(); openModal(taskForm('edit:'+tk.id)); return; }
+    if(act==='proj'){ const m=odyMvp(a); openModal(projectForm('ody:'+a+'|name:'+m.t.replace(/[|:]/g,' '))); return; }
+    if(act==='ai'){ odyAI(); return; }
+    if(act==='copy'){ const txt=odyPrompt(); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Pedido copiado · cole no Claude'),()=>toast('Não consegui copiar')); return; }
     return; }
   const wh = t.closest('[data-wheel]');
   if(wh){ const [aid,n]=wh.dataset.wheel.split('|'); setWheel(aid,+n); return; }
@@ -2052,13 +2135,16 @@ document.addEventListener('submit', async e => {
       f:days.length===7?'diário':days.length?[1,2,3,4,5,6,0].filter(d=>days.includes(d)).map(d=>DAYN[d].toLowerCase()).join(', '):'sem dia fixo'});
     h.base = {y:YR, n:Math.max(0,+v('fh-base')||0)};
     S.habits.sort((a,b)=>a.h.localeCompare(b.h)); }
-  if(f.id==='f-area'){ const a=A(v('fx-a')); a.r=+v('fx-r')||a.r; a.values=v('fx-v').split(',').map(s=>s.trim()).filter(Boolean);
-    a.contacts=v('fx-c').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,c='']=l.split('|').map(x=>x.trim()); return [n,c];}); }
-  if(f.id==='f-ody'){ const pl=odyPlan(v('fo-id')); Object.assign(pl,{title:v('fo-t').trim(),story:v('fo-s').trim(),years:[0,1,2,3,4].map(i=>v('fo-y'+i).trim()),questions:v('fo-q').trim(),
-    g:{rec:+v('fo-g-rec')||0,gosto:+v('fo-g-gosto')||0,conf:+v('fo-g-conf')||0,coer:+v('fo-g-coer')||0}}); }
+  if(f.id==='f-area'){ const a=A(v('fx-a')); a.n=v('fx-n').trim()||a.n; a.r=+v('fx-r')||a.r; a.values=v('fx-v').split(',').map(s=>s.trim()).filter(Boolean); }
+  if(f.id==='f-ody'){ const pl=odyPlan(v('fo-id'));
+    Object.assign(pl,{tag:v('fo-tag').trim()||pl.tag, sub:v('fo-sub').trim(), title:v('fo-t').trim(), line:v('fo-line')||pl.line,
+      years:[0,1,2,3,4].map(i=>[+v('fo-yy'+i)||pl.years[i][0], v('fo-y'+i).trim()]), questions:v('fo-q').split('\n').map(x=>x.trim()).filter(Boolean),
+      g:{rec:+v('fo-g-rec')||0,anim:+v('fo-g-anim')||0,conf:+v('fo-g-conf')||0,coer:+v('fo-g-coer')||0}}); }
+  if(f.id==='f-odymeta'){ const od=odyData(); Object.assign(od,{who:v('fm-who').trim(),when:v('fm-when').trim(),foot:v('fm-foot').trim(),
+      common:{title:v('fm-ct').trim(),note:v('fm-cn').trim()}, numbers:v('fm-num').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(([l,val=''])=>[l,val])}); }
   if(f.id==='f-wnote'){ const w=wheelQ(v('fwn-k')); w.note=v('fwn-t').trim(); }
-  if(f.id==='f-aipaste'){ const pl=odyPlan(v('fai-id')); v('fai-t').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,8)
-      .forEach(l=>{ const [t,why='']=l.split(/\s[—–-]\s|:\s/); pl.mvps.push({id:'m'+nid(),t:t.trim(),why:why.trim(),ai:true}); }); }
+  if(f.id==='f-aipaste'){ const od=odyData(); v('fai-t').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,8)
+      .forEach(l=>{ const [t,why='']=l.split(/\s[—–-]\s|:\s/); od.tests.push({id:'m'+nid(),t:t.trim(),why:why.trim(),ai:true}); }); }
   if(f.id==='f-why'){ Object.assign(G(v('fy-id')),{why:v('fy-w').trim(),motivos:v('fy-m').trim(),feliz:v('fy-f').trim()}); }
   if(f.id==='f-ms'){ const p=PR(v('fms-id')); const col=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=col('ms-q'), tt=col('ms-t'), c=col('ms-c');
     p.ms = tt.map((t,i)=>[q[i]||'—',t,c[i]]).filter(x=>x[1]); }
@@ -2138,7 +2224,7 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => {
   if(e.target.classList && e.target.classList.contains('ody-add') && e.key==='Enter' && !e.isComposing){ e.preventDefault();
-    const v=e.target.value.trim(), pid=e.target.dataset.plan; if(v){ odyPlan(pid).mvps.push({id:'m'+nid(),t:v}); save(); render(); const el=document.querySelector('.ody-add[data-plan="'+pid+'"]'); el&&el.focus(); } return; }
+    const v=e.target.value.trim(); if(v){ odyData().tests.push({id:'m'+nid(),t:v}); save(); render(); const el=document.querySelector('.ody-add'); el&&el.focus(); } return; }
   if(e.target.classList && e.target.classList.contains('qadd-in')){
     if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); quickAdd(e.target); return; }
     if(e.key==='Escape'){ e.target.value=''; e.target.blur(); return; } }
@@ -2160,9 +2246,10 @@ const onFormChange = e => {
     if(e.type==='change') setWheel(e.target.dataset.wscore, +e.target.value); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.wsel){ S.wheelSel=e.target.value; render(); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.pst){ const p=PR(e.target.dataset.pst); if(p){ p.s=e.target.value; save(); render(); } return; }
-  if(e.target.id && e.target.id.startsWith('fo-g-')){ const o=document.getElementById(e.target.id+'-v'); if(o) o.textContent=e.target.value+'%'; }
+  if(e.target.id && e.target.id.startsWith('fo-g-')){ const o=document.getElementById(e.target.id+'-v'); if(o) o.textContent=e.target.value; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.restore){ const file=e.target.files&&e.target.files[0]; if(!file) return;
-    file.text().then(txt=>{ let d; try{ d=JSON.parse(txt); }catch(_){ d=null; } if(!d||!Array.isArray(d.goals)||!Array.isArray(d.tasks)){ toast('Arquivo de backup inválido'); return; }
+    file.text().then(txt=>{ let d; try{ d=JSON.parse(txt); }catch(_){ d=null; } if(d && !Array.isArray(d.goals) && d.odyssey){ S.odyssey=d.odyssey; save(); render(); toast('Análise do Odyssey importada'); return; }
+      if(!d||!Array.isArray(d.goals)||!Array.isArray(d.tasks)){ toast('Arquivo de backup inválido'); return; }
       if(S.goals.length && !confirm('Substituir todos os dados atuais pelo backup? Isso vale para todos os aparelhos.')) return;
       S=d; ensureFuture(); save(); render(); toast('Dados importados'); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.coverset){ const [k,oid]=e.target.dataset.coverset.split('|'); const o=OBJ(k,oid);
