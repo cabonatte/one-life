@@ -55,6 +55,9 @@ nav{display:flex;flex-wrap:wrap;gap:4px 0}
 nav a{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:2px 12px;border-left:1px solid var(--line)}
 nav a:first-child{border-left:0;padding-left:0}
 nav a[aria-current="page"]{color:var(--accent)}
+nav a.gear{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0;align-self:center}
+nav a.gear:hover{color:var(--accent)}
+@media (max-width:480px){nav a{padding:2px 7px;letter-spacing:.08em;font-size:10.5px}}
 
 h1{font-weight:400;font-size:clamp(20px,3.4vw,28px);letter-spacing:.16em;text-transform:uppercase;margin:0;text-wrap:balance}
 .sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:4px}
@@ -743,7 +746,7 @@ code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);bor
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#painel" title="Painel da minha vida">ONE LIFE<span id="syncdot" class="syncdot" role="status" aria-label="Sincronização"></span></a>
-    <nav id="nav"><a href="#hoje">Hoje</a><a href="#semana">Semana</a><a href="#mes">Mês</a><a href="#metas">Metas</a><a href="#habitos">Hábitos</a><a href="#ajustes">Ajustes</a></nav>
+    <nav id="nav"><a href="#hoje">Hoje</a><a href="#semana">Semana</a><a href="#mes">Mês</a><a href="#metas">Metas</a><a href="#habitos">Hábitos</a><a href="#area-health">Health</a><a href="#ajustes" class="gear" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></nav>
   </header>
   <main id="view"></main>
 </div>
@@ -774,7 +777,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v14 · 05/12/2026';
+const APP_VERSION = 'v15 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2548,7 +2551,7 @@ function render(){
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
-  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):(m[1]==='area'||m[1]==='revisao')?'mes':'metas'; }
+  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):m[1]==='area'&&m[2].split('-')[0]==='health'?'area-health':(m[1]==='area'||m[1]==='revisao')?'mes':'metas'; }
   else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; if(h.startsWith('metas')) tab='metas'; }
   $('#view').innerHTML = html;
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
