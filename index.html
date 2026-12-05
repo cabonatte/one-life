@@ -653,7 +653,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v9 · 05/12/2026';
+const APP_VERSION = 'v10 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -774,7 +774,8 @@ function quarters(s,e){
 const qchips = (s,e) => `<span class="qchips">${quarters(s,e).map(q=>`<span class="qchip${q==='Q'+CUR_Q?' now':''}">${q}</span>`).join('')}</span>`;
 
 /* habits: scheduled days + deterministic history */
-const SCH = (h,d) => h.days.includes(pd(d).getDay());
+const onDay = (h,wd) => h.days.includes(wd) || !!(h.hw && (h.hwDays||[0,6]).includes(wd));
+const SCH = (h,d) => onDay(h, pd(d).getDay());
 /* hábitos: cada check fica em S.hlog['id|data']; contador do ano, sequência e "hoje" são calculados */
 function hdone(h,d){
   if(d>TODAY || !SCH(h,d)) return null;
@@ -1507,7 +1508,7 @@ V.habitos = () => {
   const wpct = weeks.map(ws=>{ let s=0,n=0; for(let i=0;i<7;i++){const d=addDays(ws,i); S.habits.forEach(h=>{const v=hdone(h,d); if(v!==null){n++; if(v) s++;}});} return n?Math.round(s/n*100):0; });
   const last14 = [...Array(14)].map((_,i)=>addDays(TODAY,i-13));
   const doneToday = S.habits.filter(h=>h.today).length, schToday = S.habits.filter(h=>SCH(h,TODAY)).length;
-  const dayHabs = S.habits.filter(h=>h.days.includes(wd));
+  const dayHabs = S.habits.filter(h=>onDay(h,wd));
   return `
   <div class="head"><div><h1>Rotina & hábitos</h1><div class="sub">${DIA[pd(TODAY).getDay()]} · ${doneToday} de ${schToday} feitos hoje · contadores zeram em 1º de janeiro</div></div>
     <div class="actions"><button class="add" data-xedit="habit|new:${wd}">+ Item na rotina</button></div></div>
@@ -1649,11 +1650,11 @@ function habitForm(id){
     <label>Nome<input id="fh-n" required value="${esc(h.n)}" placeholder="Ex.: Meditar"></label>
     ${emField('fh-em', h.em||'✨')}
     <div class="two"><label>Horário<input id="fh-h" type="time" value="${hhmm(h.h)}" required></label><label>Horário diferente (opcional)<input id="fh-hw" type="time" value="${h.hw?hhmm(h.hw):''}"></label></div>
-    <label>Dias com o horário diferente</label>
+    <label>Desses, quais usam o horário diferente</label>
     <div class="daysel">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="fh-hwd" value="${d}"${hwd.includes(d)?' checked':''}>${DAYN[d]}</label>`).join('')}</div>
     <p class="pcap" style="margin-top:-4px">Ex.: acordar 05:00 e, no sábado e domingo, 07:00. Continua sendo um único hábito na contagem.</p>
     <label>Descrição<input id="fh-d" value="${esc(h.desc)}" placeholder="Ex.: 10 minutos com o app"></label>
-    <label>Dias da semana</label>
+    <label>Dias em que acontece</label>
     <div class="daysel">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="fh-day" value="${d}"${h.days.includes(d)?' checked':''}>${DAYN[d]}</label>`).join('')}</div>
     <div class="two"><label>Meta do ano<input id="fh-meta" type="number" min="1" value="${h.meta}"></label><label>Área<select id="fh-a">${S.areas.map(a=>opt(a.id,a.n,h.a)).join('')}</select></label></div>
     <label>Já feitos em ${YR} antes do app<input id="fh-base" type="number" min="0" value="${base}"></label>
@@ -2258,6 +2259,8 @@ document.addEventListener('submit', async e => {
     Object.assign(h,{em:v('fh-em').trim()||'✨',h:v('fh-h')||'07:00',hw:v('fh-hw')||'',n:v('fh-n'),desc:v('fh-d'),days,meta:Math.max(1,+v('fh-meta')||1),a:v('fh-a'),
       f:days.length===7?'diário':days.length?[1,2,3,4,5,6,0].filter(d=>days.includes(d)).map(d=>DAYN[d].toLowerCase()).join(', '):'sem dia fixo'});
     h.hwDays = [...f.querySelectorAll('input[name="fh-hwd"]:checked')].map(x=>+x.value);
+    if(h.hw) h.hwDays.forEach(d=>{ if(!h.days.includes(d)) h.days.push(d); });
+    h.f = h.days.length===7?'diário':[1,2,3,4,5,6,0].filter(d=>h.days.includes(d)).map(d=>DAYN[d].toLowerCase()).join(', ');
     h.base = {y:YR, n:Math.max(0,+v('fh-base')||0)};
     if(!days.includes(S.hday ?? pd(TODAY).getDay()) && days.length) S.hday = days.includes(pd(TODAY).getDay()) ? pd(TODAY).getDay() : days[0];
     setTimeout(()=>toast('Salvo · '+(h.f||'')),50);
