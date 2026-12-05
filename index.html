@@ -204,6 +204,18 @@ section{min-width:0}
 .qh b{font-weight:400;font-size:24px;letter-spacing:.04em;margin-right:8px}
 .qh span{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .byarea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;margin-bottom:36px}
+.vbwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px 32px;align-items:start;margin-bottom:36px}
+.vbwrap .byarea{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+@media (max-width:900px){.vbwrap{grid-template-columns:1fr}}
+@media (max-width:560px){.vbwrap .byarea{grid-template-columns:1fr}}
+.vbcol{position:sticky;top:16px}
+@media (max-width:900px){.vbcol{position:static}}
+.vbimg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.vbempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;aspect-ratio:3/4;max-height:640px;border:1.5px dashed var(--line);border-radius:10px;background:var(--soft);color:var(--muted);cursor:pointer;padding:24px}
+.vbempty:hover{border-color:var(--accent);color:var(--accent)}
+.vbempty span{font-size:30px;font-weight:200;line-height:1}
+.vbempty b{font-weight:400;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.vbempty small{font-size:12px;max-width:260px}
 @media (max-width:860px){.byarea{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.byarea{grid-template-columns:minmax(0,1fr)}}
 .kanban-wrap{overflow-x:auto;padding-bottom:8px}
@@ -777,6 +789,14 @@ function readCover(inp){
       c.getContext('2d').drawImage(img,0,(ch-h)/2,w,h); res(c.toDataURL('image/jpeg',0.72)); };
     img.onerror=()=>res(null); img.src=fr.result; }; fr.onerror=()=>res(null); fr.readAsDataURL(f); });
 }
+/* vision board: imagem inteira (sem cortar), até 1400 px no maior lado */
+function readVision(inp){
+  const f = inp&&inp.files&&inp.files[0]; if(!f) return Promise.resolve(null);
+  return new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image();
+    img.onload=()=>{ const k=Math.min(1, 1400/Math.max(img.width,img.height)), w=Math.round(img.width*k), h=Math.round(img.height*k);
+      const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.8)); };
+    img.onerror=()=>res(null); img.src=fr.result; }; fr.onerror=()=>res(null); fr.readAsDataURL(f); });
+}
 const coverField = o => `<label>Foto de capa<input type="file" id="fx-cover" accept="image/*"></label>${o&&o.cover?'<label class="inl"><input type="checkbox" id="fx-rm"> Remover a foto atual</label>':''}`;
 let REPOS = null, DRAG = null;
 const OBJ = (k,id) => k==='goal' ? G(id) : PR(id);
@@ -1064,8 +1084,14 @@ V.metas = () => {
     <div class="actions">${filterBar()}${addBtn('goal','','Meta')}${addBtn('project','','Projeto')}</div>
   </div>
   ${metasTabs('')}
-  <h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
-  ${byA}
+  <div class="vbwrap">
+    <section class="vbcol"><h2 class="label">Vision board <span class="r">${S.vision?`<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label><button class="add sm" data-vision-rm="1">Remover</button>`:''}</span></h2>
+      ${S.vision?`<img class="vbimg" src="${S.vision}" alt="Meu vision board">`
+        :`<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b><small>Uma imagem (foto ou colagem). Ela fica salva na sua conta e aparece em todos os aparelhos.</small></label>`}
+    </section>
+    <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
+      ${byA}</section>
+  </div>
   <h2 class="label">Por trimestre <span class="r"><small>projetos ativos em cada trimestre</small></span></h2>
   ${tri}
   <h2 class="label">Detalhamento de metas <span class="r"><small>por status</small></span></h2>
@@ -2059,6 +2085,7 @@ document.addEventListener('click', e => {
     LASTTAP={id:trw.dataset.tid,t:now}; }
   const ted = t.closest('[data-tedit]'); if(ted){ startInline(ted); return; }
   const sed = t.closest('[data-sedit]'); if(sed){ startSubInline(sed); return; }
+  if(t.closest('[data-vision-rm]')){ if(confirm('Remover o vision board?')){ delete S.vision; save(); render(); } return; }
   const dx = t.closest('[data-delx]'); if(dx){ const [k,id]=dx.dataset.delx.split('|'); confirmDelete(k,id); return; }
   const ody = t.closest('[data-ody]');
   if(ody){ const [act,a]=ody.dataset.ody.split('|'), od=odyData();
@@ -2252,6 +2279,8 @@ const onFormChange = e => {
       if(!d||!Array.isArray(d.goals)||!Array.isArray(d.tasks)){ toast('Arquivo de backup inválido'); return; }
       if(S.goals.length && !confirm('Substituir todos os dados atuais pelo backup? Isso vale para todos os aparelhos.')) return;
       S=d; ensureFuture(); save(); render(); toast('Dados importados'); }); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.vision){
+    readVision(e.target).then(u=>{ if(!u){ toast('Não consegui ler a imagem'); return; } S.vision=u; try{ save(); }catch(_){ toast('Imagem grande demais'); } render(); toast('Vision board salvo'); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.coverset){ const [k,oid]=e.target.dataset.coverset.split('|'); const o=OBJ(k,oid);
     readCover(e.target).then(u=>{ if(!u) return; o.cover=u; o.coverY=50; try{ save(); }catch(_){ toast('Foto grande demais para salvar'); } render(); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gset){ S.gcal[e.target.dataset.gset]=e.target.value; save(); render(); return; }
