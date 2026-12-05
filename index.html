@@ -656,6 +656,15 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dgoal .bar{flex:none;width:100%}
 .dsleep{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
 .dsleep>span{font-size:13px}
+.dhab{grid-template-columns:22px minmax(0,1fr) auto;padding:9px 0}
+.dhab b{font-size:13px}
+.dhab .right{font-size:12px;line-height:1.35}
+.dcard .days14{flex-wrap:nowrap;gap:3px}
+.dcard .days14 i,.dcard .days14 button{flex:1;min-width:0;max-width:18px;height:13px;border-radius:3px;background:var(--track);padding:0}
+.dcard .days14 i.on,.dcard .days14 button.on{background:var(--accent)}
+.dcard .days14 i.na{background:transparent;border:1px dashed var(--line)}
+.dcard .days14 button{box-shadow:0 0 0 1.5px var(--accent) inset;cursor:pointer}
+.dhabs .evo-row:last-child{border-bottom:0}
 .dsleep small{display:block;font-size:11px;color:var(--muted)}
 .dgoal .gn b{font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dgoal small{font-size:11px;color:var(--muted)}
@@ -765,7 +774,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v13 · 05/12/2026';
+const APP_VERSION = 'v14 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2148,10 +2157,20 @@ V.painel = () => {
   }
 
   /* saúde · hábitos */
-  const hh = S.habits.filter(h=>h.a==='health' && SCH(h,TODAY)).sort((a,b)=>htime(a,TODAY).localeCompare(htime(b,TODAY)));
+  const hh = S.habits.filter(h=>h.a==='health').sort((a,b)=>hhmm(a.h).localeCompare(hhmm(b.h)));
+  const l14 = [...Array(14)].map((_,i)=>addDays(TODAY,i-13));
   const sr = S.sleep[TODAY], sq = sr?sr.q:0, sh = sr?sr.h:7;
   const dsl = `<div class="dsleep"><span>💤 Como dormi<small>${sr?`${nf(sh)}h · qualidade ${sq||'—'}/5`:'registre ao acordar'}</small></span><div class="sleepctl"><button data-sleeph="-0.5" data-sd="${TODAY}" aria-label="Menos meia hora">−</button><span>${sh}h</span><button data-sleeph="0.5" data-sd="${TODAY}" aria-label="Mais meia hora">+</button><span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${TODAY}" class="${n<=sq?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></div>`;
-  const hhC = `${dsl}<ul class="tl">${hh.map(h=>habBlock(h,{compact:true})).join('')}</ul>${hh.length?'':'<p class="meta" style="white-space:normal">Nenhum hábito da área Saúde hoje. Na Rotina, ✎ › Área = Health.</p>'}`;
+  const hrow = (em,name,sub,cells,right) => `<div class="evo-row dhab"><span>${em}</span><div><b>${name}</b> <span class="meta">${sub}</span></div><div class="right">${right}</div><div class="days14">${cells}</div></div>`;
+  const rate = (on,n) => { const p=n?Math.round(on/n*100):0; return `<span class="meta" style="color:${p>=80?'var(--good)':p>=50?'var(--fg)':'var(--warn)'}">${p}% em 14 dias</span>`; };
+  const slOn = l14.filter(d=>S.sleep[d]&&S.sleep[d].h>=7).length, slN = l14.filter(d=>S.sleep[d]).length;
+  const hhC = `${dsl}<div class="dhabs">
+    ${hrow('🌙','Sono 7h+','todas as noites', l14.map(d=>{const r=S.sleep[d]; return `<i class="${r?(r.h>=7?'on':''):'na'}" title="${fmt(d)} · ${r?nf(r.h)+'h':'sem registro'}"></i>`;}).join(''), `${slOn}<span class="meta"> / 14 noites</span><br>${rate(slOn,slN||1)}`)}
+    ${hh.map(h=>{ let on=0,n=0; const cells=l14.map(d=>{ const x=hdone(h,d); if(x!==null){ n++; if(x) on++; }
+        if(d===TODAY && x!==null) return `<button class="${x?'on':''}" data-hab="${h.id}" data-hd="${d}" aria-label="Marcar ${esc(h.n)} hoje" title="Hoje · toque para marcar"></button>`;
+        return `<i class="${x===null?'na':x?'on':''}" title="${fmt(d)}"></i>`; }).join('');
+      return hrow(h.em, esc(h.n), `${hshow(hhmm(h.h))}h · ${esc(h.f||'')}`, cells, `${h.done}<span class="meta"> / ${h.meta}</span><br>${rate(on,n)}`); }).join('')}
+    </div>${hh.length?'':'<p class="meta" style="white-space:normal">Nenhum hábito na área Saúde. Na Rotina, ✎ › Área = Health.</p>'}`;
 
   const MO = S.motiv||{}, afs = (MO.afirm||[]).filter(Boolean);
   const motC = `<button class="dmot${MO.img?' img':''}" data-xedit="motiv|" aria-label="Editar motivação"${MO.img?` style="background-image:url(${MO.img})"`:''}><q>${esc(MO.frase||'Escolha uma frase que te lembre por que você começou.')}</q></button>
@@ -2174,7 +2193,7 @@ V.painel = () => {
     ${dcard('Plano de hoje', '<a class="add sm" href="#hoje">Abrir dia</a>', todayC)}
     ${dcard('Semana '+isoWeek(TODAY), '<a class="add sm" href="#semana">Abrir semana</a>', weekC)}
     ${dcard('Saúde', '<a class="add sm" href="#area-health-evolucao">Detalhes</a>', healthMini())}
-    ${dcard('Saúde · hábitos de hoje', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
+    ${dcard('Bem-estar & saúde', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
     ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
     ${dcard('Motivação', '<button class="add sm" data-xedit="motiv|">Editar</button>', motC, 'motc')}
     ${dcard('Vision board', S.vision?'<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label>':'', vbC, 'w2 vbc')}
