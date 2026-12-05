@@ -653,7 +653,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v8 · 05/12/2026';
+const APP_VERSION = 'v9 · 05/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -793,7 +793,8 @@ function habCalc(){
 }
 const hhmm = s => { s=String(s||'07'); return s.includes(':')?s.padStart(5,'0'):s.padStart(2,'0')+':00'; };
 const isWknd = d => [0,6].includes(pd(d).getDay());
-const htime = (h,d) => hhmm(d && isWknd(d) && h.hw ? h.hw : h.h);
+const altDay = (h,d) => !!(d && h.hw && (h.hwDays||[0,6]).includes(pd(d).getDay()));
+const htime = (h,d) => hhmm(altDay(h,d) ? h.hw : h.h);
 const hshow = s => s.endsWith(':00') ? s.slice(0,2) : s;
 function habBlock(h,o={}){
   const D = o.d || TODAY, sch = SCH(h,D), on = D===TODAY ? h.today : hdone(h,D), fut = D>TODAY;
@@ -1641,12 +1642,16 @@ function recipeForm(id){
 /* generic editors: habits, areas, notes, weekly priorities, records */
 function habitForm(id){
   const [hid, nd] = String(id).split(':');
-  const h = S.habits.find(x=>x.id===hid) || {id:'',h:'07:00',em:'✨',n:'',desc:'',days:nd!=null&&nd!==''?[+nd]:[0,1,2,3,4,5,6],meta:300,a:(S.areas[0]||{}).id};
+  const h = S.habits.find(x=>x.id===hid) || {id:'',h:'07:00',em:'✨',n:'',desc:'',days:[0,1,2,3,4,5,6],meta:300,a:(S.areas[0]||{}).id};
+  const hwd = h.hwDays || [6,0];
   const base = h.base && h.base.y===YR ? h.base.n : 0;
   return `<h2 id="mtitle">${h.id?'Editar item da rotina':'Novo item da rotina'}</h2><form class="form" id="f-habit"><input type="hidden" id="fh-id" value="${h.id}">
     <label>Nome<input id="fh-n" required value="${esc(h.n)}" placeholder="Ex.: Meditar"></label>
     ${emField('fh-em', h.em||'✨')}
-    <div class="two"><label>Horário<input id="fh-h" type="time" value="${hhmm(h.h)}" required></label><label>Horário no fim de semana (opcional)<input id="fh-hw" type="time" value="${h.hw?hhmm(h.hw):''}"></label></div>
+    <div class="two"><label>Horário<input id="fh-h" type="time" value="${hhmm(h.h)}" required></label><label>Horário diferente (opcional)<input id="fh-hw" type="time" value="${h.hw?hhmm(h.hw):''}"></label></div>
+    <label>Dias com o horário diferente</label>
+    <div class="daysel">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="fh-hwd" value="${d}"${hwd.includes(d)?' checked':''}>${DAYN[d]}</label>`).join('')}</div>
+    <p class="pcap" style="margin-top:-4px">Ex.: acordar 05:00 e, no sábado e domingo, 07:00. Continua sendo um único hábito na contagem.</p>
     <label>Descrição<input id="fh-d" value="${esc(h.desc)}" placeholder="Ex.: 10 minutos com o app"></label>
     <label>Dias da semana</label>
     <div class="daysel">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="fh-day" value="${d}"${h.days.includes(d)?' checked':''}>${DAYN[d]}</label>`).join('')}</div>
@@ -2252,7 +2257,10 @@ document.addEventListener('submit', async e => {
     const days=[...f.querySelectorAll('input[name="fh-day"]:checked')].map(x=>+x.value);
     Object.assign(h,{em:v('fh-em').trim()||'✨',h:v('fh-h')||'07:00',hw:v('fh-hw')||'',n:v('fh-n'),desc:v('fh-d'),days,meta:Math.max(1,+v('fh-meta')||1),a:v('fh-a'),
       f:days.length===7?'diário':days.length?[1,2,3,4,5,6,0].filter(d=>days.includes(d)).map(d=>DAYN[d].toLowerCase()).join(', '):'sem dia fixo'});
+    h.hwDays = [...f.querySelectorAll('input[name="fh-hwd"]:checked')].map(x=>+x.value);
     h.base = {y:YR, n:Math.max(0,+v('fh-base')||0)};
+    if(!days.includes(S.hday ?? pd(TODAY).getDay()) && days.length) S.hday = days.includes(pd(TODAY).getDay()) ? pd(TODAY).getDay() : days[0];
+    setTimeout(()=>toast('Salvo · '+(h.f||'')),50);
     S.habits.sort((a,b)=>hhmm(a.h).localeCompare(hhmm(b.h))); }
   if(f.id==='f-area'){ const a=A(v('fx-a')); a.n=v('fx-n').trim()||a.n; a.r=+v('fx-r')||a.r; a.values=v('fx-v').split(',').map(s=>s.trim()).filter(Boolean); }
   if(f.id==='f-ody'){ const pl=odyPlan(v('fo-id'));
