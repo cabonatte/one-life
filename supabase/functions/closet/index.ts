@@ -1,5 +1,6 @@
 // One Life · Supabase Edge Function "closet"
 // Trata a foto de uma roupa e devolve a versão de catálogo (não salva nada: o app confere e guarda no Storage).
+// Também lê relatórios da balança de bioimpedância (ação "bioimp").
 // Segredos (Supabase › Edge Functions › Secrets):
 //   OPENAI_API_KEY  (motor principal)  ou  GEMINI_API_KEY + IMAGE_PROVIDER=gemini (alternativa)
 //   OPENAI_IMAGE_MODEL / GEMINI_IMAGE_MODEL (opcionais)
@@ -120,6 +121,64 @@ async function treatGemini(b64: string, cat: string, fix = "") {
   return { b64: d.data as string, mime: (d.mimeType ?? d.mime_type ?? "image/png") as string };
 }
 
+
+/* ---------- leitura do relatório da balança de bioimpedância (OpenAI com visão) ---------- */
+const BIO_FIELDS: Record<string, string> = {
+  data: "measurement date as YYYY-MM-DD (reports may print MM/DD/YYYY)",
+  peso: "Weight (kg)", pbf: "Body fat percentage PBF (%)", gordura_kg: "Body fat mass (kg)",
+  massa_magra: "Fat free mass / LBM (kg)", soft_lean: "Soft lean mass (kg)", musculo_esq: "Skeletal muscle (kg)",
+  agua_l: "Body water (L)", agua_pct: "Body water percentage (%)", proteina_kg: "Protein (kg)", osso_kg: "Bone mass (kg)",
+  visceral: "Visceral fat level", imc: "BMI", tmb: "BMR / basal metabolic rate (kcal)", idade_metabolica: "Metabolic age",
+  subcutanea_pct: "Subcutaneous fat percentage (%)", rcq: "Waist-hip ratio", fitness_score: "Fitness score (0-100)",
+};
+const BIO_SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: [...Object.keys(BIO_FIELDS), "tipo_corpo"],
+  properties: {
+    ...Object.fromEntries(Object.keys(BIO_FIELDS).map((k) => [k, k === "data" ? { type: ["string", "null"] } : { type: ["number", "null"] }])),
+    tipo_corpo: { type: ["string", "null"], description: "highlighted body shape, e.g. Skinny Fat" },
+  },
+};
+const VISION_PREF = [/^gpt-5(\.\d+)?-mini$/, /^gpt-4\.1-mini$/, /^gpt-4o-mini$/, /^gpt-5(\.\d+)?$/, /^gpt-4\.1$/, /^gpt-4o$/];
+let VISION_OK = "";
+async function visionModels(): Promise<string[]> {
+  const fixed = Deno.env.get("OPENAI_VISION_MODEL");
+  if (fixed) return [fixed];
+  if (VISION_OK) return [VISION_OK];
+  let ids: string[] = [];
+  try {
+    const r = await fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${OPENAI}` } });
+    if (r.ok) ids = ((await r.json()).data ?? []).map((m: { id: string }) => m.id);
+  } catch { /* usa a lista padrão */ }
+  const pick = VISION_PREF.map((re) => ids.filter((id) => re.test(id)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0]).filter(Boolean) as string[];
+  return pick.length ? pick.slice(0, 4) : ["gpt-4.1-mini", "gpt-4o-mini"];
+}
+async function readBioimpedance(images: string[]) {
+  const content = [
+    { type: "text", text: `This is a body composition (bioimpedance scale) report, possibly in several pages. Extract the MEASURED values exactly as printed (never the normal ranges or chart scale numbers). Use null for anything not present. Fields:\n${Object.entries(BIO_FIELDS).map(([k, d]) => `- ${k}: ${d}`).join("\n")}\n- tipo_corpo: the highlighted body shape, if any.` },
+    ...images.slice(0, 3).map((b) => ({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b}`, detail: "high" } })),
+  ];
+  let last = "";
+  for (const model of await visionModels()) {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${OPENAI}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: [{ role: "user", content }], response_format: { type: "json_schema", json_schema: { name: "bioimpedancia", strict: true, schema: BIO_SCHEMA } } }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const txt = j.choices?.[0]?.message?.content;
+      if (!txt) throw new Error("raw:A IA não conseguiu ler o relatório.");
+      VISION_OK = model;
+      return { data: JSON.parse(txt), model };
+    }
+    last = `${r.status}: ${String(j?.error?.message ?? "").slice(0, 200)}`;
+    if (r.status === 401) throw new Error("openai_401");
+    if (r.status === 429) throw new Error("openai_429");
+  }
+  throw new Error("raw:Não consegui ler o relatório com a OpenAI (" + last + ").");
+}
+
 const MSG: Record<string, string> = {
   empty: "A IA não devolveu imagem. Tente de novo.",
   openai_model: `O modelo "${OMODEL}" não está disponível na sua conta OpenAI. Ajuste o segredo OPENAI_IMAGE_MODEL (ex.: gpt-image-1.5).`,
@@ -141,6 +200,13 @@ Deno.serve(async (req) => {
 
   let b: any = {};
   try { b = await req.json(); } catch { return json({ error: "corpo inválido" }, 400); }
+  if (b.action === "bioimp") {
+    if (!OPENAI) return json({ error: "Falta OPENAI_API_KEY nos segredos do Supabase." }, 500);
+    const imgs = Array.isArray(b.images) ? b.images.map(String).filter(Boolean) : [];
+    if (!imgs.length) return json({ error: "relatório vazio" }, 400);
+    try { return json(await readBioimpedance(imgs)); }
+    catch (e) { const k = e instanceof Error ? e.message : ""; return json({ error: k.startsWith("raw:") ? k.slice(4) : MSG[k] ?? "Falha ao ler o relatório." }, 502); }
+  }
   if (b.action !== "treat" || !b.work) return json({ error: "pedido inválido" }, 400);
   if (PROVIDER === "openai" ? !OPENAI : !GEMINI) return json({ error: PROVIDER === "openai" ? "Falta OPENAI_API_KEY nos segredos do Supabase." : "Falta GEMINI_API_KEY nos segredos do Supabase." }, 500);
 
