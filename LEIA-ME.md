@@ -49,33 +49,28 @@ Para ligar:
 
 ## Closet (em teste)
 
-Ajustes › Abrir o Closet (endereço `#closet`). Cada peça tem um ID por categoria que nunca é reutilizado (TOP_001, BOTTOM_001…). A foto original vai sem alteração para o Google Drive. A IA (OpenAI, a mesma família de modelos de imagem do ChatGPT; o Gemini fica como alternativa) prepara a versão de catálogo, que você confere lado a lado com a original antes de salvar. O app então padroniza a imagem: fundo #FFFFFF, 1200×1600 (3:4), peça centralizada sempre na mesma escala.
-
-Pastas criadas pelo app no seu Drive:
+Ajustes › Abrir o Closet (endereço `#closet`). Cada peça tem um ID por categoria que nunca é reutilizado (TOP_001, BOTTOM_001…). As fotos ficam no armazenamento do Supabase (pasta privada `closet`, que só a sua conta acessa):
 
 ```
-MEU CLOSET/
-  01 - ORIGINALS/      TOP_001_REGATA_CHIFFON_CORAL_ORIGINAL.jpg
-  02 - CATALOG/
-    TOPS/ BOTTOMS/ THIRD_PIECES/ DRESSES/ SHOES/ ACCESSORIES/
-                       TOP_001_REGATA_CHIFFON_CORAL_CATALOG.jpg
-  03 - BACKUP/         versões de catálogo substituídas por "Tratar de novo"
+closet/<sua conta>/
+  01_ORIGINALS/          TOP_001_REGATA_CHIFFON_CORAL_ORIGINAL.jpg   (sem alteração)
+  02_CATALOG/TOPS/ …     TOP_001_REGATA_CHIFFON_CORAL_CATALOG.jpg    (usada no app)
+  03_BACKUP/             versões de catálogo substituídas por "Tratar de novo"
 ```
 
-O app nunca apaga arquivos do Drive. Excluir uma peça no app só tira a peça da lista. A miniatura de cada peça (~10 KB) sincroniza entre os aparelhos. A imagem em alta é baixada do Drive só quando você abre a peça, e depois fica guardada no aparelho.
+- **Peça nova:** a original é guardada sem alteração. A IA (OpenAI) prepara a versão de catálogo, e você confere as duas lado a lado antes de salvar. Se você já tiver a foto tratada, coloque no campo "Foto já tratada": a IA não é chamada.
+- **Importar fotos tratadas:** você escolhe várias fotos ou um ZIP (por exemplo, a pasta baixada do Drive). Nomes no padrão `TOP_001_…_CATALOG.jpg` já trazem categoria, número e nome, e `…_ORIGINAL.jpg` é guardada como original da mesma peça.
+- **Padrão de todas as imagens:** fundo #FFFFFF, 1200×1600 (3:4), peça centralizada e na mesma escala. A cor predominante é sugerida sem IA.
+- **Excluir:** tira a peça do app, mas as fotos continuam guardadas. Baixar catálogo (ZIP) junta os JPGs por categoria.
+- **Espaço:** o plano grátis tem 1 GB, o que dá cerca de 600 a 700 peças com original e catálogo. Com originais grandes do iPhone (3 a 4 MB cada), cabem menos.
 
 ### Configuração (uma vez)
 
-1. **Banco:** no Supabase, abra SQL Editor, cole o conteúdo de `supabase/closet.sql` e clique em Run.
-2. **Chave da OpenAI:** em platform.openai.com › API keys, crie uma chave. Essa conta é separada da assinatura do ChatGPT: é preciso colocar créditos em Billing. Cada foto custa alguns centavos de dólar. Depois, em Supabase › Edge Functions › Secrets, adicione `OPENAI_API_KEY`.
-   - Opcional: `OPENAI_IMAGE_MODEL`, que por padrão é `gpt-image-2.6`. Se a sua conta não tiver esse modelo, use, por exemplo, `gpt-image-1.5`.
-   - Para usar o Gemini no lugar da OpenAI, adicione `GEMINI_API_KEY` e `IMAGE_PROVIDER=gemini`.
-   - Peças que já têm foto tratada (feita no ChatGPT, por exemplo) entram pelo campo "Foto já tratada", sem chamar a IA.
-3. **Google Drive:** em console.cloud.google.com:
-   - Crie um projeto, por exemplo "One Life".
-   - APIs e serviços › Biblioteca: ative a **Google Drive API**.
-   - Tela de consentimento OAuth: escolha Externo, preencha nome e e-mail e adicione o escopo `.../auth/drive.file`. Depois clique em **Publicar app** (Em produção). Sem isso, a conexão expira a cada 7 dias. Como o app é só seu, o Google mostra o aviso de "app não verificado"; use Avançado › Continuar.
-   - Credenciais › Criar ID do cliente OAuth › Aplicativo da Web. Em URI de redirecionamento autorizado, use `https://jshscwekvqmqmjcyucdf.supabase.co/functions/v1/closet/callback`.
-   - Copie o ID do cliente e a chave secreta para os segredos do Supabase `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
-4. **Função:** em Supabase › Edge Functions › Deploy a new function › Via Editor, use o nome `closet`, cole o conteúdo de `supabase/functions/closet/index.ts` e clique em Deploy. Depois, nos detalhes da função, **desligue "Enforce JWT verification"**. O retorno do Google chega sem login, e a própria função confere o login nas outras ações.
-5. **No app:** Ajustes › Abrir o Closet › **Conectar Drive**.
+1. **Armazenamento:** no Supabase, abra SQL Editor, cole `supabase/closet.sql` e clique em Run.
+2. **Chave da OpenAI:** em platform.openai.com › API keys, crie uma chave. Essa conta é separada da assinatura do ChatGPT: é preciso colocar créditos em Billing. Cada foto custa alguns centavos de dólar.
+   - Depois, em Supabase › Edge Functions › Secrets, adicione `OPENAI_API_KEY`.
+   - Opcional: `OPENAI_IMAGE_MODEL`, que por padrão é `gpt-image-2.6` (ex.: `gpt-image-1.5`, se a conta não tiver esse modelo).
+   - Para usar o Gemini no lugar, adicione `GEMINI_API_KEY` e `IMAGE_PROVIDER=gemini`.
+3. **Função:** em Supabase › Edge Functions › Deploy a new function › Via Editor, use o nome `closet`, cole `supabase/functions/closet/index.ts` e clique em Deploy. Pode deixar "Enforce JWT verification" ligado.
+
+A importação de fotos já tratadas funciona só com o passo 1. Os passos 2 e 3 servem para tratar fotos novas com IA.
