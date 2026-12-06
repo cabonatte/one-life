@@ -811,7 +811,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v20 · 06/12/2026';
+const APP_VERSION = 'v21 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -936,17 +936,20 @@ const onDay = (h,wd) => h.days.includes(wd) || !!(h.hw && (h.hwDays||[0,6]).incl
 const SCH = (h,d) => onDay(h, pd(d).getDay());
 /* hábitos: cada check fica em S.hlog['id|data']; contador do ano, sequência e "hoje" são calculados */
 function hdone(h,d){
-  if(d>TODAY || !SCH(h,d)) return null;
+  if(d>TODAY || !SCH(h,d) || (S.startFrom && d<S.startFrom)) return null;
   return !!(S.hlog||{})[h.id+'|'+d];
 }
+/* ritmo esperado: conta da data de recomeço (ou de 1º de janeiro) até hoje */
+const paceDays = () => { const s = S.startFrom && S.startFrom.slice(0,4)===String(YR) ? S.startFrom : YR+'-01-01'; return s>TODAY ? 0 : Math.round((pd(TODAY)-pd(s))/864e5)+1; };
+const hexp = h => Math.round(h.meta*paceDays()/365);
 function habCalc(){
   const log = S.hlog = S.hlog||{}, yp = YR+'-';
   S.habits.forEach(h=>{
     const base = h.base && h.base.y===YR ? (+h.base.n||0) : 0;
-    let n = 0; for(const k in log){ if(log[k] && k.startsWith(h.id+'|'+yp)) n++; }
+    const from = S.startFrom||''; let n = 0; for(const k in log){ if(log[k] && k.startsWith(h.id+'|'+yp) && k.slice(k.indexOf('|')+1)>=from) n++; }
     h.done = base + n; h.today = !!log[h.id+'|'+TODAY];
     let st = 0, d = h.today ? TODAY : addDays(TODAY,-1);
-    for(let i=0;i<400;i++,d=addDays(d,-1)){ if(!SCH(h,d)) continue; if(log[h.id+'|'+d]) st++; else break; }
+    for(let i=0;i<400;i++,d=addDays(d,-1)){ if(S.startFrom && d<S.startFrom) break; if(!SCH(h,d)) continue; if(log[h.id+'|'+d]) st++; else break; }
     h.streak = st;
   });
 }
@@ -1106,6 +1109,11 @@ const ajustesView = () => {
         </ul>
       </section>
       <section>
+        <h2 class="label">Recomeço da contagem</h2>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Hábitos, sequências, ritmo e tarefas atrasadas contam a partir desta data. Os registros anteriores continuam guardados.</p>
+        <label class="inl" style="gap:10px;font-size:13px">A partir de <input type="date" data-startfrom="1" value="${S.startFrom||''}" style="border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)"></label>
+      </section>
+      <section>
         <h2 class="label">Closet <span class="r"><span class="pill plan">em teste</span></span></h2>
         <p class="meta" style="white-space:normal;margin:0 0 10px">Catálogo das suas roupas, com fotos de catálogo padronizadas e guardadas na sua conta.</p>
         <a class="add" href="#closet">Abrir o Closet</a>
@@ -1164,8 +1172,8 @@ V.dia = D => {
   const bySlot = k => today.filter(t=>(t.slot||'bonus')===k);
   const q4all = S.projects.filter(p=>overlaps(p,CUR_Q));
   const q4 = q4all.filter(p=>vis(p.s));
-  const overdue = S.tasks.filter(t=>t.date&&t.date<TODAY&&t.status==='todo');
-  const behind = S.habits.map(h=>({...h,gap:Math.round(h.meta*DOY/365)-h.done})).filter(h=>h.gap>0).sort((a,b)=>b.gap/b.meta-a.gap/a.meta).slice(0,2);
+  const overdue = S.tasks.filter(t=>t.date&&t.date<TODAY&&t.status==='todo'&&(!S.startFrom||t.date>=S.startFrom));
+  const behind = S.habits.map(h=>({...h,gap:hexp(h)-h.done})).filter(h=>h.gap>0).sort((a,b)=>b.gap/b.meta-a.gap/a.meta).slice(0,2);
   const noNext = S.goals.filter(g=>['run','plan'].includes(g.s) && !goalProjects(g.id).some(p=>nextTask(p.id)));
   const d = pd(D);
   const welcome = !S.goals.length && !S.habits.length;
@@ -1697,7 +1705,7 @@ V.habitos = () => {
       </section>
       <section>
         <h2 class="label">Por hábito <span class="r"><small>últimos 14 dias · meta do ano</small></span></h2>
-        ${S.habits.map(h=>{const exp=Math.round(h.meta*DOY/365), diff=h.done-exp;
+        ${S.habits.map(h=>{const exp=hexp(h), diff=h.done-exp;
           return `<div class="evo-row"><span>${h.em}</span>
             <div><b>${esc(h.n)}</b> <span class="meta">${h.h}h · ${esc(h.f)}</span></div>
             <div class="right">${h.done}<span class="meta"> / ${h.meta}</span><br><span class="meta" style="color:${diff>=0?'var(--good)':'var(--warn)'}">${diff>=0?'+'+diff+' no ritmo':diff+' do ritmo'}</span></div>
@@ -2366,8 +2374,8 @@ async function clUp(path, blob, type){
 }
 const dataBlob = u => { const [h,b]=u.split(','), bin=atob(b), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'}); };
 /* chamada à IA (função "closet" no Supabase) */
-async function clTreat(work, cat){
-  const {data, error} = await SB.functions.invoke('closet', {body:{action:'treat', category:cat, work}});
+async function clTreat(work, cat, fix){
+  const {data, error} = await SB.functions.invoke('closet', {body:{action:'treat', category:cat, work, fix:fix||''}});
   if(error){ let m = error.message; try{ const j = await error.context.json(); if(j && j.error) m = j.error; }catch(_){}
     if(/Failed to send|404|not found/i.test(m)) m = 'A função "closet" ainda não está publicada no Supabase (veja o LEIA-ME).';
     throw new Error(m); }
@@ -2491,6 +2499,8 @@ function clQCForm(){
     <div class="clqc"><figure><img src="${d.origURL}" alt="Foto original"><figcaption>Original</figcaption></figure><figure><img src="${d.catalog}" alt="Versão de catálogo"><figcaption>Catálogo</figcaption></figure></div>
     <form class="form" id="f-clqc">
       <div class="clchk">${QC.map((q,i)=>`<label class="inl"><input type="checkbox" required name="qc${i}"> ${q}</label>`).join('')}</div>
+      ${d.ready?'':`<label>O que não deu certo? <small style="text-transform:none;letter-spacing:0">(opcional · vai para a IA ao tratar de novo)</small><input id="clq-fix" maxlength="160" value="${esc(d.fixDraft||'')}" placeholder="Ex.: o decote ficou mais aberto; a cor ficou mais clara"></label>
+        ${(d.fixes||[]).length?`<p class="pcap" style="margin-top:-4px">Já pedido: ${d.fixes.map(esc).join(' · ')}</p>`:''}`}
       <div class="two"><label>Nome<input id="clq-name" required maxlength="60" value="${esc(d.name)}"></label>
         <label>Cor predominante<select id="clq-cor">${[...new Set([d.cor,...CORES].filter(Boolean))].map(c=>opt(c,c,d.cor)).join('')}</select></label></div>
       <div class="btns"><button type="button" class="ghost" data-cl="discard">Descartar</button>${d.ready?'':'<button type="button" class="ghost" data-cl="again">Tratar de novo</button>'}<button class="primary">Aprovar e salvar</button></div></form>`;
@@ -2517,7 +2527,7 @@ async function clRun(){
     if(!d.orig){ const ext = /png/.test(d.file.type)?'png':/heic/.test(d.file.type)?'heic':/dng/.test(d.file.type)?'dng':'jpg', name = `${d.base}_ORIGINAL.${ext}`;
       d.orig = {path: await clUp(clPath('orig',d.cat,name), d.file, d.file.type), name}; clSeq(d.cat,d.n); save(); }
     if(!d.ready && !d.work) d.work = await shrink(await clDecodable(await clBlob(d.orig.path)));
-    const src = d.ready || await clTreat(d.work, d.cat);
+    const src = d.ready || await clTreat(d.work, d.cat, (d.fixes||[]).join(' · '));
     const s = await clStandard(src);
     Object.assign(d, {catalog:s.catalog, thumb:s.thumb, cor:d.cor||s.cor});
     openModal(clQCForm());
@@ -2610,7 +2620,8 @@ async function clAction(a, id){
   if(a==='open'){ clDetail(id); return; }
   if(a==='zip'){ clZip(); return; }
   if(a==='discard'){ CL.draft=null; closeModal(); render(); toast('Descartada · a foto original continua guardada'); return; }
-  if(a==='again'){ if(CL.draft){ CL.draft.ready=null; clRun(); } return; }
+  if(a==='again'){ const d=CL.draft; if(d){ const el=document.getElementById('clq-fix'), fx=(el&&el.value||'').trim();
+      if(fx){ (d.fixes=d.fixes||[]).push(fx); (S.closetFb=S.closetFb||[]).push({id:d.id, t:fx, d:TODAY}); save(); } d.fixDraft=''; d.ready=null; clRun(); } return; }
   if(a==='back'){ if(CL.draft) openModal(clQCForm()); return; }
   const x = clItem(id); if(!x) return;
   if(a==='arq'){ x.arq=!x.arq; save(); closeModal(); render(); toast(x.arq?'Arquivada':'De volta ao closet'); return; }
@@ -2647,7 +2658,7 @@ async function clSubmit(f){
         try{ if(window.caches){ const c=await caches.open('closet-img'); await c.delete('https://closet.local/'+encodeURIComponent(old.catalog.path)); } }catch(_){} }
       const catalog = {path: await clUp(clPath('cat',d.cat,cname), dataBlob(d.catalog), 'image/jpeg'), name:cname};
       if(old) Object.assign(old, {name:d.name, cor:d.cor, catalog, cover:d.thumb, updated:TODAY});
-      else (S.closet = S.closet||[]).push({id:d.id, n:d.n, cat:d.cat, name:d.name, cor:d.cor, occ:d.occ, orig:d.orig, catalog, cover:d.thumb, created:TODAY, arq:false});
+      else (S.closet = S.closet||[]).push({id:d.id, n:d.n, cat:d.cat, name:d.name, cor:d.cor, occ:d.occ, orig:d.orig, catalog, cover:d.thumb, created:TODAY, arq:false, ...((d.fixes||[]).length?{fixes:d.fixes}:{})});
       CL.draft = null; save(); closeModal(); go('#closet'); toast(old?'Nova versão salva':'Peça salva no closet');
     }catch(e){ clFail('Não consegui salvar', e, '<button class="primary" data-cl="back">Voltar à conferência</button>'); }
     return;
@@ -3203,6 +3214,7 @@ document.addEventListener('keydown', e => {
 function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=msg; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
 const onFormChange = e => {
   const id = e.target.id;
+  if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.clf){ const k=e.target.dataset.clf; CL.f[k] = k==='arq' ? e.target.checked : e.target.value; render(); return; }
   if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
@@ -3356,6 +3368,7 @@ function ensureFuture(){
   Object.entries(S.weekPrio||{}).forEach(([wk,arr])=>{ (arr||[]).forEach(t=>{ if(typeof t==='string' && t.trim()) S.tasks.push({id:nid(),t:t.trim(),link:'',date:null,time:'',slot:'',rec:'',status:'todo',wprio:wk}); }); ch = true; });
   if(ch) S.weekPrio = {}; const horizon = addDays(TODAY,365);
   const bySeries = {};
+  if(!S.reset20261207){ S.reset20261207 = true; S.startFrom = '2026-12-07'; (S.habits||[]).forEach(h=>{ if(h.base && +h.base.n){ h.baseOld = h.base; h.base = {y:YR, n:0}; } }); ch = true; }
   S.tasks.forEach(t=>{ if(t.series && t.recur && t.recur.end==='never') (bySeries[t.series]=bySeries[t.series]||[]).push(t); });
   Object.values(bySeries).forEach(ts=>{
     ts.sort((a,b)=>(a.date||'').localeCompare(b.date||'')); const last=ts[ts.length-1], first=ts[0];
