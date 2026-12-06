@@ -49,7 +49,7 @@ Para ligar:
 
 ## Closet (em teste)
 
-Ajustes › Abrir o Closet (endereço `#closet`). Cada peça tem um ID por categoria que nunca é reutilizado (TOP_001, BOTTOM_001…). A foto original vai sem alteração para o Google Drive. A IA (Gemini) prepara a versão de catálogo, que você confere lado a lado com a original antes de salvar. O app então padroniza a imagem: fundo #FFFFFF, 1200×1600 (3:4), peça centralizada sempre na mesma escala.
+Ajustes › Abrir o Closet (endereço `#closet`). Cada peça tem um ID por categoria que nunca é reutilizado (TOP_001, BOTTOM_001…). A foto original vai sem alteração para o Google Drive. A IA (OpenAI, a mesma família de modelos de imagem do ChatGPT; o Gemini fica como alternativa) prepara a versão de catálogo, que você confere lado a lado com a original antes de salvar. O app então padroniza a imagem: fundo #FFFFFF, 1200×1600 (3:4), peça centralizada sempre na mesma escala.
 
 Pastas criadas pelo app no seu Drive:
 
@@ -67,7 +67,10 @@ O app nunca apaga arquivos do Drive. Excluir uma peça no app só tira a peça d
 ### Configuração (uma vez)
 
 1. **Banco:** no Supabase, abra SQL Editor, cole o conteúdo de `supabase/closet.sql` e clique em Run.
-2. **Chave do Gemini:** em aistudio.google.com › Get API key, crie uma chave. O modelo de imagem pode exigir faturamento ativo; cada foto custa alguns centavos de dólar. Depois, em Supabase › Edge Functions › Secrets, adicione `GEMINI_API_KEY`. Opcional: `GEMINI_IMAGE_MODEL`, que por padrão é `gemini-3-pro-image` (confira o nome na lista de modelos do AI Studio).
+2. **Chave da OpenAI:** em platform.openai.com › API keys, crie uma chave. Essa conta é separada da assinatura do ChatGPT: é preciso colocar créditos em Billing. Cada foto custa alguns centavos de dólar. Depois, em Supabase › Edge Functions › Secrets, adicione `OPENAI_API_KEY`.
+   - Opcional: `OPENAI_IMAGE_MODEL`, que por padrão é `gpt-image-2.6`. Se a sua conta não tiver esse modelo, use, por exemplo, `gpt-image-1.5`.
+   - Para usar o Gemini no lugar da OpenAI, adicione `GEMINI_API_KEY` e `IMAGE_PROVIDER=gemini`.
+   - Peças que já têm foto tratada (feita no ChatGPT, por exemplo) entram pelo campo "Foto já tratada", sem chamar a IA.
 3. **Google Drive:** em console.cloud.google.com:
    - Crie um projeto, por exemplo "One Life".
    - APIs e serviços › Biblioteca: ative a **Google Drive API**.
