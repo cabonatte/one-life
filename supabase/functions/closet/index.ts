@@ -8,7 +8,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const OPENAI = Deno.env.get("OPENAI_API_KEY") ?? "";
-const OMODEL = Deno.env.get("OPENAI_IMAGE_MODEL") || "gpt-image-2.6";
+const OMODEL_RAW = Deno.env.get("OPENAI_IMAGE_MODEL") || "gpt-image-2.6";
+const OMODEL = /^sk-/.test(OMODEL_RAW) ? "gpt-image-1.5" : OMODEL_RAW; // proteção: chave colada no lugar do modelo nunca aparece na tela
 const GEMINI = Deno.env.get("GEMINI_API_KEY") ?? "";
 const GMODEL = Deno.env.get("GEMINI_IMAGE_MODEL") || "gemini-3-pro-image";
 const PROVIDER = (Deno.env.get("IMAGE_PROVIDER") || (OPENAI ? "openai" : "gemini")).toLowerCase();
