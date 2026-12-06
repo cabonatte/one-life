@@ -766,6 +766,12 @@ code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);bor
 .clwait{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0;text-align:center;font-size:13px}
 .spin{width:28px;height:28px;border-radius:50%;border:2px solid var(--track);border-top-color:var(--accent);animation:spin 0.9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.climp{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin:6px 0;padding-right:4px}
+.climp-r{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:10px}
+.climp-r img{width:66px;aspect-ratio:3/4;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
+.climp-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.climp-s{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.climp-f small{font-size:10.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -805,7 +811,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v17 · 06/12/2026';
+const APP_VERSION = 'v18 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1101,7 +1107,7 @@ const ajustesView = () => {
       </section>
       <section>
         <h2 class="label">Closet <span class="r"><span class="pill plan">em teste</span></span></h2>
-        <p class="meta" style="white-space:normal;margin:0 0 10px">Catálogo das suas roupas, com fotos tratadas e guardadas no seu Google Drive (pasta MEU CLOSET).</p>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Catálogo das suas roupas, com fotos de catálogo padronizadas e guardadas na sua conta.</p>
         <a class="add" href="#closet">Abrir o Closet</a>
       </section>
       <section>
@@ -2338,28 +2344,38 @@ function importNutriURL(qs){
   r.src = 'atalho'; (S.nutri = S.nutri||{})[d] = r; save(); return d;
 }
 
-/* ---------- Closet (em teste): fotos tratadas + Google Drive ---------- */
+/* ---------- Closet (em teste): fotos no Supabase Storage + tratamento por IA ---------- */
 const CLC = {TOP:['Tops','TOPS'],BOTTOM:['Bottoms','BOTTOMS'],THIRD_PIECE:['Terceira peça','THIRD_PIECES'],DRESS:['Vestidos','DRESSES'],SHOES:['Sapatos','SHOES'],ACCESSORIES:['Acessórios','ACCESSORIES']};
 const OCC = {office:'Office',casual:'Casual',ambos:'Ambos'};
 const CORES = ['Preto','Branco','Off-white','Cinza','Bege','Caramelo','Marrom','Vinho','Vermelho','Coral','Rosa','Laranja','Amarelo','Verde','Azul','Azul-marinho','Roxo','Jeans','Estampado','Dourado','Prateado'];
-const CL = {status:null, loading:false, f:{cat:'',cor:'',occ:'',arq:false}, draft:null, urls:{}};
+const CL = {f:{cat:'',cor:'',occ:'',arq:false}, draft:null, urls:{}, imp:null};
+const CLB = 'closet';
 const slugUp = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50);
 const clId = (cat,n) => cat+'_'+String(n).padStart(3,'0');
 const clItem = id => (S.closet||[]).find(x=>x.id===id);
 /* numeração: nunca reinicia, nem quando uma peça é excluída */
 function clNext(cat){ const seq=(S.closetSeq||{})[cat]||0; return Math.max(seq, ...(S.closet||[]).filter(x=>x.cat===cat).map(x=>x.n||0), 0)+1; }
-async function clCall(body){
-  if(!SB || !SESSION) throw new Error('Entre na sua conta do One Life para usar o Closet.');
-  const {data, error} = await SB.functions.invoke('closet', {body});
-  if(error){ let m = error.message;
-    try{ const j = await error.context.json(); if(j && j.error) m = j.error; if(j && j.needDrive) CL.status = {...(CL.status||{}), drive:false}; }catch(_){}
-    if(/Failed to send|non-2xx|404/i.test(m) && !/Drive|Gemini|IA/.test(m)) m = 'A função "closet" ainda não está publicada no Supabase (veja o LEIA-ME).';
+function clSeq(cat,n){ S.closetSeq = S.closetSeq||{}; S.closetSeq[cat] = Math.max(S.closetSeq[cat]||0, n); }
+const clReady = () => !!(SB && SESSION);
+/* pastas no Storage: <conta>/01_ORIGINALS, <conta>/02_CATALOG/TOPS…, <conta>/03_BACKUP */
+const clPath = (kind, cat, file) => `${SESSION.user.id}/${kind==='orig'?'01_ORIGINALS':kind==='backup'?'03_BACKUP':'02_CATALOG/'+CLC[cat][1]}/${file}`;
+async function clUp(path, blob, type){
+  const {error} = await SB.storage.from(CLB).upload(path, blob, {contentType:type||blob.type||'image/jpeg', upsert:false, cacheControl:'31536000'});
+  if(error){ const m=String(error.message||error); throw new Error(/exists|duplicate/i.test(m)?'Já existe um arquivo com o nome '+path.split('/').pop()+'.':/bucket/i.test(m)?'O armazenamento "closet" ainda não foi criado no Supabase (rode supabase/closet.sql).':m); }
+  return path;
+}
+const dataBlob = u => { const [h,b]=u.split(','), bin=atob(b), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'}); };
+/* chamada à IA (função "closet" no Supabase) */
+async function clTreat(work, cat){
+  const {data, error} = await SB.functions.invoke('closet', {body:{action:'treat', category:cat, work}});
+  if(error){ let m = error.message; try{ const j = await error.context.json(); if(j && j.error) m = j.error; }catch(_){}
+    if(/Failed to send|404|not found/i.test(m)) m = 'A função "closet" ainda não está publicada no Supabase (veja o LEIA-ME).';
     throw new Error(m); }
-  return data;
+  return 'data:'+(data.mime||'image/jpeg')+';base64,'+data.catalog;
 }
 const fileB64 = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); });
 const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
-async function shrink(file, max=1600){ const u=URL.createObjectURL(file); try{ const i=await loadImg(u); const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
+async function shrink(blob, max=1600){ const u=URL.createObjectURL(blob); try{ const i=await loadImg(u); const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
   const c=document.createElement('canvas'); c.width=Math.round(i.naturalWidth*k); c.height=Math.round(i.naturalHeight*k); c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.9).split(',')[1]; } finally { URL.revokeObjectURL(u); } }
 /* cor predominante a partir dos pixels da peça (sem IA) */
@@ -2377,7 +2393,7 @@ function clColorName(r,g,b){
   if(h<290) return 'Roxo';
   return l<0.35?'Vinho':'Rosa';
 }
-/* padroniza a imagem da IA: fundo #FFFFFF, peça centralizada e na mesma escala, 3:4 (1200×1600) */
+/* padroniza: fundo #FFFFFF, peça centralizada e sempre na mesma escala, 3:4 (1200×1600) */
 async function clStandard(src){
   const img = await loadImg(src), w = img.naturalWidth, h = img.naturalHeight;
   const c = document.createElement('canvas'); c.width=w; c.height=h; const x = c.getContext('2d'); x.drawImage(img,0,0);
@@ -2398,39 +2414,27 @@ async function clStandard(src){
   const cor = Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
   return {catalog: out.toDataURL('image/jpeg',0.92), thumb: t.toDataURL('image/jpeg',0.72), cor: cor?cor[0]:''};
 }
-/* imagem em alta: busca uma vez no Drive e guarda no aparelho */
-async function clBlob(fileId){
-  const key = 'https://closet.local/'+fileId;
+/* imagem em alta: baixa uma vez do Storage e guarda no aparelho */
+async function clBlob(path){
+  const key = 'https://closet.local/'+encodeURIComponent(path);
   try{ if(window.caches){ const c=await caches.open('closet-img'); const r=await c.match(key); if(r) return await r.blob(); } }catch(_){}
-  const d = await clCall({action:'file', fileId});
-  const bytes = Uint8Array.from(atob(d.b64), ch=>ch.charCodeAt(0)), blob = new Blob([bytes], {type:d.mime||'image/jpeg'});
-  try{ if(window.caches){ const c=await caches.open('closet-img'); await c.put(key, new Response(blob)); } }catch(_){}
-  return blob;
+  if(!clReady()) throw new Error('Entre na sua conta para ver a foto em alta.');
+  const {data, error} = await SB.storage.from(CLB).download(path); if(error) throw new Error('Não encontrei a foto no armazenamento.');
+  try{ if(window.caches){ const c=await caches.open('closet-img'); await c.put(key, new Response(data)); } }catch(_){}
+  return data;
 }
-async function clURL(fileId){ if(!CL.urls[fileId]) CL.urls[fileId] = URL.createObjectURL(await clBlob(fileId)); return CL.urls[fileId]; }
-function clStatusCheck(){
-  if(CL.status!==null || CL.loading || !SB || !SESSION) return;
-  CL.loading = true;
-  clCall({action:'status'}).then(s=>{ CL.status=s; }).catch(e=>{ CL.status={err:e.message}; })
-    .finally(()=>{ CL.loading=false; if((location.hash||'').startsWith('#closet')) render(); });
-}
+async function clURL(path){ if(!CL.urls[path]) CL.urls[path] = URL.createObjectURL(await clBlob(path)); return CL.urls[path]; }
 
 V.closet = () => {
-  clStatusCheck();
-  const all = S.closet||[], f = CL.f, st = CL.status;
+  const all = S.closet||[], f = CL.f;
   const act = all.filter(x=>!x.arq);
   const items = all.filter(x=>!!x.arq===f.arq && (!f.cat||x.cat===f.cat) && (!f.cor||x.cor===f.cor) && (!f.occ||x.occ===f.occ||x.occ==='ambos'))
     .sort((a,b)=>Object.keys(CLC).indexOf(a.cat)-Object.keys(CLC).indexOf(b.cat) || a.n-b.n);
   const cores = [...new Set(all.map(x=>x.cor).filter(Boolean))].sort();
-  const warn = !SB||!SESSION ? `<div class="alert"><span>Entre na sua conta do One Life para usar o Closet.</span></div>`
-    : st===null ? `<p class="meta">Conferindo a conexão…</p>`
-    : st.err ? `<div class="alert"><span>${esc(st.err)}</span><button class="add" data-cl="retry">Tentar de novo</button></div>`
-    : !st.drive ? `<div class="alert"><span><b>Conecte o Google Drive.</b> As fotos ficam na pasta <b>MEU CLOSET</b> do seu Drive (originais e catálogo). O app só enxerga os arquivos que ele mesmo cria.</span><button class="add" data-cl="connect">Conectar Drive</button></div>`
-    : !(st.ai??st.gemini) ? `<div class="alert"><span>Falta a chave de IA (OPENAI_API_KEY) nos segredos do Supabase para tratar as fotos. Peças com a foto já tratada podem ser cadastradas mesmo assim.</span></div>` : '';
   return `
-  <div class="head"><div><h1>Closet</h1><div class="sub">${act.length} peça${act.length===1?'':'s'}${st&&st.drive?' · Google Drive conectado':''} · em teste</div></div>
-    <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="new">+ Peça</button></div></div>
-  ${warn}
+  <div class="head"><div><h1>Closet</h1><div class="sub">${act.length} peça${act.length===1?'':'s'} · em teste</div></div>
+    <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="import">Importar fotos tratadas</button><button class="add" data-cl="new">+ Peça</button></div></div>
+  ${clReady()?'':`<div class="alert"><span>Entre na sua conta do One Life para usar o Closet.</span></div>`}
   <div class="clbar">
     <div class="clcats" role="group" aria-label="Categoria"><button data-clcat="" aria-pressed="${!f.cat}">Todas <span>${act.length}</span></button>${Object.entries(CLC).map(([k,[l]])=>{ const n=act.filter(x=>x.cat===k).length;
       return `<button data-clcat="${k}" aria-pressed="${f.cat===k}">${l} <span>${n}</span></button>`; }).join('')}</div>
@@ -2441,32 +2445,32 @@ V.closet = () => {
   ${items.length ? `<div class="clgrid">${items.map(x=>`<button class="clcard" data-cl="open|${x.id}" aria-label="${esc(x.name)}">
       <span class="climg"${x.cover?` style="background-image:url(${x.cover})"`:''}></span>
       <b>${esc(x.name)}</b><small>${x.id} · ${esc(x.cor||'—')} · ${OCC[x.occ]||''}</small></button>`).join('')}</div>`
-    : `<button class="dempty" data-cl="new"><b>＋ ${all.length?'Nenhuma peça neste filtro':'Cadastrar a primeira peça'}</b><small>Fotografe a roupa (pode ser no cabide). A IA prepara a foto de catálogo com fundo branco e você confere antes de salvar.</small></button>`}`;
+    : `<div class="grid2"><button class="dempty" data-cl="import"><b>＋ Importar fotos já tratadas</b><small>As que você já fez (no ChatGPT, por exemplo): selecione várias de uma vez ou o ZIP da pasta baixada do Drive.</small></button>
+      <button class="dempty" data-cl="new"><b>＋ ${all.length?'Nenhuma peça neste filtro':'Cadastrar uma peça nova'}</b><small>Fotografe a roupa (pode ser no cabide). A IA prepara a foto de catálogo e você confere antes de salvar.</small></button></div>`}`;
 };
 
 function clNewForm(){
-  const d = CL.draft || {};
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
     <label>Foto original da peça<input type="file" id="cl-file" accept="image/*" required></label>
     <label>Foto já tratada (opcional)<input type="file" id="cl-done" accept="image/*"></label>
-    <p class="pcap" style="margin-top:-6px">Se você já tratou esta peça (por exemplo, no ChatGPT), coloque a versão pronta aqui: a IA não é chamada e não há custo.</p>
-    <div class="two"><label>Categoria<select id="cl-cat">${Object.entries(CLC).map(([k,[l]])=>opt(k,l,d.cat||'TOP')).join('')}</select></label>
-      <label>Ocasião<select id="cl-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,d.occ||'ambos')).join('')}</select></label></div>
-    <label>Nome<input id="cl-name" required maxlength="60" value="${esc(d.name||'')}" placeholder="Ex.: Regata chiffon coral"></label>
-    <p class="pcap">A foto original vai para MEU CLOSET › 01 - ORIGINALS sem nenhuma alteração. Sem a foto tratada, a IA prepara a versão de catálogo (até 1 minuto). Nos dois casos, você confere antes de salvar.</p>
-    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Tratar foto</button></div></form>`;
+    <p class="pcap" style="margin-top:-6px">Se já tratou esta peça (no ChatGPT, por exemplo), coloque a versão pronta aqui: a IA não é chamada e não há custo.</p>
+    <div class="two"><label>Categoria<select id="cl-cat">${Object.entries(CLC).map(([k,[l]])=>opt(k,l,'TOP')).join('')}</select></label>
+      <label>Ocasião<select id="cl-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,'ambos')).join('')}</select></label></div>
+    <label>Nome<input id="cl-name" required maxlength="60" placeholder="Ex.: Regata chiffon coral"></label>
+    <p class="pcap">A foto original é guardada sem nenhuma alteração. Você confere a versão de catálogo antes de salvar.</p>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Continuar</button></div></form>`;
 }
 const QC = ['É a mesma peça da foto original','Cor e tonalidade preservadas','Modelagem, comprimento e proporções preservadas','Detalhes sem invenção (decote, costuras, botões, etiqueta)','Sem cabide, manequim ou ambiente','Centralizada, alinhada e com fundo branco'];
 function clQCForm(){
   const d = CL.draft;
   return `<h2 id="mtitle">Conferir antes de salvar</h2>
-    <p class="meta" style="margin:0 0 10px">${d.id} · ${CLC[d.cat][0]}${d.redo?' · nova versão (a atual vai para 03 - BACKUP)':''}</p>
+    <p class="meta" style="margin:0 0 10px">${d.id} · ${CLC[d.cat][0]}${d.redo?' · nova versão (a atual vai para 03_BACKUP)':''}</p>
     <div class="clqc"><figure><img src="${d.origURL}" alt="Foto original"><figcaption>Original</figcaption></figure><figure><img src="${d.catalog}" alt="Versão de catálogo"><figcaption>Catálogo</figcaption></figure></div>
     <form class="form" id="f-clqc">
       <div class="clchk">${QC.map((q,i)=>`<label class="inl"><input type="checkbox" required name="qc${i}"> ${q}</label>`).join('')}</div>
       <div class="two"><label>Nome<input id="clq-name" required maxlength="60" value="${esc(d.name)}"></label>
         <label>Cor predominante<select id="clq-cor">${[...new Set([d.cor,...CORES].filter(Boolean))].map(c=>opt(c,c,d.cor)).join('')}</select></label></div>
-      <div class="btns"><button type="button" class="ghost" data-cl="discard">Descartar</button><button type="button" class="ghost" data-cl="again">Tratar de novo</button><button class="primary">Aprovar e salvar</button></div></form>`;
+      <div class="btns"><button type="button" class="ghost" data-cl="discard">Descartar</button>${d.ready?'':'<button type="button" class="ghost" data-cl="again">Tratar de novo</button>'}<button class="primary">Aprovar e salvar</button></div></form>`;
 }
 function clDetail(id){
   const x = clItem(id); if(!x) return;
@@ -2478,53 +2482,118 @@ function clDetail(id){
         <label>Ocasião<select id="cle-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,x.occ)).join('')}</select></label></div>
       <dl class="facts"><dt>ID</dt><dd>${x.id}</dd><dt>Original</dt><dd>${esc(x.orig&&x.orig.name||'—')}</dd><dt>Catálogo</dt><dd>${esc(x.catalog&&x.catalog.name||'—')}</dd><dt>Cadastro</dt><dd>${fdate(x.created)}</dd></dl>
       <div class="btns" style="flex-wrap:wrap"><button type="button" class="ghost" data-cl="del|${x.id}">Excluir</button><button type="button" class="ghost" data-cl="arq|${x.id}">${x.arq?'Desarquivar':'Arquivar'}</button>
-        <button type="button" class="ghost" data-cl="dl|${x.id}">Baixar JPG</button><button type="button" class="ghost" data-cl="redo|${x.id}">Tratar de novo</button><button class="primary">Salvar</button></div></form>`);
-  if(x.catalog && x.catalog.fileId) clURL(x.catalog.fileId).then(u=>{ const el=document.getElementById('cl-big'); if(el) el.src=u; }).catch(()=>{});
+        <button type="button" class="ghost" data-cl="dl|${x.id}">Baixar JPG</button>${x.orig?`<button type="button" class="ghost" data-cl="redo|${x.id}">Tratar de novo</button>`:''}<button class="primary">Salvar</button></div></form>`);
+  if(x.catalog && x.catalog.path) clURL(x.catalog.path).then(u=>{ const el=document.getElementById('cl-big'); if(el) el.src=u; }).catch(()=>{});
 }
-const clWait = msg => openModal(`<h2 id="mtitle">Closet</h2><div class="clwait"><span class="spin" aria-hidden="true"></span><p>${msg}</p></div>`);
-async function clRun(ready){
+const clWait = msg => openModal(`<h2 id="mtitle">Closet</h2><div class="clwait"><span class="spin" aria-hidden="true"></span><p id="cl-wmsg">${msg}</p></div>`);
+const clFail = (title, e, extra='') => openModal(`<h2 id="mtitle">${title}</h2><p style="white-space:normal">${esc(e&&e.message||e)}</p><div class="btns"><button class="ghost" data-close>Fechar</button>${extra}</div>`);
+async function clRun(){
   const d = CL.draft;
-  clWait(ready ? 'Guardando a original no Drive e padronizando a foto tratada…' : 'Tratando a foto… pode levar até 1 minuto. Não feche o app.');
+  clWait(d.ready ? 'Guardando a original e padronizando a foto tratada…' : 'Tratando a foto… pode levar até 1 minuto. Não feche o app.');
   try{
-    const r = await clCall({action:'process', skipAI:!!ready, category:d.cat, base:d.base, original:d.orig?undefined:d.original, originalMime:d.mime, work:ready?undefined:d.work, origFileId:d.orig&&d.orig.id, origName:d.orig&&d.orig.name});
-    d.orig = r.orig; delete d.original;
-    if(!d.redo){ S.closetSeq = S.closetSeq||{}; S.closetSeq[d.cat] = Math.max(S.closetSeq[d.cat]||0, d.n); save(); }
-    const s = await clStandard(ready ? ready : 'data:'+(r.mime||'image/png')+';base64,'+r.catalog);
+    if(!d.orig){ const ext = /png/.test(d.file.type)?'png':/heic/.test(d.file.type)?'heic':'jpg', name = `${d.base}_ORIGINAL.${ext}`;
+      d.orig = {path: await clUp(clPath('orig',d.cat,name), d.file, d.file.type), name}; clSeq(d.cat,d.n); save(); }
+    if(!d.ready && !d.work) d.work = await shrink(await clBlob(d.orig.path));
+    const src = d.ready || await clTreat(d.work, d.cat);
+    const s = await clStandard(src);
     Object.assign(d, {catalog:s.catalog, thumb:s.thumb, cor:d.cor||s.cor});
     openModal(clQCForm());
-  }catch(e){ openModal(`<h2 id="mtitle">Não deu certo</h2><p style="white-space:normal">${esc(e.message||e)}</p><div class="btns"><button class="ghost" data-close>Fechar</button>${d&&d.work?'<button class="primary" data-cl="again">Tentar de novo</button>':''}</div>`); }
+  }catch(e){ clFail('Não deu certo', e, d.orig?'<button class="primary" data-cl="again">Tentar de novo</button>':''); }
 }
+
+/* importação em lote: fotos já tratadas (e originais, se vierem juntas) */
+const CL_ALIAS = {TOP:'TOP',TOPS:'TOP',BOTTOM:'BOTTOM',BOTTOMS:'BOTTOM',THIRD_PIECE:'THIRD_PIECE',THIRD_PIECES:'THIRD_PIECE',THIRD_PIECED:'THIRD_PIECE',DRESS:'DRESS',DRESSES:'DRESS',SHOES:'SHOES',SHOE:'SHOES',ACCESSORIES:'ACCESSORIES',ACESSORIES:'ACCESSORIES',ACCESSORY:'ACCESSORIES'};
+const prettyName = s => { const t = String(s||'').replace(/_/g,' ').trim().toLowerCase(); return t ? t[0].toUpperCase()+t.slice(1) : ''; };
+function clParse(fname){
+  const base = fname.split('/').pop(), m = base.replace(/\.[^.]+$/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_')
+    .match(/^(THIRD_PIECED?S?|TOPS?|BOTTOMS?|DRESS(?:ES)?|SHOES?|ACC?ESSOR(?:IES|Y))_(\d{1,4})(?:_(.*?))?(?:_(CATALOG|ORIGINAL))?$/);
+  if(!m) return {file:base, key:'?'+base, kind:/ORIGINAL/i.test(base)?'orig':'cat', desc:base.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')};
+  const cat = CL_ALIAS[m[1]] || CL_ALIAS[m[1].replace(/S$/,'')] || '';
+  let kind = m[4], desc = m[3]||''; if(!kind && /^(CATALOG|ORIGINAL)$/.test(desc)){ kind = desc; desc = ''; }
+  return {file:base, cat, n:+m[2], key:cat+'_'+(+m[2]), kind:kind==='ORIGINAL'?'orig':'cat', desc:prettyName(desc)};
+}
+async function clReadFiles(files){
+  const out = [];
+  for(const f of files){
+    if(/\.zip$/i.test(f.name) || f.type==='application/zip'){
+      await clJSZip(); const z = await JSZip.loadAsync(f);
+      for(const e of Object.values(z.files)){ if(e.dir || /__MACOSX|\/\.|^\./.test(e.name) || !/\.(jpe?g|png|webp|heic)$/i.test(e.name)) continue;
+        const b = await e.async('blob'), ext = e.name.split('.').pop().toLowerCase();
+        out.push({name:e.name.split('/').pop(), blob:new Blob([b],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='heic'?'image/heic':'image/jpeg'})}); }
+    } else if(/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) out.push({name:f.name, blob:f});
+  }
+  const G = {};
+  out.forEach(o=>{ const p = clParse(o.name), g = G[p.key] = G[p.key] || {cat:p.cat||'', n:p.n||0, name:p.desc||'', occ:'ambos'};
+    if(!g.name && p.desc) g.name = p.desc; if(p.kind==='orig') g.orig = o; else g.cat_ = o; });
+  return Object.values(G).filter(g=>g.cat_).map((g,i)=>({...g, i, url:URL.createObjectURL(g.cat_.blob), name:g.name||'Peça '+(i+1)}));
+}
+function clImportForm(){
+  const I = CL.imp;
+  if(!I) return `<h2 id="mtitle">Importar fotos tratadas</h2><form class="form" id="f-climp">
+    <label>Fotos (várias de uma vez) ou o ZIP da pasta<input type="file" id="cli-files" accept="image/*,.zip,application/zip" multiple required></label>
+    <ul class="rules"><li><b>Do Drive:</b> na pasta com as fotos, use ⋮ › Fazer download. O Drive gera um ZIP, que você escolhe aqui.</li>
+      <li>Nomes como <b>TOP_001_REGATA_CHIFFON_CORAL_CATALOG.jpg</b> já trazem categoria, número e nome. Se a original vier junto (…_ORIGINAL.jpg), ela é guardada também.</li>
+      <li>Fotos com outros nomes também entram: você escolhe a categoria e o nome na próxima tela.</li>
+      <li>Cada foto é padronizada como as novas: fundo branco, 3:4 e mesma escala.</li></ul>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Ler fotos</button></div></form>`;
+  return `<h2 id="mtitle">Importar ${I.length} peça${I.length===1?'':'s'}</h2><form class="form" id="f-climp2">
+    <p class="meta" style="white-space:normal;margin:0">Confira a categoria, o nome e a ocasião. Os números do arquivo são mantidos quando estão livres; senão, a peça recebe o próximo número.</p>
+    <div class="climp">${I.map(g=>`<div class="climp-r"><img src="${g.url}" alt="">
+      <div class="climp-f"><input data-imp="${g.i}|name" value="${esc(g.name)}" aria-label="Nome" maxlength="60">
+        <div class="climp-s"><select data-imp="${g.i}|cat" aria-label="Categoria"><option value="">Categoria…</option>${Object.entries(CLC).map(([k,[l]])=>opt(k,l,g.cat)).join('')}</select>
+        <select data-imp="${g.i}|occ" aria-label="Ocasião">${Object.entries(OCC).map(([k,l])=>opt(k,l,g.occ)).join('')}</select></div>
+        <small>${g.n?clId(g.cat||'?',g.n)+' · ':''}${g.orig?'com original':'sem original'}</small></div></div>`).join('')}</div>
+    <div class="btns"><button type="button" class="ghost" data-cl="impcancel">Cancelar</button><button class="primary">Importar ${I.length}</button></div></form>`;
+}
+async function clImportRun(){
+  const I = CL.imp, miss = I.filter(g=>!g.cat);
+  if(miss.length){ toast(`Escolha a categoria de ${miss.length} peça${miss.length>1?'s':''}`); return; }
+  clWait('Importando…'); let ok = 0; const fails = [];
+  for(const g of I){
+    const msg = document.getElementById('cl-wmsg'); if(msg) msg.textContent = `Importando ${ok+fails.length+1} de ${I.length}…`;
+    try{
+      const n = g.n && !clItem(clId(g.cat,g.n)) ? g.n : clNext(g.cat), id = clId(g.cat,n), slug = slugUp(g.name)||'PECA', base = id+'_'+slug;
+      const s = await clStandard(g.url), cname = base+'_CATALOG.jpg';
+      const catalog = {path: await clUp(clPath('cat',g.cat,cname), dataBlob(s.catalog), 'image/jpeg'), name:cname};
+      let orig = null;
+      if(g.orig){ const ext=g.orig.name.split('.').pop().toLowerCase(), oname=`${base}_ORIGINAL.${ext==='jpeg'?'jpg':ext}`; orig = {path: await clUp(clPath('orig',g.cat,oname), g.orig.blob, g.orig.blob.type), name:oname}; }
+      (S.closet = S.closet||[]).push({id, n, cat:g.cat, name:g.name.trim()||id, cor:s.cor, occ:g.occ, orig, catalog, cover:s.thumb, created:TODAY, arq:false, imported:true});
+      clSeq(g.cat, n); save(); ok++;
+    }catch(e){ fails.push(g.name+': '+(e.message||e)); }
+  }
+  I.forEach(g=>URL.revokeObjectURL(g.url)); CL.imp = null; render();
+  if(fails.length) clFail(`${ok} importada${ok===1?'':'s'}, ${fails.length} com problema`, {message:fails.join(' · ')});
+  else { closeModal(); toast(`${ok} peça${ok===1?'':'s'} importada${ok===1?'':'s'}`); }
+}
+async function clJSZip(){ if(!window.JSZip) await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload=res; s.onerror=()=>rej(new Error('Sem internet para abrir o ZIP')); document.head.appendChild(s); }); }
 async function clZip(){
-  const list = (S.closet||[]).filter(x=>!x.arq && x.catalog && x.catalog.fileId);
+  const list = (S.closet||[]).filter(x=>!x.arq && x.catalog && x.catalog.path);
   if(!list.length) return;
-  toast('Preparando o ZIP…');
   try{
-    if(!window.JSZip) await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
-    const z = new JSZip(), names = [];
-    for(const [i,x] of list.entries()){ toast(`Baixando ${i+1} de ${list.length}…`); z.folder(CLC[x.cat][1]).file(x.catalog.name, await clBlob(x.catalog.fileId)); names.push(CLC[x.cat][1]+'/'+x.catalog.name); }
+    await clJSZip(); const z = new JSZip(), names = [];
+    for(const [i,x] of list.entries()){ toast(`Preparando ${i+1} de ${list.length}…`); z.folder(CLC[x.cat][1]).file(x.catalog.name, await clBlob(x.catalog.path)); names.push(CLC[x.cat][1]+'/'+x.catalog.name); }
     z.file('RELACAO_DOS_ARQUIVOS.txt', names.join('\r\n')+'\r\n');
-    const blob = await z.generateAsync({type:'blob'});
-    clSave(blob, `MEU_CLOSET_CATALOG_${TODAY.replace(/-/g,'')}.zip`); toast(`${list.length} imagens no ZIP`);
+    clSave(await z.generateAsync({type:'blob'}), `MEU_CLOSET_CATALOG_${TODAY.replace(/-/g,'')}.zip`); toast(`${list.length} imagens no ZIP`);
   }catch(e){ toast('Não consegui gerar o ZIP: '+(e.message||e)); }
 }
 function clSave(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 async function clAction(a, id){
-  if(a==='retry'){ CL.status=null; render(); return; }
-  if(a==='connect'){ try{ const r=await clCall({action:'connect', returnTo:location.href.split('#')[0]}); location.href=r.url; }catch(e){ toast(e.message); } return; }
+  if(!clReady() && ['new','import','zip','redo','dl'].includes(a)){ toast('Entre na sua conta do One Life primeiro'); return; }
   if(a==='new'){ CL.draft=null; openModal(clNewForm()); return; }
+  if(a==='import'){ CL.imp=null; openModal(clImportForm()); return; }
+  if(a==='impcancel'){ (CL.imp||[]).forEach(g=>URL.revokeObjectURL(g.url)); CL.imp=null; closeModal(); return; }
   if(a==='open'){ clDetail(id); return; }
   if(a==='zip'){ clZip(); return; }
-  if(a==='discard'){ if(CL.draft&&CL.draft.origURL&&CL.draft.origURL.startsWith('blob:')) URL.revokeObjectURL(CL.draft.origURL); CL.draft=null; closeModal(); render(); toast('Descartada · a foto original continua em 01 - ORIGINALS'); return; }
-  if(a==='again'){ if(CL.draft) clRun(); return; }
+  if(a==='discard'){ CL.draft=null; closeModal(); render(); toast('Descartada · a foto original continua guardada'); return; }
+  if(a==='again'){ if(CL.draft){ CL.draft.ready=null; clRun(); } return; }
   if(a==='back'){ if(CL.draft) openModal(clQCForm()); return; }
   const x = clItem(id); if(!x) return;
   if(a==='arq'){ x.arq=!x.arq; save(); closeModal(); render(); toast(x.arq?'Arquivada':'De volta ao closet'); return; }
-  if(a==='del'){ if(!confirm(`Excluir "${x.name}" do app?\n\nAs fotos continuam no Google Drive (MEU CLOSET) e o número ${x.id} não será reutilizado.`)) return;
+  if(a==='del'){ if(!confirm(`Excluir "${x.name}" do app?\n\nAs fotos continuam guardadas no armazenamento e o número ${x.id} não será reutilizado.`)) return;
     S.closet=S.closet.filter(y=>y.id!==id); save(); closeModal(); render(); toast('Excluída do app'); return; }
-  if(a==='dl'){ try{ clSave(await clBlob(x.catalog.fileId), x.catalog.name); }catch(e){ toast(e.message); } return; }
-  if(a==='redo'){ let origURL = x.cover;
-    try{ origURL = await clURL(x.orig.id||x.orig.fileId); }catch(_){}
-    CL.draft = {redo:id, id:x.id, n:x.n, cat:x.cat, name:x.name, occ:x.occ, cor:x.cor, base:x.catalog.name.replace(/_CATALOG\.jpg$/,''), orig:{id:x.orig.fileId||x.orig.id, name:x.orig.name}, origURL};
+  if(a==='dl'){ try{ clSave(await clBlob(x.catalog.path), x.catalog.name); }catch(e){ toast(e.message); } return; }
+  if(a==='redo'){ let origURL = x.cover; try{ origURL = await clURL(x.orig.path); }catch(_){}
+    CL.draft = {redo:id, id:x.id, n:x.n, cat:x.cat, name:x.name, occ:x.occ, cor:x.cor, base:x.catalog.name.replace(/_CATALOG\.jpg$/,''), orig:x.orig, origURL};
     clRun(); return; }
 }
 async function clSubmit(f){
@@ -2532,30 +2601,39 @@ async function clSubmit(f){
   if(f.id==='f-clnew'){
     const file = document.getElementById('cl-file').files[0]; if(!file) return;
     const done = (document.getElementById('cl-done').files||[])[0];
-    const cat = v('cl-cat'), n = clNext(cat), id = clId(cat,n), name = v('cl-name').trim();
+    const cat = v('cl-cat'), n = clNext(cat), id = clId(cat,n), name = v('cl-name').trim(), occ = v('cl-occ')||'ambos';
     clWait('Preparando a foto…');
-    try{
-      CL.draft = {id, n, cat, name, occ:v('cl-occ'), base:id+'_'+slugUp(name), mime:file.type||'image/jpeg', original:await fileB64(file), work:await shrink(file), origURL:URL.createObjectURL(file)};
-    }catch(e){ openModal(`<h2 id="mtitle">Não consegui ler a foto</h2><p>Tente outra imagem (JPG ou PNG).</p><div class="btns"><button class="ghost" data-close>Fechar</button></div>`); return; }
-    clRun(done ? 'data:'+(done.type||'image/jpeg')+';base64,'+await fileB64(done) : null); return;
+    try{ CL.draft = {id, n, cat, name, occ, base:id+'_'+slugUp(name), file, origURL:URL.createObjectURL(file),
+        work: done?null:await shrink(file), ready: done?URL.createObjectURL(done):null}; }
+    catch(e){ clFail('Não consegui ler a foto', {message:'Tente outra imagem (JPG ou PNG). No iPhone, fotos HEIC às vezes não abrem no navegador.'}); return; }
+    clRun(); return;
   }
   if(f.id==='f-clqc'){
     const d = CL.draft; if(!d) return; d.name = v('clq-name').trim(); d.cor = v('clq-cor');
-    clWait('Salvando no Google Drive…');
+    clWait('Salvando…');
     try{
-      const old = d.redo ? clItem(d.redo) : null;
-      const r = await clCall({action:'save', category:d.cat, base:old?d.base:d.id+'_'+slugUp(d.name), image:d.catalog.split(',')[1], replaceFileId:old&&old.catalog&&old.catalog.fileId});
-      const catalog = {fileId:r.catalog.id, name:r.catalog.name}, orig = {fileId:d.orig.id, name:d.orig.name};
-      if(old){ if(old.catalog && CL.urls[old.catalog.fileId]) delete CL.urls[old.catalog.fileId]; Object.assign(old, {name:d.name, cor:d.cor, catalog, cover:d.thumb, updated:TODAY}); }
-      else (S.closet = S.closet||[]).push({id:d.id, n:d.n, cat:d.cat, name:d.name, cor:d.cor, occ:d.occ, orig, catalog, cover:d.thumb, created:TODAY, arq:false});
+      const old = d.redo ? clItem(d.redo) : null, base = old ? d.base : d.id+'_'+slugUp(d.name), cname = base+'_CATALOG.jpg';
+      if(old && old.catalog){ await SB.storage.from(CLB).move(old.catalog.path, clPath('backup',d.cat, base+'_CATALOG_'+Date.now()+'.jpg')).catch(()=>{}); delete CL.urls[old.catalog.path];
+        try{ if(window.caches){ const c=await caches.open('closet-img'); await c.delete('https://closet.local/'+encodeURIComponent(old.catalog.path)); } }catch(_){} }
+      const catalog = {path: await clUp(clPath('cat',d.cat,cname), dataBlob(d.catalog), 'image/jpeg'), name:cname};
+      if(old) Object.assign(old, {name:d.name, cor:d.cor, catalog, cover:d.thumb, updated:TODAY});
+      else (S.closet = S.closet||[]).push({id:d.id, n:d.n, cat:d.cat, name:d.name, cor:d.cor, occ:d.occ, orig:d.orig, catalog, cover:d.thumb, created:TODAY, arq:false});
       CL.draft = null; save(); closeModal(); go('#closet'); toast(old?'Nova versão salva':'Peça salva no closet');
-    }catch(e){ openModal(`<h2 id="mtitle">Não consegui salvar</h2><p style="white-space:normal">${esc(e.message||e)}</p><div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-cl="back">Voltar à conferência</button></div>`); }
+    }catch(e){ clFail('Não consegui salvar', e, '<button class="primary" data-cl="back">Voltar à conferência</button>'); }
     return;
   }
   if(f.id==='f-cledit'){
     const x = clItem(v('cle-id')); if(!x) return;
     Object.assign(x, {name:v('cle-name').trim()||x.name, cor:v('cle-cor'), occ:v('cle-occ')}); save(); closeModal(); render(); return;
   }
+  if(f.id==='f-climp'){
+    const files = [...(document.getElementById('cli-files').files||[])]; if(!files.length) return;
+    clWait('Lendo as fotos…');
+    try{ CL.imp = await clReadFiles(files); }catch(e){ clFail('Não consegui ler os arquivos', e); return; }
+    if(!CL.imp.length){ clFail('Nenhuma foto encontrada', {message:'Escolha imagens JPG/PNG ou um ZIP com imagens.'}); CL.imp=null; return; }
+    openModal(clImportForm()); return;
+  }
+  if(f.id==='f-climp2'){ clImportRun(); return; }
 }
 
 /* ---------- modal & forms ---------- */
@@ -2801,7 +2879,7 @@ function taskDetail(id){
 function render(){
   recalc();
   let h =(location.hash||'#hoje').slice(1);
-  if(/^closet\?/.test(h)){ const ok=new URLSearchParams(h.slice(7)).get('drive')==='ok'; history.replaceState(null,'',location.pathname+location.search+'#closet'); h='closet'; CL.status=null; setTimeout(()=>toast(ok?'Google Drive conectado · pasta MEU CLOSET criada':'Não foi possível conectar o Google Drive'),60); }
+  if(/^closet\?/.test(h)){ history.replaceState(null,'',location.pathname+location.search+'#closet'); h='closet'; }
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
@@ -3095,6 +3173,7 @@ document.addEventListener('keydown', e => {
 function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=msg; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
 const onFormChange = e => {
   const id = e.target.id;
+  if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.clf){ const k=e.target.dataset.clf; CL.f[k] = k==='arq' ? e.target.checked : e.target.value; render(); return; }
   if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
     if(e.type==='change') setWheel(e.target.dataset.wscore, +e.target.value); return; }
