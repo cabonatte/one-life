@@ -811,7 +811,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v18 · 06/12/2026';
+const APP_VERSION = 'v19 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2375,6 +2375,16 @@ async function clTreat(work, cat){
 }
 const fileB64 = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); });
 const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+/* fotos HEIC do iPhone: o navegador nem sempre abre; converte para JPG só para tratar e mostrar (a original fica como veio) */
+async function clDecodable(f){
+  const u = URL.createObjectURL(f); let ok = false;
+  try{ await loadImg(u); ok = true; }catch(_){} finally{ URL.revokeObjectURL(u); }
+  if(ok) return f;
+  if(!/hei[cf]/i.test(f.type||'') && !/\.hei[cf]$/i.test(f.name||'')) throw new Error('Não reconheci o formato desta imagem ('+(f.type||f.name||'desconhecido')+'). Use JPG, PNG ou HEIC.');
+  if(!window.heic2any) await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'; s.onload=res; s.onerror=()=>rej(new Error('Sem internet para converter a foto HEIC.')); document.head.appendChild(s); });
+  const out = await heic2any({blob:f, toType:'image/jpeg', quality:0.92});
+  return Array.isArray(out) ? out[0] : out;
+}
 async function shrink(blob, max=1600){ const u=URL.createObjectURL(blob); try{ const i=await loadImg(u); const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
   const c=document.createElement('canvas'); c.width=Math.round(i.naturalWidth*k); c.height=Math.round(i.naturalHeight*k); c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.9).split(',')[1]; } finally { URL.revokeObjectURL(u); } }
@@ -2493,7 +2503,7 @@ async function clRun(){
   try{
     if(!d.orig){ const ext = /png/.test(d.file.type)?'png':/heic/.test(d.file.type)?'heic':'jpg', name = `${d.base}_ORIGINAL.${ext}`;
       d.orig = {path: await clUp(clPath('orig',d.cat,name), d.file, d.file.type), name}; clSeq(d.cat,d.n); save(); }
-    if(!d.ready && !d.work) d.work = await shrink(await clBlob(d.orig.path));
+    if(!d.ready && !d.work) d.work = await shrink(await clDecodable(await clBlob(d.orig.path)));
     const src = d.ready || await clTreat(d.work, d.cat);
     const s = await clStandard(src);
     Object.assign(d, {catalog:s.catalog, thumb:s.thumb, cor:d.cor||s.cor});
@@ -2525,7 +2535,9 @@ async function clReadFiles(files){
   const G = {};
   out.forEach(o=>{ const p = clParse(o.name), g = G[p.key] = G[p.key] || {cat:p.cat||'', n:p.n||0, name:p.desc||'', occ:'ambos'};
     if(!g.name && p.desc) g.name = p.desc; if(p.kind==='orig') g.orig = o; else g.cat_ = o; });
-  return Object.values(G).filter(g=>g.cat_).map((g,i)=>({...g, i, url:URL.createObjectURL(g.cat_.blob), name:g.name||'Peça '+(i+1)}));
+  const list = Object.values(G).filter(g=>g.cat_);
+  for(const g of list){ try{ g.view = await clDecodable(g.cat_.blob); }catch(_){ g.view = g.cat_.blob; } }
+  return list.map((g,i)=>({...g, i, url:URL.createObjectURL(g.view), name:g.name||'Peça '+(i+1)}));
 }
 function clImportForm(){
   const I = CL.imp;
@@ -2603,9 +2615,11 @@ async function clSubmit(f){
     const done = (document.getElementById('cl-done').files||[])[0];
     const cat = v('cl-cat'), n = clNext(cat), id = clId(cat,n), name = v('cl-name').trim(), occ = v('cl-occ')||'ambos';
     clWait('Preparando a foto…');
-    try{ CL.draft = {id, n, cat, name, occ, base:id+'_'+slugUp(name), file, origURL:URL.createObjectURL(file),
-        work: done?null:await shrink(file), ready: done?URL.createObjectURL(done):null}; }
-    catch(e){ clFail('Não consegui ler a foto', {message:'Tente outra imagem (JPG ou PNG). No iPhone, fotos HEIC às vezes não abrem no navegador.'}); return; }
+    try{ const msg=document.getElementById('cl-wmsg'); if(msg && /hei[cf]/i.test((file.type||'')+(file.name||''))) msg.textContent='Convertendo a foto do iPhone (HEIC)…';
+      const view = await clDecodable(file), doneV = done ? await clDecodable(done) : null;
+      CL.draft = {id, n, cat, name, occ, base:id+'_'+slugUp(name), file, origURL:URL.createObjectURL(view),
+        work: doneV?null:await shrink(view), ready: doneV?URL.createObjectURL(doneV):null}; }
+    catch(e){ clFail('Não consegui ler a foto', {message:(e&&e.message&&!/^\[object/.test(e.message)?e.message:'Tente outra imagem (JPG, PNG ou HEIC).')}); return; }
     clRun(); return;
   }
   if(f.id==='f-clqc'){
