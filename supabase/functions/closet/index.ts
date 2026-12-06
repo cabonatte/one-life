@@ -28,7 +28,7 @@ const CAT_EN: Record<string, string> = {
 };
 
 /* padrão aprovado (TOP_001) em forma de instrução para o modelo de edição */
-const PROMPT = (cat: string) => `You are a professional e-commerce product photographer and retoucher for a fashion catalog.
+const PROMPT = (cat: string, fix = "") => `You are a professional e-commerce product photographer and retoucher for a fashion catalog.
 Edit THIS photograph of a single ${CAT_EN[cat] ?? "clothing item"} into a catalog packshot of the SAME physical item.
 
 Background and composition:
@@ -46,6 +46,7 @@ Fidelity (mandatory):
 - Brand labels: keep them as they appear; if the text is not legible, leave the label plain instead of inventing letters.
 - Where the hanger hid part of the item, only continue the surrounding fabric naturally; do not create new design elements.
 
+${fix ? `\nCorrection requested by the owner after reviewing the previous attempt (apply it, keeping every rule above): ${fix}\n` : ""}
 Return only the edited image.`;
 
 const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
@@ -63,11 +64,11 @@ async function listedImageModels(): Promise<string[] | null> {
   } catch { return null; }
 }
 let OPENAI_OK = ""; // modelo que funcionou (fica em memória enquanto a função está ativa)
-async function openaiOnce(model: string, b64: string, cat: string) {
+async function openaiOnce(model: string, b64: string, cat: string, fix: string) {
   const old = !/^gpt-image-[2-9]/.test(model);
   const fd = new FormData();
   fd.append("model", model);
-  fd.append("prompt", PROMPT(cat));
+  fd.append("prompt", PROMPT(cat, fix));
   fd.append("image", new Blob([b64ToBytes(b64)], { type: "image/jpeg" }), "photo.jpg");
   fd.append("size", old ? "1024x1536" : "1200x1600");
   fd.append("quality", "high");
@@ -77,13 +78,13 @@ async function openaiOnce(model: string, b64: string, cat: string) {
   const j = await r.json().catch(() => ({}));
   return { r, j };
 }
-async function treatOpenAI(b64: string, cat: string) {
+async function treatOpenAI(b64: string, cat: string, fix = "") {
   const tried: string[] = [];
   let last = "";
   const listed = OPENAI_OK ? null : await listedImageModels();
   const candidates = OPENAI_OK ? [OPENAI_OK] : [...new Set([OMODEL, ...(listed ?? []), ...(listed && listed.length ? [] : OPENAI_DEFAULTS)])].slice(0, 6);
   for (const model of candidates) {
-    const { r, j } = await openaiOnce(model, b64, cat);
+    const { r, j } = await openaiOnce(model, b64, cat, fix);
     if (r.ok) {
       const d = j.data?.[0]?.b64_json;
       if (!d) throw new Error("empty");
@@ -101,12 +102,12 @@ async function treatOpenAI(b64: string, cat: string) {
   throw new Error("raw:" + `Nenhum modelo de imagem funcionou (tentei ${tried.join(", ")}). ${seen}. Última resposta da OpenAI: ${last}`);
 }
 
-async function treatGemini(b64: string, cat: string) {
+async function treatGemini(b64: string, cat: string, fix = "") {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: PROMPT(cat) }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+      contents: [{ role: "user", parts: [{ text: PROMPT(cat, fix) }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
       generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "3:4" } },
     }),
   });
@@ -144,8 +145,8 @@ Deno.serve(async (req) => {
   if (PROVIDER === "openai" ? !OPENAI : !GEMINI) return json({ error: PROVIDER === "openai" ? "Falta OPENAI_API_KEY nos segredos do Supabase." : "Falta GEMINI_API_KEY nos segredos do Supabase." }, 500);
 
   try {
-    const cat = String(b.category || "");
-    const out = PROVIDER === "openai" ? await treatOpenAI(String(b.work), cat) : await treatGemini(String(b.work), cat);
+    const cat = String(b.category || ""), fix = String(b.fix || "").replace(/\s+/g, " ").slice(0, 400);
+    const out = PROVIDER === "openai" ? await treatOpenAI(String(b.work), cat, fix) : await treatGemini(String(b.work), cat, fix);
     return json({ catalog: out.b64, mime: out.mime, model: (out as { model?: string }).model ?? GMODEL });
   } catch (e) {
     const k = e instanceof Error ? e.message : "";
