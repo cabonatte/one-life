@@ -1,8 +1,9 @@
 // One Life · Supabase Edge Function "closet"
-// Tratamento de fotos de roupas (Gemini) + arquivos no Google Drive da usuária.
+// Tratamento de fotos de roupas (OpenAI ou Gemini) + arquivos no Google Drive da usuária.
 // Segredos (Supabase › Edge Functions › Secrets):
-//   GEMINI_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET  (obrigatórios)
-//   GEMINI_IMAGE_MODEL  (opcional; padrão abaixo)
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET          (obrigatórios, para o Drive)
+//   OPENAI_API_KEY  (motor principal)  ou  GEMINI_API_KEY (alternativa)
+//   OPENAI_IMAGE_MODEL / GEMINI_IMAGE_MODEL / IMAGE_PROVIDER ("openai" | "gemini")  (opcionais)
 // Publicar com "Verify JWT" DESLIGADO: o retorno do Google (/callback) chega sem login;
 // todas as outras ações conferem o login do Supabase aqui dentro.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -13,6 +14,10 @@ const GID = Deno.env.get("GOOGLE_CLIENT_ID") ?? "";
 const GSECRET = Deno.env.get("GOOGLE_CLIENT_SECRET") ?? "";
 const GEMINI = Deno.env.get("GEMINI_API_KEY") ?? "";
 const MODEL = Deno.env.get("GEMINI_IMAGE_MODEL") || "gemini-3-pro-image";
+const OPENAI = Deno.env.get("OPENAI_API_KEY") ?? "";
+const OMODEL = Deno.env.get("OPENAI_IMAGE_MODEL") || "gpt-image-2.6";
+const PROVIDER = (Deno.env.get("IMAGE_PROVIDER") || (OPENAI ? "openai" : "gemini")).toLowerCase();
+const AI_READY = PROVIDER === "openai" ? !!OPENAI : !!GEMINI;
 const REDIRECT = `${SB_URL}/functions/v1/closet/callback`;
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
 
@@ -125,8 +130,28 @@ async function download(tok: string, id: string) {
   return { bytes: new Uint8Array(await r.arrayBuffer()), mime: r.headers.get("content-type") ?? "image/jpeg" };
 }
 
+/* ---------- OpenAI (edição de imagem) ---------- */
+async function treatOpenAI(b64: string, mime: string, cat: string) {
+  const old = OMODEL.startsWith("gpt-image-1");
+  const fd = new FormData();
+  fd.append("model", OMODEL);
+  fd.append("prompt", PROMPT(cat));
+  fd.append("image", new Blob([b64ToBytes(b64)], { type: mime }), mime.includes("png") ? "photo.png" : "photo.jpg");
+  fd.append("size", old ? "1024x1536" : "1200x1600");
+  fd.append("quality", "high");
+  fd.append("output_format", "jpeg");
+  if (old) fd.append("input_fidelity", "high");
+  const r = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: { Authorization: `Bearer ${OPENAI}` }, body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 404 || /model/i.test(j?.error?.param ?? "") ? "openai_model" : `openai_${r.status}`);
+  const d = j.data?.[0]?.b64_json;
+  if (!d) throw new Error("gemini_empty");
+  return { b64: d as string, mime: "image/jpeg" };
+}
+const treat = (b64: string, mime: string, cat: string) => PROVIDER === "openai" ? treatOpenAI(b64, mime, cat) : treatGemini(b64, mime, cat);
+
 /* ---------- Gemini ---------- */
-async function treat(b64: string, mime: string, cat: string) {
+async function treatGemini(b64: string, mime: string, cat: string) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI },
@@ -151,6 +176,11 @@ const MSG: Record<string, string> = {
   gemini_429: "Limite de uso da IA atingido. Tente em alguns minutos.",
   gemini_400: "A IA recusou a foto (formato ou tamanho). Tente outra foto.",
   gemini_403: "Chave do Gemini inválida ou sem permissão.",
+  openai_model: `O modelo "${OMODEL}" não está disponível na sua conta OpenAI. Ajuste o segredo OPENAI_IMAGE_MODEL.`,
+  openai_401: "Chave da OpenAI inválida (segredo OPENAI_API_KEY).",
+  openai_403: "Sua conta OpenAI ainda não tem acesso ao modelo de imagem (às vezes pede verificação da organização em platform.openai.com).",
+  openai_429: "Limite ou saldo da OpenAI esgotado. Confira o faturamento em platform.openai.com.",
+  openai_400: "A OpenAI recusou a foto (formato, tamanho ou política). Tente outra foto.",
 };
 
 Deno.serve(async (req) => {
@@ -183,7 +213,7 @@ Deno.serve(async (req) => {
   const R = await row(user.id);
 
   try {
-    if (b.action === "status") return json({ drive: !!R?.refresh_token, gemini: !!GEMINI, model: MODEL, google: !!(GID && GSECRET) });
+    if (b.action === "status") return json({ drive: !!R?.refresh_token, ai: AI_READY, gemini: AI_READY, provider: PROVIDER, model: PROVIDER === "openai" ? OMODEL : MODEL, google: !!(GID && GSECRET) });
 
     if (b.action === "connect") {
       if (!GID || !GSECRET) return json({ error: "Faltam GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET nos segredos do Supabase." }, 500);
@@ -201,14 +231,15 @@ Deno.serve(async (req) => {
 
     /* 1) guarda a original (uma vez) e trata com IA. A tratada volta para aprovação, sem salvar ainda. */
     if (b.action === "process") {
-      if (!GEMINI) return json({ error: "Falta GEMINI_API_KEY nos segredos do Supabase." }, 500);
       if (!CAT_DIRS[cat] || !base) return json({ error: "categoria ou nome inválidos" }, 400);
+      if (!b.skipAI && !AI_READY) return json({ error: PROVIDER === "openai" ? "Falta OPENAI_API_KEY nos segredos do Supabase." : "Falta GEMINI_API_KEY nos segredos do Supabase." }, 500);
       let orig = b.origFileId ? { id: String(b.origFileId), name: String(b.origName || "") } : null;
       if (!orig) {
         if (!b.original) return json({ error: "foto ausente" }, 400);
         const om = String(b.originalMime || "image/jpeg"), ext = om.includes("png") ? "png" : om.includes("heic") ? "heic" : "jpg";
         orig = await upload(tok, `${base}_ORIGINAL.${ext}`, F.orig, om, b64ToBytes(b.original));
       }
+      if (b.skipAI) return json({ orig }); // a versão tratada veio pronta (ex.: feita no ChatGPT)
       let src = b.work as string | undefined, srcMime = "image/jpeg";
       if (!src) { const d = await download(tok, orig.id); src = bytesToB64(d.bytes); srcMime = d.mime; }
       const out = await treat(src, srcMime, cat);
