@@ -766,6 +766,8 @@ code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);bor
 .clwait{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0;text-align:center;font-size:13px}
 .spin{width:28px;height:28px;border-radius:50%;border:2px solid var(--track);border-top-color:var(--accent);animation:spin 0.9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.bioimp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.bxd summary{cursor:pointer;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
 .climp{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin:6px 0;padding-right:4px}
 .climp-r{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:10px}
 .climp-r img{width:66px;aspect-ratio:3/4;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
@@ -811,7 +813,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v21 · 06/12/2026';
+const APP_VERSION = 'v22 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2029,9 +2031,9 @@ const evoBody = () => {
       <div class="wlabels" style="grid-template-columns:repeat(${B.length},minmax(0,1fr))">${B.map(r=>`<span>${r.w}</span>`).join('')}</div></section>
   </div>
   <section style="margin-top:30px"><h2 class="label">Medições semanais <span class="r">${addBtn('body','','Registrar',1)}</span></h2>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Semana</th><th>Data</th><th>Peso kg</th><th>Gordura %</th><th>Gordura kg</th><th>M. magra kg</th><th>Músculo kg</th><th>Visceral</th><th>Água %</th><th>Cintura</th><th>Quadril</th><th>RCQ</th><th>Obs.</th></tr></thead>
-    <tbody>${B.slice().reverse().map(r=>`<tr class="clk" data-xedit="body|${B.indexOf(r)}" tabindex="0"><td>${r.w}</td><td>${fmt(r.d)}</td><td>${r.peso.toFixed(1)}</td><td>${r.g.toFixed(1)}</td><td>${gk(r).toFixed(1)}</td><td>${mm(r).toFixed(1)}</td><td>${r.mus??'—'}</td><td>${r.visc??'—'}</td><td>${r.agua??'—'}</td><td>${r.cint??'—'}</td><td>${r.quad??'—'}</td><td>${r.cint&&r.quad?(r.cint/r.quad).toFixed(2):'—'}</td><td>${esc(r.obs||'')}</td></tr>`).join('')}</tbody></table></div>
-    <p class="meta" style="margin-top:8px;white-space:normal">Gordura kg, massa magra e RCQ são calculados.</p></section>`;
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Semana</th><th>Data</th><th>Peso kg</th><th>Gordura %</th><th>Gordura kg</th><th>M. magra kg</th><th>Músculo kg</th><th>Visceral</th><th>Água %</th><th>Cintura</th><th>Quadril</th><th>RCQ</th><th>Esquelético</th><th>TMB</th><th>Idade met.</th><th>Score</th><th>Obs.</th></tr></thead>
+    <tbody>${B.slice().reverse().map(r=>`<tr class="clk" data-xedit="body|${B.indexOf(r)}" tabindex="0"><td>${r.w}</td><td>${fmt(r.d)}</td><td>${r.peso.toFixed(1)}</td><td>${r.g.toFixed(1)}</td><td>${gk(r).toFixed(1)}</td><td>${mm(r).toFixed(1)}</td><td>${r.mus??'—'}</td><td>${r.visc??'—'}</td><td>${r.agua??'—'}</td><td>${r.cint??'—'}</td><td>${r.quad??'—'}</td><td>${r.cint&&r.quad?(r.cint/r.quad).toFixed(2):r.x&&r.x.rcq!=null?nf(r.x.rcq,2):'—'}</td><td>${r.x&&r.x.esq!=null?nf(r.x.esq):'—'}</td><td>${r.x&&r.x.tmb!=null?r.x.tmb:'—'}</td><td>${r.x&&r.x.idade!=null?r.x.idade:'—'}</td><td>${r.x&&r.x.score!=null?nf(r.x.score):'—'}</td><td>${r.x&&r.x.pdf?'📄 ':''}${esc(r.obs||'')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="meta" style="margin-top:8px;white-space:normal">Gordura kg, massa magra e RCQ são calculados quando não vêm da balança. 📄 = medição com o PDF da balança guardado (toque na linha para abrir).</p></section>`;
 };
 
 /* ---------- Painel da vida (dashboard: toque em ONE LIFE) ---------- */
@@ -2892,16 +2894,67 @@ function workoutForm(ctx){
     <label>Como me senti<select id="fw-feel">${[1,2,3,4,5].map(n=>opt(String(n),FEEL[n]+' '+n,String(s?s.feel:2))).join('')}</select></label>
     <div class="btns">${s?`<button type="button" class="ghost" data-xdel="session|${ei}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${s?'Salvar':'Registrar'}</button></div></form>`;
 }
+/* bioimpedância: campos extras + leitura do PDF da balança */
+const BX = [['esq','Músculo esquelético kg','0.01'],['gkg','Gordura kg','0.01'],['mm','Massa magra kg','0.01'],['imc','IMC','0.1'],['tmb','TMB kcal','1'],['idade','Idade metabólica','1'],['rcq','Relação cintura-quadril','0.01'],['score','Fitness score','0.1']];
+const loadScript = src => new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Sem internet para abrir o arquivo.')); document.head.appendChild(s); });
+async function pdfImages(file){
+  if(!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc = await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out = [];
+  for(let p=1; p<=Math.min(3,doc.numPages); p++){
+    const pg = await doc.getPage(p), v0 = pg.getViewport({scale:1}), vp = pg.getViewport({scale:Math.min(3,1600/v0.width)});
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x, viewport:vp}).promise; out.push(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+  }
+  return out;
+}
+async function bioImport(file){
+  const st = document.getElementById('fb-imp'), say = m => { if(st) st.textContent = m; };
+  if(!(SB && SESSION)){ say('Entre na sua conta do One Life para importar o relatório.'); return; }
+  try{
+    say('Lendo o relatório…');
+    const imgs = (/pdf/i.test(file.type||'') || /\.pdf$/i.test(file.name||'')) ? await pdfImages(file) : [await shrink(await clDecodable(file), 2000)];
+    say('Extraindo os números com a IA… (alguns segundos)');
+    const {data, error} = await SB.functions.invoke('closet', {body:{action:'bioimp', images:imgs}});
+    if(error){ let m = error.message; try{ const j = await error.context.json(); if(j && j.error) m = j.error; }catch(_){} throw new Error(m); }
+    const r = (data && data.data) || {};
+    const set = (id,val) => { const el = document.getElementById(id); if(el && val!=null && val!=='') el.value = val; };
+    if(r.data && /^\d{4}-\d{2}-\d{2}$/.test(r.data)) set('fb-d', r.data);
+    set('fb-peso',r.peso); set('fb-g',r.pbf); set('fb-mus',r.soft_lean); set('fb-visc',r.visceral); set('fb-agua',r.agua_pct);
+    set('fbx-esq',r.musculo_esq); set('fbx-gkg',r.gordura_kg); set('fbx-mm',r.massa_magra); set('fbx-imc',r.imc); set('fbx-tmb',r.tmb); set('fbx-idade',r.idade_metabolica); set('fbx-rcq',r.rcq); set('fbx-score',r.fitness_score);
+    const det = document.querySelector('.bxd'); if(det) det.open = true;
+    const d = (document.getElementById('fb-d')||{}).value || TODAY;
+    let pdf = null;
+    try{ const ext = ((file.name||'').split('.').pop()||'pdf').toLowerCase(); pdf = `${SESSION.user.id}/SAUDE/BIOIMPEDANCIA_${d}.${ext}`;
+      const up = await SB.storage.from('closet').upload(pdf, file, {contentType:file.type||'application/pdf', upsert:true}); if(up.error) pdf = null; }catch(_){ pdf = null; }
+    const hx = document.getElementById('fb-x'); let cur = {}; try{ cur = JSON.parse(hx.value||'{}'); }catch(_){}
+    const extra = {aguaL:r.agua_l, prot:r.proteina_kg, osso:r.osso_kg, subc:r.subcutanea_pct, shape:r.tipo_corpo, pdf, src:'pdf'};
+    hx.value = JSON.stringify({...cur, ...Object.fromEntries(Object.entries(extra).filter(([,v])=>v!=null && v!==''))});
+    const dup = S.body.findIndex(b=>b.d===d) >= 0 && (document.getElementById('fb-i')||{}).value==='';
+    say(`Preenchido com o relatório de ${fdate(d)}. Confira os números e toque em Registrar.${dup?' Já existe uma medição nesse dia: ela será atualizada.':''}`);
+  }catch(e){ say('Não consegui ler o relatório: '+(e.message||e)); }
+}
+async function openBodyPdf(path){
+  try{ const {data, error} = await SB.storage.from('closet').download(path); if(error) throw error;
+    const u = URL.createObjectURL(data); window.open(u, '_blank') || clSave(data, path.split('/').pop()); }catch(e){ toast('Não encontrei o PDF guardado'); }
+}
 function bodyForm(i){
   const ed = i!=null && i!=='' ? S.body[+i] : null;
   const l = ed || S.body[S.body.length-1] || {peso:'',g:'',mus:'',visc:'',agua:'',cint:null,quad:null};
-  return `<h2 id="mtitle">${ed?'Editar medição '+ed.w:'Registrar medidas'}</h2><form class="form" id="f-body"><input type="hidden" id="fb-i" value="${ed?i:''}">
-    <div class="two"><label>Data<input id="fb-d" type="date" value="${ed?ed.d:TODAY}" required></label><label>Peso kg<input id="fb-peso" type="number" step="0.05" value="${l.peso}" required></label></div>
-    <div class="two"><label>Gordura %<input id="fb-g" type="number" step="0.1" value="${l.g}" required></label><label>Músculo kg<input id="fb-mus" type="number" step="0.1" value="${l.mus}"></label></div>
-    <div class="two"><label>Visceral<input id="fb-visc" type="number" value="${l.visc}"></label><label>Água %<input id="fb-agua" type="number" step="0.1" value="${l.agua}"></label></div>
+  const x = (ed && ed.x) || {};
+  return `<h2 id="mtitle">${ed?'Editar medição '+ed.w:'Registrar medidas'}</h2><form class="form" id="f-body"><input type="hidden" id="fb-i" value="${ed?i:''}"><input type="hidden" id="fb-x" value="${esc(JSON.stringify(x))}">
+    <div class="bioimp"><label class="add" style="cursor:pointer">📄 Importar PDF da balança<input type="file" accept="application/pdf,.pdf,image/*" data-bioimp="1" hidden></label>
+      <span id="fb-imp" class="pcap" style="margin:0">Preenche os campos a partir do relatório da bioimpedância; você confere antes de salvar.</span></div>
+    <div class="two"><label>Data<input id="fb-d" type="date" value="${ed?ed.d:TODAY}" required></label><label>Peso kg<input id="fb-peso" type="number" step="0.01" value="${l.peso}" required></label></div>
+    <div class="two"><label>Gordura %<input id="fb-g" type="number" step="0.1" value="${l.g}" required></label><label>Massa muscular kg<input id="fb-mus" type="number" step="0.01" value="${l.mus??''}"></label></div>
+    <div class="two"><label>Visceral<input id="fb-visc" type="number" step="0.5" value="${l.visc??''}"></label><label>Água %<input id="fb-agua" type="number" step="0.1" value="${l.agua??''}"></label></div>
     <div class="two"><label>Cintura cm<input id="fb-cint" type="number" step="0.5" value="${l.cint??''}"></label><label>Quadril cm<input id="fb-quad" type="number" step="0.5" value="${l.quad??''}"></label></div>
+    <details class="bxd"${Object.keys(x).some(k=>BX.some(b=>b[0]===k))?' open':''}><summary>Mais dados da balança</summary>
+      <div class="two">${BX.map(([k,lb,s])=>`<label>${lb}<input id="fbx-${k}" type="number" step="${s}" value="${x[k]??''}"></label>`).join('')}</div>
+      ${x.shape||x.subc||x.aguaL?`<p class="pcap">${[x.shape&&'Tipo de corpo: '+esc(x.shape), x.subc&&'Gordura subcutânea '+x.subc+'%', x.aguaL&&'Água '+x.aguaL+' L', x.prot&&'Proteína '+x.prot+' kg', x.osso&&'Massa óssea '+x.osso+' kg'].filter(Boolean).join(' · ')}</p>`:''}</details>
     <label>Obs. (ciclo, sono, treino)<input id="fb-obs" value="${ed?esc(ed.obs||''):''}"></label>
-    <div class="btns">${ed?`<button type="button" class="ghost" data-xdel="body|${i}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${ed?'Salvar':'Registrar'}</button></div></form>`;
+    <div class="btns">${x.pdf?`<button type="button" class="ghost" data-bodypdf="${esc(x.pdf)}">Abrir PDF</button>`:''}${ed?`<button type="button" class="ghost" data-xdel="body|${i}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${ed?'Salvar':'Registrar'}</button></div></form>`;
 }
 function taskDetail(id){
   commitAllInline();
@@ -3027,6 +3080,7 @@ document.addEventListener('click', e => {
     if(act==='rm'){ delete o.cover; delete o.coverY; save(); }
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
   const sqk = t.closest('[data-studyq]'); if(sqk){ const m=+sqk.dataset.studyq, last=(S.study||[])[0]; (S.study=S.study||[]).unshift({id:nid(),d:TODAY,min:m,t:last?last.t:''}); save(); render(); toast('+'+hm(m)+' de estudo hoje'); return; }
+  const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const clb = t.closest('[data-cl]'); if(clb){ e.preventDefault(); const [a,id]=clb.dataset.cl.split('|'); clAction(a,id); return; }
   const clc = t.closest('[data-clcat]'); if(clc){ CL.f.cat=clc.dataset.clcat; render(); return; }
   const xe = t.closest('[data-xedit]');
@@ -3188,7 +3242,11 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-body'){
     const num = id => v(id)===''?null:+v(id); const d=v('fb-d');
     const row = {d,peso:+v('fb-peso'),g:+v('fb-g'),mus:num('fb-mus'),visc:num('fb-visc'),agua:num('fb-agua'),cint:num('fb-cint'),quad:num('fb-quad'),obs:v('fb-obs')};
-    if(v('fb-i')!==''){ const r=S.body[+v('fb-i')]; Object.assign(r,row); if(r.w!=='Fase 1') r.w='W'+isoWeek(d); }
+    let x = {}; try{ x = JSON.parse(v('fb-x')||'{}'); }catch(_){}
+    BX.forEach(([k])=>{ const val=v('fbx-'+k); if(val==='') delete x[k]; else x[k]=+val; });
+    if(Object.keys(x).length) row.x = x;
+    let idx = v('fb-i'); if(idx===''){ const dup = S.body.findIndex(b=>b.d===d); if(dup>=0) idx = String(dup); }
+    if(idx!==''){ const r=S.body[+idx]; Object.assign(r,row); if(r.w!=='Fase 1') r.w='W'+isoWeek(d); }
     else S.body.push({w:'W'+isoWeek(d),...row});
     S.body.sort((a,b)=>a.d.localeCompare(b.d));
   }
@@ -3215,6 +3273,7 @@ function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=docume
 const onFormChange = e => {
   const id = e.target.id;
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.clf){ const k=e.target.dataset.clf; CL.f[k] = k==='arq' ? e.target.checked : e.target.value; render(); return; }
   if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
