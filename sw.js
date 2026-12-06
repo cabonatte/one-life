@@ -2,7 +2,7 @@
    - Arquivos do app: rede primeiro (pega atualizações), cache quando estiver sem internet.
    - Biblioteca do Supabase e fontes: cache primeiro.
    - Chamadas ao Supabase (dados e login) nunca passam pelo cache. */
-const CACHE = 'onelife-v15';
+const CACHE = 'onelife-v16';
 const CORE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'closet-img').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
