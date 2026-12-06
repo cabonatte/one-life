@@ -50,22 +50,42 @@ Return only the edited image.`;
 
 const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 
-async function treatOpenAI(b64: string, cat: string) {
-  const old = OMODEL.startsWith("gpt-image-1");
+/* tenta o modelo configurado e, se a conta não tiver acesso, os outros modelos de imagem da OpenAI */
+const OPENAI_MODELS = [...new Set([OMODEL, "gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini"])];
+let OPENAI_OK = ""; // modelo que funcionou (fica em memória enquanto a função está ativa)
+async function openaiOnce(model: string, b64: string, cat: string) {
+  const old = model.startsWith("gpt-image-1");
   const fd = new FormData();
-  fd.append("model", OMODEL);
+  fd.append("model", model);
   fd.append("prompt", PROMPT(cat));
   fd.append("image", new Blob([b64ToBytes(b64)], { type: "image/jpeg" }), "photo.jpg");
   fd.append("size", old ? "1024x1536" : "1200x1600");
   fd.append("quality", "high");
   fd.append("output_format", "jpeg");
-  if (old) fd.append("input_fidelity", "high");
+  if (old && model !== "gpt-image-1-mini") fd.append("input_fidelity", "high");
   const r = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: { Authorization: `Bearer ${OPENAI}` }, body: fd });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(r.status === 404 || /model/i.test(j?.error?.param ?? "") ? "openai_model" : `openai_${r.status}`);
-  const d = j.data?.[0]?.b64_json;
-  if (!d) throw new Error("empty");
-  return { b64: d as string, mime: "image/jpeg" };
+  return { r, j };
+}
+async function treatOpenAI(b64: string, cat: string) {
+  const tried: string[] = [];
+  let last = "";
+  for (const model of OPENAI_OK ? [OPENAI_OK] : OPENAI_MODELS) {
+    const { r, j } = await openaiOnce(model, b64, cat);
+    if (r.ok) {
+      const d = j.data?.[0]?.b64_json;
+      if (!d) throw new Error("empty");
+      OPENAI_OK = model;
+      return { b64: d as string, mime: "image/jpeg", model };
+    }
+    const msg = String(j?.error?.message ?? "").slice(0, 300);
+    const modelProblem = r.status === 404 || (r.status === 400 || r.status === 403) && /model|verif/i.test(msg + (j?.error?.param ?? ""));
+    tried.push(model); last = `${r.status}: ${msg}`;
+    if (r.status === 401) throw new Error("openai_401");
+    if (r.status === 429) throw new Error("openai_429");
+    if (!modelProblem) throw new Error("raw:" + `OpenAI recusou o pedido (${last})`);
+  }
+  throw new Error("raw:" + `Nenhum modelo de imagem liberado na sua conta (${tried.join(", ")}). Resposta da OpenAI: ${last}`);
 }
 
 async function treatGemini(b64: string, cat: string) {
@@ -113,9 +133,9 @@ Deno.serve(async (req) => {
   try {
     const cat = String(b.category || "");
     const out = PROVIDER === "openai" ? await treatOpenAI(String(b.work), cat) : await treatGemini(String(b.work), cat);
-    return json({ catalog: out.b64, mime: out.mime });
+    return json({ catalog: out.b64, mime: out.mime, model: (out as { model?: string }).model ?? GMODEL });
   } catch (e) {
     const k = e instanceof Error ? e.message : "";
-    return json({ error: MSG[k] ?? `Falha no tratamento (${k || "inesperada"}).` }, 502);
+    return json({ error: k.startsWith("raw:") ? k.slice(4) : MSG[k] ?? `Falha no tratamento (${k || "inesperada"}).` }, 502);
   }
 });
