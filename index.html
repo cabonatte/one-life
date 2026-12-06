@@ -811,7 +811,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v19 · 06/12/2026';
+const APP_VERSION = 'v20 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2380,10 +2380,23 @@ async function clDecodable(f){
   const u = URL.createObjectURL(f); let ok = false;
   try{ await loadImg(u); ok = true; }catch(_){} finally{ URL.revokeObjectURL(u); }
   if(ok) return f;
+  if(/dng/i.test(f.type||'') || /\.dng$/i.test(f.name||'')) return clDngPreview(f);
   if(!/hei[cf]/i.test(f.type||'') && !/\.hei[cf]$/i.test(f.name||'')) throw new Error('Não reconheci o formato desta imagem ('+(f.type||f.name||'desconhecido')+'). Use JPG, PNG ou HEIC.');
   if(!window.heic2any) await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'; s.onload=res; s.onerror=()=>rej(new Error('Sem internet para converter a foto HEIC.')); document.head.appendChild(s); });
   const out = await heic2any({blob:f, toType:'image/jpeg', quality:0.92});
   return Array.isArray(out) ? out[0] : out;
+}
+/* Apple ProRAW (DNG): o navegador não abre; usa a maior imagem JPG embutida no próprio arquivo */
+async function clDngPreview(f){
+  const head = new Uint8Array(await f.slice(0, Math.min(f.size, 64*1024*1024)).arrayBuffer()), starts = [];
+  for(let i=0; i<head.length-3 && starts.length<40; i++) if(head[i]===0xFF && head[i+1]===0xD8 && head[i+2]===0xFF) starts.push(i);
+  let best = null;
+  for(const s of starts){ const b = f.slice(s, f.size, 'image/jpeg'), u = URL.createObjectURL(b);
+    try{ const im = await loadImg(u); if(!best || im.naturalWidth*im.naturalHeight > best.px) best = {px:im.naturalWidth*im.naturalHeight, im}; }catch(_){} finally{ URL.revokeObjectURL(u); } }
+  if(!best || best.px < 400*400) throw new Error('Esta foto está em Apple ProRAW (DNG) e não traz uma prévia utilizável. Tire a foto sem ProRAW ou exporte como JPG.');
+  const k = Math.min(1, 4096/Math.max(best.im.naturalWidth, best.im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(best.im.naturalWidth*k); c.height = Math.round(best.im.naturalHeight*k); c.getContext('2d').drawImage(best.im, 0, 0, c.width, c.height);
+  const out = await new Promise(res=>c.toBlob(res, 'image/jpeg', 0.95)); out.fromDng = true; return out;
 }
 async function shrink(blob, max=1600){ const u=URL.createObjectURL(blob); try{ const i=await loadImg(u); const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
   const c=document.createElement('canvas'); c.width=Math.round(i.naturalWidth*k); c.height=Math.round(i.naturalHeight*k); c.getContext('2d').drawImage(i,0,0,c.width,c.height);
@@ -2461,7 +2474,7 @@ V.closet = () => {
 
 function clNewForm(){
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
-    <label>Foto original da peça<input type="file" id="cl-file" accept="image/*" required></label>
+    <label>Foto original da peça<input type="file" id="cl-file" accept="image/*,.dng,.heic" required></label>
     <label>Foto já tratada (opcional)<input type="file" id="cl-done" accept="image/*"></label>
     <p class="pcap" style="margin-top:-6px">Se já tratou esta peça (no ChatGPT, por exemplo), coloque a versão pronta aqui: a IA não é chamada e não há custo.</p>
     <div class="two"><label>Categoria<select id="cl-cat">${Object.entries(CLC).map(([k,[l]])=>opt(k,l,'TOP')).join('')}</select></label>
@@ -2501,7 +2514,7 @@ async function clRun(){
   const d = CL.draft;
   clWait(d.ready ? 'Guardando a original e padronizando a foto tratada…' : 'Tratando a foto… pode levar até 1 minuto. Não feche o app.');
   try{
-    if(!d.orig){ const ext = /png/.test(d.file.type)?'png':/heic/.test(d.file.type)?'heic':'jpg', name = `${d.base}_ORIGINAL.${ext}`;
+    if(!d.orig){ const ext = /png/.test(d.file.type)?'png':/heic/.test(d.file.type)?'heic':/dng/.test(d.file.type)?'dng':'jpg', name = `${d.base}_ORIGINAL.${ext}`;
       d.orig = {path: await clUp(clPath('orig',d.cat,name), d.file, d.file.type), name}; clSeq(d.cat,d.n); save(); }
     if(!d.ready && !d.work) d.work = await shrink(await clDecodable(await clBlob(d.orig.path)));
     const src = d.ready || await clTreat(d.work, d.cat);
@@ -2615,9 +2628,12 @@ async function clSubmit(f){
     const done = (document.getElementById('cl-done').files||[])[0];
     const cat = v('cl-cat'), n = clNext(cat), id = clId(cat,n), name = v('cl-name').trim(), occ = v('cl-occ')||'ambos';
     clWait('Preparando a foto…');
-    try{ const msg=document.getElementById('cl-wmsg'); if(msg && /hei[cf]/i.test((file.type||'')+(file.name||''))) msg.textContent='Convertendo a foto do iPhone (HEIC)…';
+    try{ const msg=document.getElementById('cl-wmsg'); if(msg && /hei[cf]|dng/i.test((file.type||'')+(file.name||''))) msg.textContent='Convertendo a foto do iPhone…';
       const view = await clDecodable(file), doneV = done ? await clDecodable(done) : null;
-      CL.draft = {id, n, cat, name, occ, base:id+'_'+slugUp(name), file, origURL:URL.createObjectURL(view),
+      const big = file.size > 24*1024*1024, keep = big && view !== file ? new File([view], (file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg', {type:'image/jpeg'}) : file;
+      if(big && keep===file){ clFail('Foto grande demais', {message:'A foto tem mais de 24 MB. Exporte como JPG ou tire sem ProRAW.'}); return; }
+      if(keep!==file) setTimeout(()=>toast('Foto ProRAW: a original foi guardada em JPG de alta qualidade (o arquivo DNG passa do limite de 24 MB)'),400);
+      CL.draft = {id, n, cat, name, occ, base:id+'_'+slugUp(name), file:keep, origURL:URL.createObjectURL(view),
         work: doneV?null:await shrink(view), ready: doneV?URL.createObjectURL(doneV):null}; }
     catch(e){ clFail('Não consegui ler a foto', {message:(e&&e.message&&!/^\[object/.test(e.message)?e.message:'Tente outra imagem (JPG, PNG ou HEIC).')}); return; }
     clRun(); return;
