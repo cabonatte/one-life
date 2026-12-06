@@ -51,10 +51,20 @@ Return only the edited image.`;
 const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 
 /* tenta o modelo configurado e, se a conta não tiver acesso, os outros modelos de imagem da OpenAI */
-const OPENAI_MODELS = [...new Set([OMODEL, "gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini"])];
+const OPENAI_DEFAULTS = [OMODEL, "gpt-image-2.6", "gpt-image-2", "gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini"];
+/* pergunta à OpenAI quais modelos de imagem esta chave enxerga */
+async function listedImageModels(): Promise<string[] | null> {
+  try {
+    const r = await fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${OPENAI}` } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return (j.data ?? []).map((m: { id: string }) => m.id).filter((id: string) => /image/i.test(id) && !/^dall-e/i.test(id))
+      .sort((a: string, b: string) => b.localeCompare(a, undefined, { numeric: true }));
+  } catch { return null; }
+}
 let OPENAI_OK = ""; // modelo que funcionou (fica em memória enquanto a função está ativa)
 async function openaiOnce(model: string, b64: string, cat: string) {
-  const old = model.startsWith("gpt-image-1");
+  const old = !/^gpt-image-[2-9]/.test(model);
   const fd = new FormData();
   fd.append("model", model);
   fd.append("prompt", PROMPT(cat));
@@ -62,7 +72,7 @@ async function openaiOnce(model: string, b64: string, cat: string) {
   fd.append("size", old ? "1024x1536" : "1200x1600");
   fd.append("quality", "high");
   fd.append("output_format", "jpeg");
-  if (old && model !== "gpt-image-1-mini") fd.append("input_fidelity", "high");
+  if (/^gpt-image-1(\.5)?$/.test(model)) fd.append("input_fidelity", "high");
   const r = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: { Authorization: `Bearer ${OPENAI}` }, body: fd });
   const j = await r.json().catch(() => ({}));
   return { r, j };
@@ -70,7 +80,9 @@ async function openaiOnce(model: string, b64: string, cat: string) {
 async function treatOpenAI(b64: string, cat: string) {
   const tried: string[] = [];
   let last = "";
-  for (const model of OPENAI_OK ? [OPENAI_OK] : OPENAI_MODELS) {
+  const listed = OPENAI_OK ? null : await listedImageModels();
+  const candidates = OPENAI_OK ? [OPENAI_OK] : [...new Set([OMODEL, ...(listed ?? []), ...(listed && listed.length ? [] : OPENAI_DEFAULTS)])].slice(0, 6);
+  for (const model of candidates) {
     const { r, j } = await openaiOnce(model, b64, cat);
     if (r.ok) {
       const d = j.data?.[0]?.b64_json;
@@ -85,7 +97,8 @@ async function treatOpenAI(b64: string, cat: string) {
     if (r.status === 429) throw new Error("openai_429");
     if (!modelProblem) throw new Error("raw:" + `OpenAI recusou o pedido (${last})`);
   }
-  throw new Error("raw:" + `Nenhum modelo de imagem liberado na sua conta (${tried.join(", ")}). Resposta da OpenAI: ${last}`);
+  const seen = listed === null ? "não consegui listar os modelos da conta" : listed.length ? `a sua chave enxerga: ${listed.join(", ")}` : "a sua chave não enxerga nenhum modelo de imagem (confira as permissões da chave e do projeto em platform.openai.com)";
+  throw new Error("raw:" + `Nenhum modelo de imagem funcionou (tentei ${tried.join(", ")}). ${seen}. Última resposta da OpenAI: ${last}`);
 }
 
 async function treatGemini(b64: string, cat: string) {
