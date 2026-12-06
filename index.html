@@ -805,7 +805,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v16 · 06/12/2026';
+const APP_VERSION = 'v17 · 06/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2426,7 +2426,7 @@ V.closet = () => {
     : st===null ? `<p class="meta">Conferindo a conexão…</p>`
     : st.err ? `<div class="alert"><span>${esc(st.err)}</span><button class="add" data-cl="retry">Tentar de novo</button></div>`
     : !st.drive ? `<div class="alert"><span><b>Conecte o Google Drive.</b> As fotos ficam na pasta <b>MEU CLOSET</b> do seu Drive (originais e catálogo). O app só enxerga os arquivos que ele mesmo cria.</span><button class="add" data-cl="connect">Conectar Drive</button></div>`
-    : !st.gemini ? `<div class="alert"><span>Falta a chave do Gemini (GEMINI_API_KEY) nos segredos do Supabase para tratar as fotos.</span></div>` : '';
+    : !(st.ai??st.gemini) ? `<div class="alert"><span>Falta a chave de IA (OPENAI_API_KEY) nos segredos do Supabase para tratar as fotos. Peças com a foto já tratada podem ser cadastradas mesmo assim.</span></div>` : '';
   return `
   <div class="head"><div><h1>Closet</h1><div class="sub">${act.length} peça${act.length===1?'':'s'}${st&&st.drive?' · Google Drive conectado':''} · em teste</div></div>
     <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="new">+ Peça</button></div></div>
@@ -2447,11 +2447,13 @@ V.closet = () => {
 function clNewForm(){
   const d = CL.draft || {};
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
-    <label>Foto da peça<input type="file" id="cl-file" accept="image/*" required></label>
+    <label>Foto original da peça<input type="file" id="cl-file" accept="image/*" required></label>
+    <label>Foto já tratada (opcional)<input type="file" id="cl-done" accept="image/*"></label>
+    <p class="pcap" style="margin-top:-6px">Se você já tratou esta peça (por exemplo, no ChatGPT), coloque a versão pronta aqui: a IA não é chamada e não há custo.</p>
     <div class="two"><label>Categoria<select id="cl-cat">${Object.entries(CLC).map(([k,[l]])=>opt(k,l,d.cat||'TOP')).join('')}</select></label>
       <label>Ocasião<select id="cl-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,d.occ||'ambos')).join('')}</select></label></div>
     <label>Nome<input id="cl-name" required maxlength="60" value="${esc(d.name||'')}" placeholder="Ex.: Regata chiffon coral"></label>
-    <p class="pcap">A foto original vai para MEU CLOSET › 01 - ORIGINALS sem nenhuma alteração. A IA prepara a versão de catálogo e você confere antes de salvar. Leva até 1 minuto.</p>
+    <p class="pcap">A foto original vai para MEU CLOSET › 01 - ORIGINALS sem nenhuma alteração. Sem a foto tratada, a IA prepara a versão de catálogo (até 1 minuto). Nos dois casos, você confere antes de salvar.</p>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Tratar foto</button></div></form>`;
 }
 const QC = ['É a mesma peça da foto original','Cor e tonalidade preservadas','Modelagem, comprimento e proporções preservadas','Detalhes sem invenção (decote, costuras, botões, etiqueta)','Sem cabide, manequim ou ambiente','Centralizada, alinhada e com fundo branco'];
@@ -2480,14 +2482,14 @@ function clDetail(id){
   if(x.catalog && x.catalog.fileId) clURL(x.catalog.fileId).then(u=>{ const el=document.getElementById('cl-big'); if(el) el.src=u; }).catch(()=>{});
 }
 const clWait = msg => openModal(`<h2 id="mtitle">Closet</h2><div class="clwait"><span class="spin" aria-hidden="true"></span><p>${msg}</p></div>`);
-async function clRun(){
+async function clRun(ready){
   const d = CL.draft;
-  clWait('Tratando a foto… pode levar até 1 minuto. Não feche o app.');
+  clWait(ready ? 'Guardando a original no Drive e padronizando a foto tratada…' : 'Tratando a foto… pode levar até 1 minuto. Não feche o app.');
   try{
-    const r = await clCall({action:'process', category:d.cat, base:d.base, original:d.orig?undefined:d.original, originalMime:d.mime, work:d.work, origFileId:d.orig&&d.orig.id, origName:d.orig&&d.orig.name});
+    const r = await clCall({action:'process', skipAI:!!ready, category:d.cat, base:d.base, original:d.orig?undefined:d.original, originalMime:d.mime, work:ready?undefined:d.work, origFileId:d.orig&&d.orig.id, origName:d.orig&&d.orig.name});
     d.orig = r.orig; delete d.original;
     if(!d.redo){ S.closetSeq = S.closetSeq||{}; S.closetSeq[d.cat] = Math.max(S.closetSeq[d.cat]||0, d.n); save(); }
-    const s = await clStandard('data:'+(r.mime||'image/png')+';base64,'+r.catalog);
+    const s = await clStandard(ready ? ready : 'data:'+(r.mime||'image/png')+';base64,'+r.catalog);
     Object.assign(d, {catalog:s.catalog, thumb:s.thumb, cor:d.cor||s.cor});
     openModal(clQCForm());
   }catch(e){ openModal(`<h2 id="mtitle">Não deu certo</h2><p style="white-space:normal">${esc(e.message||e)}</p><div class="btns"><button class="ghost" data-close>Fechar</button>${d&&d.work?'<button class="primary" data-cl="again">Tentar de novo</button>':''}</div>`); }
@@ -2529,12 +2531,13 @@ async function clSubmit(f){
   const v = id => (document.getElementById(id)||{}).value||'';
   if(f.id==='f-clnew'){
     const file = document.getElementById('cl-file').files[0]; if(!file) return;
+    const done = (document.getElementById('cl-done').files||[])[0];
     const cat = v('cl-cat'), n = clNext(cat), id = clId(cat,n), name = v('cl-name').trim();
     clWait('Preparando a foto…');
     try{
       CL.draft = {id, n, cat, name, occ:v('cl-occ'), base:id+'_'+slugUp(name), mime:file.type||'image/jpeg', original:await fileB64(file), work:await shrink(file), origURL:URL.createObjectURL(file)};
     }catch(e){ openModal(`<h2 id="mtitle">Não consegui ler a foto</h2><p>Tente outra imagem (JPG ou PNG).</p><div class="btns"><button class="ghost" data-close>Fechar</button></div>`); return; }
-    clRun(); return;
+    clRun(done ? 'data:'+(done.type||'image/jpeg')+';base64,'+await fileB64(done) : null); return;
   }
   if(f.id==='f-clqc'){
     const d = CL.draft; if(!d) return; d.name = v('clq-name').trim(); d.cor = v('clq-cor');
