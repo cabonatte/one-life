@@ -825,7 +825,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v24 · 09/12/2026';
+const APP_VERSION = 'v25 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2217,12 +2217,10 @@ V.painel = () => {
     const left = Math.max(0,(inv.meta||0)-(inv.atual||0));
     const mLeft = inv.prazo && inv.prazo>TODAY ? Math.max(1,(+inv.prazo.slice(0,4)-YR)*12 + (+inv.prazo.slice(5,7)) - (+TODAY.slice(5,7))) : 0;
     const cats = M ? M.cats.slice().sort((a,b)=>b[1]-a[1]) : [], tot = cats.reduce((s,c)=>s+c[1],0), cmax = cats.length?cats[0][1]:1;
-    const nms = fp ? (fp.ms||[]).find(m=>m[2]!=='ok') : null;
     finC = `${inv.meta?`<div class="slot"><span>Meta de investimento</span>${fp?`<a class="meta" href="#projeto-${fp.id}">${esc(fp.em||'')} projeto ›</a>`:''}</div>
         ${fp?`<p class="meta" style="white-space:normal;margin:0 0 6px">${esc(fp.n.trim())}</p>`:''}
         <div class="dbig"><b>${brl0(inv.atual)}</b><span>de ${brl0(inv.meta)}${inv.prazo?' até '+fdate(inv.prazo):''}</span></div>${bar(pctOf(inv.atual,inv.meta))}
-        <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>
-        ${fp?`<p class="meta" style="white-space:normal">Projeto ${fp.p||0}% concluído${nms?` · próximo marco: <b>${esc(nms[0])}</b> ${esc(nms[1])}`:''}</p>`:''}`:''}
+        <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>`:''}
       <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]}</span></div>
       ${M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
         <div class="dcats">${cats.slice(0,6).map(([n,v])=>`<div><span>${esc(n)}</span>${bar(v/cmax*100)}<small>${brl0(v)}</small></div>`).join('')}</div>`
