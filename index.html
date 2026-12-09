@@ -528,6 +528,7 @@ ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;wid
 .lkcard.on{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
 .eye{background:none;border:0;padding:2px 4px;margin:-2px 0;color:var(--muted);cursor:pointer;vertical-align:middle;line-height:0}
 .eye:hover,.eye[aria-pressed="true"]{color:var(--fg)}
+.actcol{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.lkeye{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:4px}
 .cell .lkdot{font-size:10px;margin-left:3px}
 .fin-hid{letter-spacing:.2em;color:var(--muted)}
 .dropmark{height:2px;background:var(--accent);border-radius:2px;margin:-1px 0;list-style:none}
@@ -871,7 +872,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v28 · 09/12/2026';
+const APP_VERSION = 'v29 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1294,8 +1295,8 @@ V.semana = () => {
   <div class="head">
     <div><div class="titlerow"><h1>Semana ${isoWeek(ws)} · ${MES[pd(ws).getMonth()]} ${pd(ws).getFullYear()}</h1>
       <div class="arrows"><button data-wk="-1" aria-label="Semana anterior">‹</button><button data-wk="1" aria-label="Próxima semana">›</button></div></div>
-      <div class="sub">${fmt(ws)} a ${fmt(we)} · <a href="#mes" data-month="${ws.slice(0,7)}">ver mês</a> · <span class="lg lg-foco">foco</span> <span class="lg lg-principal">principal</span>${(S.closet||[]).length?` · looks ${EYE('wlooks',eyeOn('wlooks'),'looks')}`:''}</div></div>
-    <div class="actions">${affirmBox(ws)}${addBtn('task','date:'+(ws<=TODAY&&TODAY<=we?TODAY:ws),'Tarefa')}</div>
+      <div class="sub">${fmt(ws)} a ${fmt(we)} · <a href="#mes" data-month="${ws.slice(0,7)}">ver mês</a></div></div>
+    <div class="actions">${affirmBox(ws)}<div class="actcol">${addBtn('task','date:'+(ws<=TODAY&&TODAY<=we?TODAY:ws),'Tarefa')}${(S.closet||[]).length?`<span class="lkeye">Looks ${EYE('wlooks',eyeOn('wlooks'),'looks')}</span>`:''}</div></div>
   </div>
   <div class="side">
     <div class="stack">
