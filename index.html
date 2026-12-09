@@ -479,6 +479,11 @@ svg.line text{fill:var(--muted);font-size:9px;font-family:var(--font)}
 [data-tedit]{cursor:text}
 [data-dnd]>li[data-tid],[data-dnd]>li[data-si]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 li.dragging{position:relative;z-index:5;background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.14);opacity:.95;transition:none}
+.grip{flex:none;width:14px;margin:0 -6px 0 -14px;color:var(--muted);opacity:0;font-size:12px;letter-spacing:-3px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;transition:opacity .15s}
+.row:hover>.grip,.row:focus-within>.grip{opacity:.7}
+@media (hover:none){.grip{opacity:.45;margin-left:-8px;width:16px;padding:8px 0}}
+ul:not([data-dnd])>li>.grip{display:none}
+ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;width:100%;touch-action:manipulation}ul.its>li.dragging{box-shadow:none;background:none}@media (max-width:640px){ul.its>li{display:inline-flex;width:auto}}.cell ul.its>.dropmark{width:100%;margin:1px 0}
 .dropmark{height:2px;background:var(--accent);border-radius:2px;margin:-1px 0;list-style:none}
 body.dnd-on,body.dnd-on *{cursor:grabbing!important}
 .day .row.qadd{min-height:30px}.day .qadd-in{font-size:12px}
@@ -820,7 +825,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v23 · 09/12/2026';
+const APP_VERSION = 'v24 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -891,7 +896,7 @@ function crumbs(c){
 function trow(t,o={}){
   const when = [o.date&&t.date?fmt(t.date):'', t.time].filter(Boolean).join(' · ');
   const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : '';
-  return `<li class="row st-${t.status} sl-${t.slot||'bonus'}" data-tid="${t.id}"><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
+  return `<li class="row st-${t.status} sl-${t.slot||'bonus'}" data-tid="${t.id}"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
     ${href?`<a class="txt" href="${href}">${esc(t.t)} <span class="pill run">Abrir</span></a>`:`<span class="txt" data-tedit="${t.id}" role="button" tabindex="0" title="Toque para editar · dois toques para detalhes">${(t.prio||t.wprio)&&!o.noStar?`<span class="star" title="${t.wprio?'Prioridade da semana':'Prioridade do mês'}">★</span> `:''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}${t.ody?' <span class="pill plan" title="Veio do Odyssey Planning">odyssey</span>':''}</span>`}
     ${t.subs&&t.subs.length?`<button type="button" class="meta subtog${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Ver subtarefas">☑ ${t.subs.filter(s=>s.done).length}/${t.subs.length} <i>▾</i></button>`:''}${when?`<span class="meta">${when}</span>`:''}${o.link===false?'':ltag(t.link)}${subDrop(t)}</li>`;
 }
@@ -1235,7 +1240,7 @@ V.dia = D => {
 
 V.semana = () => {
   const ws = S.weekStart, we = addDays(ws,6), wk = wkKey(ws);
-  const prio = S.tasks.filter(t=>t.wprio===wk).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const prio = byO(S.tasks.filter(t=>t.wprio===wk));
   const undated = S.tasks.filter(t=>!t.date && !t.wprio && !['done','cancel'].includes(t.status));
   const days = [...Array(7)].map((_,i)=>addDays(ws,i));
   return `
@@ -1248,7 +1253,7 @@ V.semana = () => {
   <div class="side">
     <div class="stack">
       <section><h2 class="label">Prioridades</h2>
-        <ul class="rows prio">${[0,1,2].map(i=>prio[i]?`<li class="row ed${prio[i].status==='done'?' st-done':prio[i].status==='cancel'?' st-cancel':''}" data-edittask="${prio[i].id}" role="button" tabindex="0"><span class="txt">${esc(prio[i].t)}</span>${prio[i].date?`<span class="meta">${DAYN[pd(prio[i].date).getDay()].toLowerCase()} ${pd(prio[i].date).getDate()}</span>`:''}</li>`
+        <ul class="rows prio" data-dnd="wprio:${wk}" data-solo>${[0,1,2].map(i=>prio[i]?`<li class="row ed${prio[i].status==='done'?' st-done':prio[i].status==='cancel'?' st-cancel':''}" data-tid="${prio[i].id}" data-edittask="${prio[i].id}" role="button" tabindex="0"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><span class="txt">${esc(prio[i].t)}</span>${prio[i].date?`<span class="meta">${DAYN[pd(prio[i].date).getDay()].toLowerCase()} ${pd(prio[i].date).getDate()}</span>`:''}</li>`
           :`<li class="row ed ph" data-add="task" data-ctx="wprio:${wk}" role="button" tabindex="0">Adicionar prioridade</li>`).join('')}</ul></section>
       <section><h2 class="label">Sem data</h2>
         ${tlist(byO(undated),'nodate:1')}</section>
@@ -1265,16 +1270,16 @@ V.mes = () => {
   const first = `${S.month}-01`, start = monday(first);
   const last = iso(new Date(y,m,0));
   const weeks = []; for(let w=start; w<=last; w=addDays(w,7)) weeks.push(w);
-  const prio = S.tasks.filter(t=>t.prio===S.month).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const prio = byO(S.tasks.filter(t=>t.prio===S.month));
   const cell = d => {
     const ts = dayTasks(d); const items = [];
     if(HOL[d]) items.push(`<div class="it hol"><span>${esc(HOL[d])}</span></div>`);
     dayEvents(d).forEach(e=>items.push(`<button class="it gev" data-gev="${e.id}" title="Google · ${esc(e.t)}"><b class="gicon">G</b><span>${esc(e.t)}</span></button>`));
-    ts.sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)).forEach(t=>{const c=chain(t.link); items.push(`<button class="it${t.status==='done'?' done':''}${t.prio?' pr':''}" data-open="${t.id}" title="${t.prio?'Prioridade do mês: ':''}${esc(t.t)}">${t.prio?'<b class="star">★</b>':`<i style="background:${c.a?col(c.a.id):'var(--muted)'}"></i>`}<span>${esc(t.t)}</span></button>`);});
+    byO(ts).forEach(t=>{const c=chain(t.link); items.push(`<li data-tid="${t.id}"><button class="it${t.status==='done'?' done':''}${t.prio?' pr':''}" data-open="${t.id}" title="${t.prio?'Prioridade do mês: ':''}${esc(t.t)}">${t.prio?'<b class="star">★</b>':`<i style="background:${c.a?col(c.a.id):'var(--muted)'}"></i>`}<span>${esc(t.t)}</span></button></li>`);});
     const shown = items.slice(0,4), more = items.length-shown.length;
     return `<div class="cell${d.slice(0,7)!==S.month?' out':''}${d===TODAY?' today':''}">
       <button class="dn" data-goweek="${d}" aria-label="Abrir semana de ${fmt(d)}">${pd(d).getDate()}</button>
-      <div class="its">${shown.join('')}</div>${more>0?`<span class="more">+${more} mais</span>`:''}</div>`;
+      <ul class="its" data-dnd="date:${d}" data-cal>${shown.join('')}</ul>${more>0?`<span class="more">+${more} mais</span>`:''}</div>`;
   };
   return `
   <div class="head">
@@ -1286,9 +1291,9 @@ V.mes = () => {
   <div class="side">
     <div class="stack">
       <section><h2 class="label">Prioridades do mês</h2>
-        <ul class="rows prio">${[0,1,2].map(i=>prio[i]?`<li class="row ed${prio[i].status==='done'?' st-done':''}" data-edittask="${prio[i].id}" role="button" tabindex="0"><span class="txt">${esc(prio[i].t)}</span></li>`
+        <ul class="rows prio" data-dnd="mprio:${S.month}" data-solo>${[0,1,2].map(i=>prio[i]?`<li class="row ed${prio[i].status==='done'?' st-done':''}" data-tid="${prio[i].id}" data-edittask="${prio[i].id}" role="button" tabindex="0"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><span class="txt">${esc(prio[i].t)}</span></li>`
           :`<li class="row ed ph" data-add="task" data-ctx="prio:${S.month}" role="button" tabindex="0">Adicionar prioridade</li>`).join('')}</ul></section>
-      ${(()=>{const mt=S.tasks.filter(t=>t.month===S.month&&!t.date); return mt.length?`<section><h2 class="label">Tarefas do mês <span class="r"><small>sem data</small></span></h2><ul class="rows">${mt.map(t=>trow(t)).join('')}</ul></section>`:''})()}
+      ${(()=>{const mt=S.tasks.filter(t=>t.month===S.month&&!t.date); return mt.length?`<section><h2 class="label">Tarefas do mês <span class="r"><small>sem data</small></span></h2><ul class="rows tl-tasks" data-dnd="mo:${S.month}">${byO(mt).map(t=>trow(t)).join('')}</ul></section>`:''})()}
       <section><h2 class="label">Áreas da vida</h2>
         <div>${S.areas.map(a=>{const gs=areaGoals(a.id).filter(g=>g.s!=='done');const p=gs.length?Math.round(gs.reduce((s,g)=>s+g.p,0)/gs.length):0;
           return `<a class="arow" href="#area-${a.id}"><span class="adot" style="background:${col(a.id)}"></span><span class="n">${esc(a.n)}</span><span class="dots">${dots(a.r)}</span>
@@ -2196,13 +2201,13 @@ V.painel = () => {
     ${dayEvents(TODAY).length?`<ul class="rows">${dayEvents(TODAY).map(evRow).join('')}</ul>`:''}${tlist(tt,'date:'+TODAY,{},'Nova tarefa para hoje')}`;
 
   /* semana */
-  const wkk = wkKey(TODAY), wpr = S.tasks.filter(t=>t.wprio===wkk);
+  const wkk = wkKey(TODAY), wpr = byO(S.tasks.filter(t=>t.wprio===wkk));
   let hs=0,hn=0; wdays.forEach(d=>{ if(d<=TODAY) S.habits.forEach(h=>{ const x=hdone(h,d); if(x!==null){ hn++; if(x) hs++; } }); });
   const weekC = `<div class="dweek">${wdays.map((d,i)=>{ const ts=dayTasks(d).filter(t=>t.status!=='cancel'), dn=ts.filter(t=>t.status==='done').length;
       return `<a class="dwd${d===TODAY?' now':''}${d<TODAY?' past':''}" href="#dia-${d}" aria-label="${DIA[pd(d).getDay()]} ${fmt(d)}: ${dn} de ${ts.length} tarefas"><span>${DS[i]}</span><b>${pd(d).getDate()}</b><i class="dwb"><i style="height:${ts.length?Math.max(6,dn/ts.length*100):0}%"></i></i><small>${ts.length?dn+'/'+ts.length:'—'}</small></a>`; }).join('')}</div>
     <div class="dkv"><span>Rotina <b>${hn?Math.round(hs/hn*100):0}%</b></span><span>Treinos <b>${trW}/${TG()}</b></span><span>Estudo <b>${hm(stW)}</b></span><span>Sono <b>${slAvg!=null?nf(slAvg)+'h':'—'}</b></span></div>
     <div class="slot"><span>Prioridades da semana</span></div>
-    <ul class="rows">${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
+    <ul class="rows tl-tasks" data-dnd="wprio:${wkk}" data-solo>${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
 
   /* finanças */
   const F = S.fin||{}, inv = finInv(), mo = TODAY.slice(0,7), M = (F.mes||{})[mo], fp = inv.p;
@@ -3394,7 +3399,8 @@ document.addEventListener('pointerdown', e=>{
   if(e.button>0 || !e.target.closest) return;
   const li = e.target.closest('[data-dnd] > li[data-tid], [data-dnd] > li[data-si]');
   if(!li || e.target.closest('input,.check,.x,a,select,.tmore,.subtog,.subdrop')) return;
-  DND = {li, ul:li.parentElement, x0:e.clientX, y0:e.clientY, y:e.clientY, active:false, touch:e.pointerType!=='mouse', pid:e.pointerId};
+  const grip = !!e.target.closest('.grip'); if(grip) e.preventDefault();
+  DND = {li, ul:li.parentElement, x0:e.clientX, y0:e.clientY, y:e.clientY, x:e.clientX, active:false, touch:e.pointerType!=='mouse' && !grip, pid:e.pointerId};
   if(DND.touch) DND.timer = setTimeout(()=>{ if(DND && !DND.active) dndStart(); }, 350);
 });
 function dndStart(){
@@ -3405,12 +3411,15 @@ function dndStart(){
 }
 function dndTargets(){
   const sub = DND.li.dataset.si!=null;
-  return sub ? [DND.ul] : [...document.querySelectorAll('ul[data-dnd]')].filter(u=>!u.dataset.dnd.startsWith('sub:') && u.offsetParent);
+  if(sub || DND.ul.hasAttribute('data-solo')) return [DND.ul];
+  const cal = DND.ul.hasAttribute('data-cal');
+  return [...document.querySelectorAll('ul[data-dnd]')].filter(u=>!u.dataset.dnd.startsWith('sub:') && !u.hasAttribute('data-solo') && u.hasAttribute('data-cal')===cal && u.offsetParent);
 }
-function dndMove(y){
-  DND.y = y; DND.li.style.transform = `translateY(${y-DND.y0}px)`;
+function dndMove(y,x){
+  if(x==null) x = DND.x; DND.y = y; DND.x = x; const cal = DND.ul.hasAttribute('data-cal');
+  DND.li.style.transform = cal ? `translate(${x-DND.x0}px,${y-DND.y0}px)` : `translateY(${y-DND.y0}px)`;
   const lists = dndTargets(); let ul = DND.ul;
-  for(const u of lists){ const r=u.getBoundingClientRect(); if(y>=r.top-10 && y<=r.bottom+10){ ul=u; break; } }
+  for(const u of lists){ const r=(cal?u.parentElement:u).getBoundingClientRect(); if(y>=r.top-(cal?0:10) && y<=r.bottom+(cal?0:10) && (!cal || (x>=r.left && x<=r.right))){ ul=u; break; } }
   const rows = [...ul.querySelectorAll(':scope > li[data-tid], :scope > li[data-si]')].filter(l=>l!==DND.li);
   let idx = rows.length; for(let i=0;i<rows.length;i++){ const r=rows[i].getBoundingClientRect(); if(y < r.top + r.height/2){ idx=i; break; } }
   DND.tul = ul; DND.idx = idx;
@@ -3424,7 +3433,7 @@ document.addEventListener('pointermove', e=>{
     if(DND.touch){ if(d>8){ clearTimeout(DND.timer); DND=null; } return; }
     if(d>6) dndStart(); else return;
   }
-  e.preventDefault(); dndMove(e.clientY);
+  e.preventDefault(); dndMove(e.clientY, e.clientX);
 });
 document.addEventListener('touchmove', e=>{ if(DND && DND.active) e.preventDefault(); }, {passive:false});
 function dndEnd(apply){
@@ -3446,7 +3455,8 @@ function dndEnd(apply){
     if(ctx.includes('date:')) t.date = ctxGet(ctx,'date')||null;
     if(ctx.includes('nodate:')) t.date = null;
     if(ctx.includes('slot:')) t.slot = ctxGet(ctx,'slot');
-    if(ctx.includes('link:')) t.link = ctxGet(ctx,'link'); }
+    if(ctx.includes('link:')) t.link = ctxGet(ctx,'link');
+    if(ctx.startsWith('mo:')){ t.date = null; t.month = ctx.slice(3); } }
   save(); render();
 }
 document.addEventListener('pointerup', ()=>dndEnd(true));
