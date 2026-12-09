@@ -507,6 +507,10 @@ ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;wid
 .lkdayw.used{opacity:.5}.lkdayw.used .lkday b{font-size:13px;font-weight:400}
 .lkdayw.used .lkstrip i,.wlook.used .lkstrip i{width:20px;height:27px}
 .wlook.used{opacity:.45;padding-bottom:4px}
+.clcard small.use{font-size:11px;color:var(--muted)}.clcard small.use.never{color:var(--accent)}
+.wishtop{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}.wishtop p{flex:1;min-width:220px}
+.wish{border-top:1px solid var(--line);padding:12px 0}.wish.fin{opacity:.6}.wish .wh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.wish .wh b{font-weight:500}.wsim{flex-wrap:wrap}.wsim i{cursor:pointer;width:40px;height:53px}
 .lkbig .lkcol{max-width:300px;margin:0 auto 10px}
 .lkslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.lkslot:last-child{grid-column:1/-1}@media (max-width:520px){.lkslots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lkslot{display:flex;flex-direction:column;gap:6px}.lkslot .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -673,9 +677,9 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .form textarea{border:1px solid var(--line);background:transparent;padding:8px;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg);width:100%;resize:vertical}
 /* Painel da vida */
 .brand[aria-current="page"]{color:var(--accent)}
-.dstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:30px}
 @media (max-width:1000px){.dstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.dstats .dstat:first-child{grid-column:1/-1}}
+@media (max-width:560px){.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.dstats .dstat:first-child,.dstats .dstat:nth-child(6):last-child{grid-column:1/-1}}
 .dstat{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;width:100%;text-align:left;transition:border-color .15s}
 .dstat:hover{border-color:var(--accent)}
 .dstat:first-child{background:var(--soft);border-color:transparent}
@@ -867,7 +871,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v27 · 09/12/2026';
+const APP_VERSION = 'v28 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2302,6 +2306,7 @@ V.painel = () => {
     ${dtile('📚','Estudo', studyStreak(), `dias seguidos · ${hm(stW)} de ${SG()}h`, 'study|', studyStreak()===1?' dia':' dias')}
     ${dtile('🥗','Alimentação', nOkN, nT&&nT.kcal?`dias na meta · hoje ${Math.round(nT.kcal)} kcal`:'dias na meta · hoje sem registro', 'nutri|'+TODAY, '/7')}
     ${dtile('🌙','Sono', slAvg!=null?nf(slAvg):'—', `média de 7 noites · ${sl.filter(x=>x.h>=7).length} com 7h+`, '#habitos', slAvg!=null?'h':'')}
+    ${(S.closet||[]).some(x=>!x.arq)?(c=>dtile('👗','Closet', c.pct, `${c.used} de ${c.n} peças em 90 dias${c.never?' · '+c.never+' nunca usada'+(c.never>1?'s':''):''}`, '#closet', '%'))(clStat()):''}
   </div>
   <div class="dash">
     ${dcard('Metas principais', '<a class="add sm" href="#metas">Todas</a>', goalsC)}
@@ -2434,7 +2439,7 @@ function importNutriURL(qs){
 const CLC = {TOP:['Tops','TOPS'],BOTTOM:['Bottoms','BOTTOMS'],THIRD_PIECE:['Terceira peça','THIRD_PIECES'],DRESS:['Vestidos','DRESSES'],SHOES:['Sapatos','SHOES'],ACCESSORIES:['Acessórios','ACCESSORIES']};
 const OCC = {office:'Office',casual:'Casual',ambos:'Ambos'};
 const CORES = ['Preto','Branco','Off-white','Cinza','Bege','Caramelo','Marrom','Vinho','Vermelho','Coral','Rosa','Laranja','Amarelo','Verde','Azul','Azul-marinho','Roxo','Jeans','Estampado','Dourado','Prateado'];
-const CL = {f:{cat:'',cor:'',occ:'',arq:false}, draft:null, urls:{}, imp:null, q:'', tab:'pecas', lk:null};
+const CL = {f:{cat:'',cor:'',occ:'',arq:false,uso:''}, draft:null, urls:{}, imp:null, q:'', tab:'pecas', lk:null};
 const CLB = 'closet';
 const slugUp = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50);
 const clId = (cat,n) => cat+'_'+String(n).padStart(3,'0');
@@ -2537,25 +2542,26 @@ async function clURL(path){ if(!CL.urls[path]) CL.urls[path] = URL.createObjectU
 V.closet = () => {
   const all = S.closet||[], f = CL.f;
   const act = all.filter(x=>!x.arq);
-  const items = all.filter(x=>!!x.arq===f.arq && clMatch(x,CL.q) && (!f.cat||x.cat===f.cat) && (!f.cor||x.cor===f.cor) && (!f.occ||x.occ===f.occ||x.occ==='ambos'))
-    .sort((a,b)=>Object.keys(CLC).indexOf(a.cat)-Object.keys(CLC).indexOf(b.cat) || a.n-b.n);
+  const items = all.filter(x=>!!x.arq===f.arq && clMatch(x,CL.q) && (!f.cat||x.cat===f.cat) && (!f.cor||x.cor===f.cor) && (!f.occ||x.occ===f.occ||x.occ==='ambos') && (f.uso!=='never'||clNever(x)) && (f.uso!=='forgot'||clForgot(x)))
+    .sort((a,b)=>(f.uso==='least'?(clWear(a.id).length-clWear(b.id).length)||(clLast(a.id)||'').localeCompare(clLast(b.id)||''):0) || Object.keys(CLC).indexOf(a.cat)-Object.keys(CLC).indexOf(b.cat) || a.n-b.n);
   const cores = [...new Set(all.map(x=>x.cor).filter(Boolean))].sort();
   return `
   <div class="head"><div><h1>Closet</h1><div class="sub">${act.length} peça${act.length===1?'':'s'} · em teste</div></div>
     <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="import">Importar fotos tratadas</button><button class="add" data-cl="new">+ Peça</button><button class="add" data-lk="new">+ Look</button></div></div>
   ${clReady()?'':`<div class="alert"><span>Entre na sua conta do One Life para usar o Closet.</span></div>`}
-  <div class="cltabs" role="group" aria-label="Seção"><button data-cltab="pecas" aria-pressed="${CL.tab!=='looks'}">Peças</button><button data-cltab="looks" aria-pressed="${CL.tab==='looks'}">Looks <span class="meta">${lkLooks().length}</span></button></div>
-  <input class="clq" id="clq" data-clq="1" value="${esc(CL.q)}" placeholder="${CL.tab==='looks'?'Buscar looks por nome, cor ou peça…':'Buscar: rosa, saia, linho, office…'}" aria-label="Buscar no closet" autocomplete="off" enterkeyhint="search">
-  ${CL.tab==='looks' ? lkTab() : `<div class="clbar">
+  <div class="cltabs" role="group" aria-label="Seção"><button data-cltab="pecas" aria-pressed="${CL.tab!=='looks'&&CL.tab!=='wish'}">Peças</button><button data-cltab="looks" aria-pressed="${CL.tab==='looks'}">Looks <span class="meta">${lkLooks().length}</span></button><button data-cltab="wish" aria-pressed="${CL.tab==='wish'}">Quero comprar <span class="meta">${wishes().filter(w=>!w.st).length||''}</span></button></div>
+  ${CL.tab==='wish' ? wishTab() : `<input class="clq" id="clq" data-clq="1" value="${esc(CL.q)}" placeholder="${CL.tab==='looks'?'Buscar looks por nome, cor ou peça…':'Buscar: rosa, saia, linho, office…'}" aria-label="Buscar no closet" autocomplete="off" enterkeyhint="search">`}
+  ${CL.tab==='wish' ? '' : CL.tab==='looks' ? lkTab() : `<div class="clbar">
     <div class="clcats" role="group" aria-label="Categoria"><button data-clcat="" aria-pressed="${!f.cat}">Todas <span>${act.length}</span></button>${Object.entries(CLC).map(([k,[l]])=>{ const n=act.filter(x=>x.cat===k).length;
       return `<button data-clcat="${k}" aria-pressed="${f.cat===k}">${l} <span>${n}</span></button>`; }).join('')}</div>
     <div class="clsel"><select data-clf="cor" aria-label="Cor"><option value="">Todas as cores</option>${cores.map(c=>opt(c,c,f.cor)).join('')}</select>
       <select data-clf="occ" aria-label="Ocasião"><option value="">Todas as ocasiões</option>${opt('office','Office',f.occ)}${opt('casual','Casual',f.occ)}</select>
+      <select data-clf="uso" aria-label="Uso"><option value="">Qualquer uso</option>${opt('never','Nunca usadas',f.uso)}${opt('forgot','Esquecidas (60+ dias)',f.uso)}${opt('least','Menos usadas primeiro',f.uso)}</select>
       <label class="inl"><input type="checkbox" data-clf="arq"${f.arq?' checked':''}> Arquivadas</label></div>
   </div>
   ${items.length ? `<div class="clgrid">${items.map(x=>`<button class="clcard" data-cl="open|${x.id}" aria-label="${esc(x.name)}">
       <span class="climg"${x.cover?` style="background-image:url(${x.cover})"`:''}></span>
-      <b>${esc(x.name)}</b><small>${x.id} · ${esc(x.cor||'—')} · ${OCC[x.occ]||''}</small></button>`).join('')}</div>`
+      <b>${esc(x.name)}</b><small>${x.id} · ${esc(x.cor||'—')} · ${OCC[x.occ]||''}</small><small class="use${clNever(x)?' never':''}">${clUseTxt(x)}</small></button>`).join('')}</div>`
     : `<div class="grid2"><button class="dempty" data-cl="import"><b>＋ Importar fotos já tratadas</b><small>As que você já fez (no ChatGPT, por exemplo): selecione várias de uma vez ou o ZIP da pasta baixada do Drive.</small></button>
       <button class="dempty" data-cl="new"><b>＋ ${all.length?'Nenhuma peça neste filtro':'Cadastrar uma peça nova'}</b><small>Fotografe a roupa (pode ser no cabide). A IA prepara a foto de catálogo e você confere antes de salvar.</small></button></div>`}`}`;
 };
@@ -2604,7 +2610,8 @@ function lkTab(){
   const q = CL.q||'', ls = lkLooks().filter(l=>!q || nrm(l.name).includes(nrm(q)) || lkItems(l).some(x=>clMatch(x,q)))
     .slice().sort((a,b)=>(lkUsed(b.id).slice(-1)[0]||b.created||'').localeCompare(lkUsed(a.id).slice(-1)[0]||a.created||''));
   if(!lkLooks().length) return `<div class="grid2"><button class="dempty" data-lk="new"><b>＋ Montar o primeiro look</b><small>Escolha pelo menos 2 peças do seu closet: top, bottom (ou vestido), terceira peça, sapato, acessórios e bolsa.</small></button></div>`;
-  return ls.length ? `<div class="clgrid">${ls.map(lkCard).join('')}</div>` : '<p class="empty">Nenhum look com essa busca</p>';
+  return `<div class="btns" style="justify-content:flex-start;margin:-4px 0 14px"><button class="add" data-lk="surprise">🎲 Me surpreenda</button><span class="meta" style="align-self:center">monta um look com as peças que você menos usou</span></div>`
+    + (ls.length ? `<div class="clgrid">${ls.map(lkCard).join('')}</div>` : '<p class="empty">Nenhum look com essa busca</p>');
 }
 /* montar / editar look */
 function lkStart(id, date){
@@ -2617,12 +2624,12 @@ function lkBuilder(){
   const d = CL.lk, n = LKORD.reduce((s,k)=>s+d.by[k].length,0), dress = d.by.DRESS.length>0;
   const slot = k => { const ids=d.by[k], multi=k==='ACCESSORIES', off=(dress&&(k==='TOP'||k==='BOTTOM'))||(!dress&&k==='DRESS'&&(d.by.TOP.length||d.by.BOTTOM.length));
     return `<div class="lkslot${off?' off':''}"><span class="lab">${LKSLOT[k]}${off?` <small>(${k==='DRESS'?'troca top e bottom':'vestido escolhido'})</small>`:''}</span><div class="lkpcs">
-      ${ids.map(cid=>{ const x=clItem(cid); return x?`<span class="lkpc"><i style="${x.cover?`background-image:url(${x.cover})`:''}"></i><small>${esc(x.name)}</small><button type="button" class="x" data-lk="rm|${k}|${cid}" aria-label="Tirar ${esc(x.name)}">×</button></span>`:''; }).join('')}
+      ${ids.map(cid=>{ const x=clItem(cid); return x?`<span class="lkpc"><i style="${x.cover?`background-image:url(${x.cover})`:''}"></i><small>${esc(x.name)}</small>${(n=>n>=2?`<small class="lkwarn" style="margin:0">${n}× em 30 dias</small>`:'')(clIn(x.id,30,d.date||TODAY))}<button type="button" class="x" data-lk="rm|${k}|${cid}" aria-label="Tirar ${esc(x.name)}">×</button></span>`:''; }).join('')}
       ${(!ids.length||multi)?`<button type="button" class="lkplus" data-lk="pick|${k}" aria-label="Escolher ${LKSLOT[k]}">＋</button>`:''}</div></div>`; };
   const rec = d.id ? lkRecent(d.id, d.date||TODAY) : null;
   return `<h2 id="mtitle">${d.id?'Editar look · '+d.id:'Novo look'}</h2><form class="form" id="f-lk">
     <div class="lkslots">${LKORD.map(slot).join('')}</div>
-    <p class="pcap" style="margin-top:4px">${n} peça${n===1?'':'s'} · mínimo 2. O vestido ocupa o lugar de top e bottom.</p>
+    <p class="pcap" style="margin-top:4px">${n} peça${n===1?'':'s'} · mínimo 2. O vestido ocupa o lugar de top e bottom. <button type="button" class="add sm" data-lk="surprise">🎲 ${d.surprise?'Sortear de novo':'Me surpreenda'}</button></p>
     <div class="two"><label>Nome (opcional)<input id="lk-name" maxlength="50" value="${esc(d.name)}" placeholder="Ex.: Reunião de board"></label>
       <label>Ocasião<select id="lk-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,d.occ)).join('')}</select></label></div>
     ${d.id?'':`<label>Usar em (opcional)<input type="date" id="lk-date" value="${d.date}"></label>`}
@@ -2670,7 +2677,7 @@ function lkForDay(d){
   openModal(`<h2 id="mtitle">Look de ${DIA[pd(d).getDay()].toLowerCase()}, ${fmt(d)}</h2>
     <p class="pcap" style="margin-top:0">Os menos usados aparecem primeiro.</p>
     <div class="clgrid lkpick">${ls.map(l=>{ const r=lkRecent(l.id,d); return `<button type="button" class="clcard lkcard${cur===l.id?' on':''}" data-lk="set|${d}|${l.id}">${lkCollage(l)}<b>${esc(l.name||'Look sem nome')}</b><small>${r?`<span class="lkwarn">usado há ${daysAgo(r)>0?daysAgo(r)+' dias':'pouco'} (${fmt(r)})</span>`:lkInfo(l)}</small></button>`; }).join('')}</div>
-    <div class="btns" style="flex-wrap:wrap">${cur?`<button type="button" class="ghost" data-lk="undate|${cur}|${d}">Tirar look deste dia</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button type="button" class="primary" data-lk="new|${d}">＋ Montar novo look</button></div>`);
+    <div class="btns" style="flex-wrap:wrap">${cur?`<button type="button" class="ghost" data-lk="undate|${cur}|${d}">Tirar look deste dia</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button type="button" class="ghost" data-lk="surprise|${d}">🎲 Me surpreenda</button><button type="button" class="primary" data-lk="new|${d}">＋ Montar novo look</button></div>`);
 }
 /* visões do planner */
 function lkDayCard(D){
@@ -2693,6 +2700,7 @@ const EYE = (k, on, label) => `<button type="button" class="eye" data-eye="${k}"
   :'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12s3.6 6 9 6 9-6 9-6M5.5 14.8 3.8 17M9.5 17.6l-.7 2.5M14.5 17.6l.7 2.5M18.5 14.8l1.7 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'}</button>`;
 function lkAction(a, p1, p2){
   if(a==='new'){ lkStart(null, p1||''); return; }
+  if(a==='surprise'){ if(!CL.lk || !document.getElementById('f-lk')) lkStart(null, p1||''); lkSurprise(); return; }
   if(a==='edit'){ lkStart(p1); return; }
   if(a==='open'){ lkDetail(p1); return; }
   if(a==='day'){ if(!lkLooks().length){ lkStart(null,p1); return; } lkForDay(p1); return; }
@@ -2710,6 +2718,91 @@ function lkAction(a, p1, p2){
 }
 
 const eyeOn = k => (S.eye||{})[k] !== false;
+
+/* ---------- Closet parte 2: uso por peça, avisos, me surpreenda, indicador, quero comprar (tudo local) ---------- */
+let WM = {k:null, m:{}};
+function clWearMap(){
+  const k = JSON.stringify([S.lookDays||{}, S.lookUsed||{}, S.pieceWear||{}, (S.looks||[]).map(l=>l.items), TODAY]);
+  if(WM.k===k) return WM.m;
+  const m = {}, add = (id,d) => { const a=(m[id]=m[id]||[]); if(!a.includes(d)) a.push(d); };
+  Object.entries(S.lookDays||{}).forEach(([d,lid])=>{ if(!lkIsUsed(d)) return; const l=LK(lid); if(l) (l.items||[]).forEach(id=>add(id,d)); });
+  Object.entries(S.pieceWear||{}).forEach(([d,ids])=>{ if(d<=TODAY) (ids||[]).forEach(id=>add(id,d)); });
+  Object.values(m).forEach(a=>a.sort());
+  WM = {k, m}; return m;
+}
+const clWear = id => clWearMap()[id] || [];
+const clLast = id => { const a=clWear(id); return a.length?a[a.length-1]:null; };
+const clIn = (id, days, ref) => { ref=ref||TODAY; const from=addDays(ref,-days); return clWear(id).filter(d=>d>=from && d<=ref).length; };
+const clNever = x => !clWear(x.id).length;
+const clForgot = x => { const l=clLast(x.id); return l ? l < addDays(TODAY,-60) : (x.created||'0000') < addDays(TODAY,-60); };
+function clUseTxt(x){ const a=clWear(x.id); return a.length ? `usada ${a.length}× · última ${fmt(a[a.length-1])}` : 'nunca usada'; }
+/* indicador: % do closet usado nos últimos 90 dias */
+function clStat(){ const act=(S.closet||[]).filter(x=>!x.arq), used=act.filter(x=>clIn(x.id,90)>0).length;
+  return {n:act.length, used, pct:act.length?Math.round(used/act.length*100):0, never:act.filter(clNever).length}; }
+/* me surpreenda: sorteio entre as peças menos usadas */
+function clPickLeast(cat, occ, avoid){
+  let c = (S.closet||[]).filter(x=>!x.arq && x.cat===cat && !(avoid||[]).includes(x.id));
+  if(occ && occ!=='ambos'){ const o=c.filter(x=>x.occ===occ||x.occ==='ambos'||!x.occ); if(o.length) c=o; }
+  if(!c.length) return null;
+  c.sort((a,b)=>(clIn(a.id,90)-clIn(b.id,90)) || (clLast(a.id)||'').localeCompare(clLast(b.id)||'') || (Math.random()-.5));
+  const pool = c.slice(0, Math.min(3, c.length)); return pool[Math.floor(Math.random()*pool.length)].id;
+}
+function lkSurprise(){
+  lkKeep(); const d = CL.lk, occ = d.occ, by = {}; LKORD.forEach(k=>by[k]=[]);
+  const has = k => (S.closet||[]).some(x=>!x.arq && x.cat===k), prev = LKORD.flatMap(k=>d.by[k]);
+  const dress = has('DRESS') && (!(has('TOP')&&has('BOTTOM')) || Math.random()<.3);
+  if(dress) by.DRESS=[clPickLeast('DRESS',occ,prev)].filter(Boolean);
+  else { by.TOP=[clPickLeast('TOP',occ,prev)].filter(Boolean); by.BOTTOM=[clPickLeast('BOTTOM',occ,prev)].filter(Boolean); }
+  by.SHOES=[clPickLeast('SHOES',occ,prev)].filter(Boolean);
+  if(Math.random()<.35) by.THIRD_PIECE=[clPickLeast('THIRD_PIECE',occ,prev)].filter(Boolean);
+  by.ACCESSORIES=[clPickLeast('ACCESSORIES',occ,prev)].filter(Boolean);
+  if(LKORD.reduce((s,k)=>s+by[k].length,0)<2){ toast('Cadastre mais peças para eu sortear um look'); return; }
+  d.by = by; d.surprise = true; openModal(lkBuilder());
+}
+/* registrar uso de uma peça sozinha */
+function clWearToggle(id, d){ S.pieceWear=S.pieceWear||{}; const a=S.pieceWear[d]||[];
+  S.pieceWear[d] = a.includes(id) ? a.filter(x=>x!==id) : a.concat(id); if(!S.pieceWear[d].length) delete S.pieceWear[d]; save(); }
+/* quero comprar: espera de 30 dias e peças parecidas que você já tem */
+const WISHDAYS = 30;
+const wishes = () => S.wish||(S.wish=[]);
+function wishSimilar(w){
+  const terms = nrm(w.t).split(/[\s,]+/).filter(t=>t.length>2 && !['com','sem','para','uma','das','dos'].includes(t));
+  const pool = (S.closet||[]).filter(x=>!x.arq && (!w.cat || x.cat===w.cat));
+  const spec = terms.filter(t=>!(pool.length && pool.every(x=>clMatch(x,t))));   /* tira palavras genéricas (ex.: 'blusa' quando a categoria já é Tops) */
+  const score = x => spec.filter(t=>clMatch(x,t)).length;
+  const need = w.cat ? (spec.length?1:0) : Math.min(2, spec.length||99);
+  return pool.map(x=>[x,score(x)]).filter(([,n])=>n>=need).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
+}
+function wishTab(){
+  const ws = wishes(), open = ws.filter(w=>!w.st), done = ws.filter(w=>w.st);
+  const saved = done.filter(w=>w.st==='desisti').reduce((s,w)=>s+(+w.preco||0),0), gave = done.filter(w=>w.st==='desisti').length;
+  const card = w => { const left = WISHDAYS - daysAgo(w.added), sim = wishSimilar(w);
+    return `<div class="wish${w.st?' fin':''}"><div class="wh"><b>${esc(w.t)}</b><span class="meta">${w.cat?CLC[w.cat][0]+' · ':''}${w.preco?brl0(+w.preco)+' · ':''}${w.st?(w.st==='comprei'?'comprei em '+fmt(w.fim):'desisti em '+fmt(w.fim)):left>0?`espera: faltam <b>${left} dia${left===1?'':'s'}</b>`:'<b>30 dias cumpridos</b>'}</span></div>
+      ${!w.st?`<p class="meta" style="white-space:normal;margin:6px 0">${sim.length?`Você já tem <b>${sim.length}</b> peça${sim.length===1?'':'s'} parecida${sim.length===1?'':'s'}:`:'Nenhuma peça parecida no seu closet.'}</p>
+        ${sim.length?`<div class="lkstrip wsim">${sim.slice(0,8).map(x=>`<i role="button" tabindex="0" data-cl="open|${x.id}" title="${esc(x.name)} · ${clUseTxt(x)}" style="${x.cover?`background-image:url(${x.cover})`:''}"></i>`).join('')}</div>`:''}
+        ${w.link?`<p class="meta"><a href="${esc(w.link)}" target="_blank" rel="noopener">ver na loja ↗</a></p>`:''}
+        <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="add sm" data-wish="desisti|${w.id}">Desisti</button>${left<=0?`<button class="add sm" data-wish="comprei|${w.id}">Comprei</button>`:''}<button class="add sm" data-wish="del|${w.id}" aria-label="Excluir">×</button></div>`:''}</div>`; };
+  return `<div class="wishtop"><p class="meta" style="white-space:normal;margin:0">Anote o que deu vontade de comprar e espere ${WISHDAYS} dias. Enquanto isso, veja o que você já tem.${gave?` <b>Você desistiu de ${gave} compra${gave===1?'':'s'}${saved?` · ${brl0(saved)} que ficaram no bolso`:''}.</b>`:''}</p>
+      <button class="add" data-wish="new">+ Quero comprar</button></div>
+    ${open.length?open.sort((a,b)=>a.added.localeCompare(b.added)).map(card).join(''):'<p class="empty">Nada na lista de espera</p>'}
+    ${done.length?`<details style="margin-top:14px"><summary>Decididos (${done.length})</summary>${done.slice().reverse().map(card).join('')}</details>`:''}`;
+}
+function wishForm(){
+  return `<h2 id="mtitle">Quero comprar</h2><form class="form" id="f-wish">
+    <label>O que você quer comprar?<input id="wf-t" required maxlength="80" placeholder="Ex.: blusa rosa de seda"></label>
+    <div class="two"><label>Categoria<select id="wf-cat"><option value="">Não sei / outra</option>${Object.entries(CLC).map(([k,[l]])=>opt(k,l,'')).join('')}</select></label>
+      <label>Preço (R$, opcional)<input id="wf-p" inputmode="decimal"></label></div>
+    <label>Link (opcional)<input id="wf-l" type="url" placeholder="https://"></label>
+    <p class="pcap">A compra fica em espera por ${WISHDAYS} dias. Se ainda quiser depois disso, é porque vale a pena.</p>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Adicionar</button></div></form>`;
+}
+function wishAction(a, id){
+  if(a==='new'){ openModal(wishForm()); return; }
+  const w = wishes().find(x=>x.id===id); if(!w) return;
+  if(a==='del'){ if(!confirm('Excluir "'+w.t+'" da lista?')) return; S.wish=S.wish.filter(x=>x.id!==id); }
+  else { w.st=a; w.fim=TODAY; toast(a==='desisti'?'Boa! Ficou no bolso'+(w.preco?' · '+brl0(+w.preco):''):'Registrado. Cadastre a peça nova no closet quando chegar'); }
+  save(); render();
+}
 
 function clNewForm(){
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
@@ -2745,7 +2838,8 @@ function clDetail(id){
       <div class="two"><label>Cor predominante<select id="cle-cor">${[...new Set([x.cor,...CORES].filter(Boolean))].map(c=>opt(c,c,x.cor)).join('')}</select></label>
         <label>Ocasião<select id="cle-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,x.occ)).join('')}</select></label></div>
       <label>Cores e detalhes <small style="text-transform:none;letter-spacing:0">(ajuda a busca)</small><input id="cle-tags" maxlength="120" value="${esc(x.tags||'')}" placeholder="Ex.: rosa claro, listrado, linho, manga bufante"></label>
-      <dl class="facts"><dt>ID</dt><dd>${x.id}</dd><dt>Original</dt><dd>${esc(x.orig&&x.orig.name||'—')}</dd><dt>Catálogo</dt><dd>${esc(x.catalog&&x.catalog.name||'—')}</dd><dt>Cadastro</dt><dd>${fdate(x.created)}</dd></dl>
+      <div class="two" style="align-items:end"><label>Usei só esta peça em<input type="date" id="cle-wd" value="${TODAY}" max="${TODAY}"></label><button type="button" class="ghost" data-clwear="${x.id}">Registrar uso</button></div>
+      <dl class="facts"><dt>Uso</dt><dd>${clUseTxt(x)}${clWear(x.id).length?' · '+clWear(x.id).slice(-5).map(fmt).join(', '):''}</dd><dt>ID</dt><dd>${x.id}</dd><dt>Original</dt><dd>${esc(x.orig&&x.orig.name||'—')}</dd><dt>Catálogo</dt><dd>${esc(x.catalog&&x.catalog.name||'—')}</dd><dt>Cadastro</dt><dd>${fdate(x.created)}</dd></dl>
       <div class="btns" style="flex-wrap:wrap"><button type="button" class="ghost" data-cl="del|${x.id}">Excluir</button><button type="button" class="ghost" data-cl="arq|${x.id}">${x.arq?'Desarquivar':'Arquivar'}</button>
         <button type="button" class="ghost" data-cl="dl|${x.id}">Baixar JPG</button>${x.orig?`<button type="button" class="ghost" data-cl="redo|${x.id}">Tratar de novo</button>`:''}<button class="primary">Salvar</button></div></form>`);
   if(x.catalog && x.catalog.path) clURL(x.catalog.path).then(u=>{ const el=document.getElementById('cl-big'); if(el) el.src=u; }).catch(()=>{});
@@ -3312,6 +3406,8 @@ document.addEventListener('click', e => {
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
   const sqk = t.closest('[data-studyq]'); if(sqk){ const m=+sqk.dataset.studyq, last=(S.study||[])[0]; (S.study=S.study||[]).unshift({id:nid(),d:TODAY,min:m,t:last?last.t:''}); save(); render(); toast('+'+hm(m)+' de estudo hoje'); return; }
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
+  const wsb = t.closest('[data-wish]'); if(wsb){ e.preventDefault(); const [a,id]=wsb.dataset.wish.split('|'); wishAction(a,id); return; }
+  const cwb = t.closest('[data-clwear]'); if(cwb){ const id=cwb.dataset.clwear, dd=(document.getElementById('cle-wd')||{}).value||TODAY; const had=((S.pieceWear||{})[dd]||[]).includes(id); clWearToggle(id,dd); render(); clDetail(id); toast(had?'Uso de '+fmt(dd)+' removido':'Uso registrado em '+fmt(dd)); return; }
   const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
   const ctb = t.closest('[data-cltab]'); if(ctb){ CL.tab=ctb.dataset.cltab; render(); return; }
   const eyb = t.closest('[data-eye]'); if(eyb){ const k=eyb.dataset.eye; S.eye=S.eye||{}; S.eye[k]=!eyeOn(k); save(); render(); return; }
@@ -3358,6 +3454,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-login'){ loginSubmit(f); return; }
   if(f.id.startsWith('f-cl')){ clSubmit(f); return; }
   if(f.id==='f-lk'){ lkSave(); return; }
+  if(f.id==='f-wish'){ const t=v('wf-t').trim(); if(!t) return; wishes().push({id:'w'+nid(), t, cat:v('wf-cat'), preco:v('wf-p').trim()?parseMoney(v('wf-p')):null, link:v('wf-l').trim(), added:TODAY}); save(); closeModal(); render(); toast('Em espera por '+WISHDAYS+' dias'); return; }
   if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; if(d===TODAY){ S.lookUsed=S.lookUsed||{}; S.lookUsed[d]=true; } save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
   const fd = new FormData(f);
   if(f.dataset.tadd){ const [pid,list]=f.dataset.tadd.split('|'); const it=fd.get('item'); S.trips[pid][list].push(list==='roteiro'?it:[it,false]); save(); render(); return; }
