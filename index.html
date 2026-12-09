@@ -612,6 +612,18 @@ table.fwt{min-width:980px}
 .gbtns{flex-wrap:wrap;justify-content:flex-start!important}
 .gcl{max-height:240px;overflow:auto;margin:8px 0 12px}
 .gcl .row.gsel{background:var(--soft);outline:1px solid var(--accent)}
+.gqadd{display:flex;gap:8px;align-items:stretch}.gqadd input{flex:1;min-width:0}
+.gpbtn{display:inline-flex;align-items:center;white-space:nowrap;cursor:pointer;text-transform:none;letter-spacing:.02em}
+.gthumb{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line);background:var(--soft);display:block}
+.gthumb:not([src]){visibility:hidden}.gthumb.err,.gnoimg{display:none}
+.gprints{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:6px 0 10px}
+.gprints figure{margin:0;position:relative}
+.gprints figure>button:first-child{display:block;width:100%}
+.gprints img{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);background:var(--soft);display:block}
+.gprints .x{position:absolute;top:4px;right:4px;background:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line)}
+.gaibar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.gaibar label{cursor:pointer}
+.gsug li a small{white-space:normal}
 .gtrow{display:grid;grid-template-columns:1fr 44px;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
 .gtrow textarea{grid-column:1/-1}
 .gtrow input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);background:none}
@@ -980,7 +992,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v32 · 09/12/2026';
+const APP_VERSION = 'v33 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2978,7 +2990,7 @@ const gdLinked = n => (n.links||[]).map(GN).filter(Boolean);
 function gdLink(a, b){ if(!a||!b||a===b) return; a.links=a.links||[]; b.links=b.links||[];
   if(!a.links.includes(b.id)) a.links.push(b.id); if(!b.links.includes(a.id)) b.links.push(a.id); }
 function gdUnlink(a, b){ a.links=(a.links||[]).filter(x=>x!==b.id); b.links=(b.links||[]).filter(x=>x!==a.id); }
-const gdNew = o => ({id:'g'+nid(), tipo:'ref', t:'', url:'', desc:'', img:'', site:'', tema:'', resumo:'', porque:'', ftipo:'', fnome:'', aplicar:'', links:[], aplic:null, task:'', created:TODAY, ...o});
+const gdNew = o => ({id:'g'+nid(), tipo:'ref', t:'', url:'', desc:'', img:'', site:'', tema:'', resumo:'', porque:'', ftipo:'', fnome:'', aplicar:'', links:[], prints:[], aplic:null, task:'', created:TODAY, ...o});
 /* título a partir do endereço, quando o site não deixa ler (ex.: Medium) */
 function gdSlugTitle(u){ try { const p = new URL(u).pathname.split('/').filter(Boolean).pop()||'';
   const s = decodeURIComponent(p).replace(/-[0-9a-f]{8,}$/i,'').replace(/[-_]+/g,' ').replace(/\.\w+$/,'').trim();
@@ -3026,6 +3038,7 @@ function gdFlush(){
 
 /* ---------- visões ---------- */
 V.jardim = () => {
+  setTimeout(gdHydrate, 0);
   const g = gd(), ns = g.notes, c = [0,0,0,0]; ns.forEach(n=>c[gdStage(n)]++);
   const tabs = [['notas','Notas',ns.length],['mapa','Mapa',''],['apr','Aprendizado',ns.filter(n=>n.tipo==='apr').length],['rev','Revisão',gdRevDue()?'•':'']];
   if(!tabs.some(([k])=>k===GD.tab)) GD.tab = 'notas';
@@ -3038,7 +3051,7 @@ function gdCard(n, small){
   const tm = GT(n.tema), st = gdStage(n), txt = n.resumo || n.desc || n.porque || '';
   return `<article class="gcard${small?' sm':''} st${st}" data-gd="open|${n.id}" role="button" tabindex="0" style="--tc:${gCol(n.tema)}">
     <div class="gch"><span title="${GSTGN[st]}">${GSTG[st]}</span>${tm?`<span class="gtema">${esc(tm.n)}</span>`:'<span class="gtema none">sem tema</span>'}<span class="gtype">${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span></div>
-    <b>${esc(n.t||'(sem título)')}</b>${!small&&txt?`<p>${esc(txt.slice(0,180))}${txt.length>180?'…':''}</p>`:''}
+    ${(n.prints||[]).length?`<img class="gthumb" data-gdimg="${esc(n.prints[0].t)}" alt="">`:''}<b>${esc(n.t||'(sem título)')}</b>${!small&&txt?`<p>${esc(txt.slice(0,180))}${txt.length>180?'…':''}</p>`:''}
     <small>${[n.site, n.tipo==='apr'&&n.fnome?esc(n.fnome):'', fmt(n.created), (n.links||[]).length?(n.links.length+' conex'+(n.links.length===1?'ão':'ões')):'', n.aplic?'✓ aplicado':''].filter(Boolean).join(' · ')}</small></article>`;
 }
 function gdNotes(){
@@ -3046,7 +3059,7 @@ function gdNotes(){
   const filt = !!(GD.q||GD.tema||GD.tipo);
   const list = all.filter(n=>(filt || gdStage(n)>1) && (!GD.tema || (GD.tema==='-'?!n.tema:n.tema===GD.tema)) && (!GD.tipo || n.tipo===GD.tipo)
     && (!GD.q || nrm([n.t,n.resumo,n.desc,n.porque,n.aplicar,n.fnome,n.site,(GT(n.tema)||{}).n].join(' ')).includes(nrm(GD.q))));
-  return `<div class="gqadd"><input class="gdq-in" placeholder="Cole um link ou escreva uma ideia e tecle Enter" aria-label="Guardar rápido no jardim" enterkeyhint="done" autocomplete="off"></div>
+  return `<div class="gqadd"><input class="gdq-in" placeholder="Cole um link ou escreva uma ideia" aria-label="Guardar rápido no jardim" enterkeyhint="done" autocomplete="off"><label class="add gpbtn" title="Guardar print ou foto">📷 Print<input type="file" accept="image/*" multiple data-gdprint="new" hidden></label></div>
     ${inbox.length && !filt?`<section class="ginbox"><h2 class="label">Caixa de entrada <span class="r"><small>${inbox.length} semente${inbox.length===1?'':'s'} · dê um tema e escreva por que vale guardar</small></span></h2>
       <div class="ggrid">${inbox.map(n=>gdCard(n,1)).join('')}</div></section>`:''}
     <input class="clq" id="gdq" data-gdq="1" value="${esc(GD.q)}" placeholder="Buscar no jardim…" aria-label="Buscar no jardim" autocomplete="off" enterkeyhint="search">
@@ -3163,7 +3176,9 @@ function gdDetail(id){
   const f = (l, v) => v ? `<div class="gf"><h4>${l}</h4><p>${esc(v).replace(/\n/g,'<br>')}</p></div>` : '';
   openModal(`<h2 id="mtitle">${esc(n.t)}</h2>
     <p class="meta gdm"><span>${GSTG[st]} ${GSTGN[st]}</span>${tm?`<span><i class="gdot" style="background:${tm.c}"></i>${esc(tm.n)}</span>`:'<span>sem tema</span>'}<span>${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span><span>guardado em ${fmt(n.created)}</span></p>
-    ${n.img?`<img class="gimg" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+    ${(n.prints||[]).length?`<div class="gprints">${n.prints.map((x,i)=>`<figure><button type="button" data-gd="full|${n.id}|${i}" aria-label="Abrir print ${i+1} em tamanho real"><img data-gdimg="${esc(x.p)}" alt="Print ${i+1}"></button><button type="button" class="x" data-gd="delprint|${n.id}|${i}" aria-label="Excluir print ${i+1}">×</button></figure>`).join('')}</div>`
+      : n.img?`<img class="gimg" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+    <div class="gaibar"><button class="add sm" data-gd="ai|${n.id}">✨ ${n.ai?'Resumir de novo':'Resumir com IA'}</button>${(n.prints||[]).length<GPRMAX?`<label class="add sm">＋ Print<input type="file" accept="image/*" multiple data-gdprint="${n.id}" hidden></label>`:''}<small class="meta">IA usada ${gdAIMonth()}× este mês${n.ai?' · resumo de '+fmt(n.ai.d):''}</small></div>
     ${n.url?`<p><a class="add sm" href="${esc(n.url)}" target="_blank" rel="noopener">Abrir ${esc(n.site||gSite(n.url))} ↗</a></p>`:''}
     ${n.desc && n.desc!==n.resumo?`<p class="meta" style="white-space:normal">${esc(n.desc)}</p>`:''}
     ${f(n.tipo==='apr'?'Ideia principal':n.tipo==='ideia'?'Sua ideia':'Resumo', n.resumo)}${f('Por que vale guardar', n.porque)}
@@ -3171,7 +3186,9 @@ function gdDetail(id){
     ${n.aplic?`<div class="gf gapl"><h4>🌳 Aplicado em ${fmt(n.aplic.d)} <button class="add sm" data-gd="unapply|${n.id}">Desfazer</button></h4>${n.aplic.txt?`<p>${esc(n.aplic.txt)}</p>`:''}</div>`:''}
     ${tk?`<div class="gf"><h4>Tarefa</h4><p><a href="#" data-open="${tk.id}">${esc(tk.t)}</a> · ${tk.status==='done'?'concluída':tk.date?fmt(tk.date):'sem data'}</p></div>`:''}
     <div class="gf"><h4>Conexões</h4>${gdLinked(n).length?`<ul class="gconn">${gdLinked(n).map(o=>`<li><i class="gdot" style="background:${gCol(o.tema)}"></i><a href="#" data-gd="open|${o.id}">${GTYPE[o.tipo][1]} ${esc(o.t)}</a><button class="x" data-gd="unlink|${n.id}|${o.id}" aria-label="Desconectar ${esc(o.t)}">×</button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma ainda</p>'}</div>
+    ${(s=>s.length?`<div class="gf gsug"><h4>Talvez conecte com</h4><ul class="gconn">${s.map(({o,sh})=>`<li><i class="gdot" style="background:${gCol(o.tema)}"></i><a href="#" data-gd="open|${o.id}">${GTYPE[o.tipo][1]} ${esc(o.t)}<small class="meta"> · em comum: ${esc(sh.slice(0,3).join(', '))}</small></a><button class="add sm" data-gd="link|${n.id}|${o.id}">Conectar</button></li>`).join('')}</ul></div>`:'')(gdSuggestLinks(n))}
     <div class="btns gbtns"><button class="add sm" data-gd="edit|${n.id}">Editar</button><button class="add sm" data-gd="connect|${n.id}">Conectar</button>${n.aplic?'':`<button class="add sm" data-gd="apply|${n.id}">Apliquei</button>`}${tk?'':`<button class="add sm" data-gd="task|${n.id}">Virar tarefa</button>`}<button class="add sm" data-gd="del|${n.id}">Excluir</button><button type="button" class="ghost" data-close>Fechar</button></div>`);
+  gdHydrate();
 }
 function gdConnect(id){
   const n = GN(id), others = gd().notes.filter(o=>o.id!==id && !(n.links||[]).includes(o.id));
@@ -3228,6 +3245,7 @@ function gdHelp(){
       <li>Adicione a ação <b>Abrir URLs</b>.</li></ol>
     <label class="form">Endereço para colar na ação Texto<input readonly value="${esc(base)}" onclick="this.select()"></label>
     <div class="btns" style="justify-content:flex-start"><button class="add sm" data-gd="copybase">Copiar endereço</button></div>
+    <p class="pcap"><b>Prints:</b> no Jardim, toque em <b>📷 Print</b> e escolha na galeria (dá para escolher vários). No computador, também dá para colar a imagem com ⌘V.</p>
     <p class="pcap">O link abre o One Life no Safari. Na primeira vez, entre com sua conta lá: a nota entra na caixa de entrada 🌱 e sincroniza com o app.</p>
     <div class="btns"><button type="button" class="primary" data-close>Entendi</button></div>`);
 }
@@ -3243,14 +3261,111 @@ function gdAction(a, id, id2){
   if(a==='help'){ gdHelp(); return; }
   if(a==='fetch'){ gdFetchInForm(); return; }
   if(a==='copybase'){ const s = location.origin+location.pathname+'#jardim?s='; (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('Endereço copiado'),()=>toast('Toque no campo e copie')); return; }
+  if(a==='ai'){ gdSummarize(id); return; }
+  if(a==='link' && n){ const o = GN(id2); if(o){ gdLink(n,o); save(); render(); gdDetail(id); toast('Conectado · virou 🌳'); } return; }
+  if(a==='delprint'){ gdDelPrint(id, id2); return; }
+  if(a==='full' && n){ const x=(n.prints||[])[+id2]; if(x) clURL(x.p).then(u=>window.open(u,'_blank')).catch(()=>toast('Não consegui abrir o print')); return; }
   if(a==='unapply' && n){ n.aplic = null; save(); render(); gdDetail(id); return; }
   if(a==='unlink' && n){ const o = GN(id2); if(o) gdUnlink(n,o); save(); render(); gdDetail(id); return; }
   if(a==='task' && n){ const tk = gdToTask(n); save(); render(); openModal(taskForm('edit:'+tk.id)); return; }
-  if(a==='del' && n){ if(!confirm('Excluir "'+n.t+'" do jardim?')) return; g.notes.forEach(o=>{ o.links=(o.links||[]).filter(x=>x!==id); }); g.notes = g.notes.filter(x=>x!==n); save(); closeModal(); render(); return; }
+  if(a==='del' && n){ if(!confirm('Excluir "'+n.t+'" do jardim?')) return; g.notes.forEach(o=>{ o.links=(o.links||[]).filter(x=>x!==id); }); gdRemoveFiles(n); g.notes = g.notes.filter(x=>x!==n); save(); closeModal(); render(); return; }
   if(a==='picktasks'){ const nextMon = addDays(monday(TODAY),7), ns = GD.pick.map(GN).filter(Boolean); ns.forEach(x=>gdToTask(x,nextMon)); GD.pick = [];
     save(); render(); toast(ns.length+' tarefa'+(ns.length===1?'':'s')+' criada'+(ns.length===1?'':'s')+' para '+fmt(nextMon)); return; }
   if(a==='revdone'){ g.rev[gdWk()] = TODAY; save(); render(); toast('Revisão da semana concluída 🌿'); return; }
   if(a==='revundo'){ delete g.rev[gdWk()]; save(); render(); return; }
+}
+
+/* ---------- Jardim · Fase 2: prints, Resumir com IA (botão), sugestões de conexão (sem IA) ---------- */
+const GPRMAX = 3;
+async function gdImgBlob(file, max, q){
+  const u = URL.createObjectURL(file);
+  try { const i = await loadImg(u), k = Math.min(1, max/Math.max(i.naturalWidth, i.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth*k); c.height = Math.round(i.naturalHeight*k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(i,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(res,'image/jpeg',q)); }
+  finally { URL.revokeObjectURL(u); }
+}
+async function gdAddPrint(n, file){
+  if(!clReady()) throw new Error('Entre na sua conta para guardar prints.');
+  const base = `${SESSION.user.id}/04_JARDIM/${n.id}_${Date.now().toString(36)}`;
+  const big = await gdImgBlob(file, 1800, .86), th = await gdImgBlob(file, 420, .72);
+  await clUp(base+'.jpg', big, 'image/jpeg'); await clUp(base+'_t.jpg', th, 'image/jpeg');
+  n.prints = (n.prints||[]).concat({p:base+'.jpg', t:base+'_t.jpg'});
+}
+/* prints novos viram sementes (um por imagem) */
+async function gdNewPrints(files){
+  files = [...files].filter(f=>/^image\//.test(f.type)); if(!files.length) return;
+  if(!clReady()){ toast('Entre na sua conta para guardar prints'); return; }
+  toast(files.length>1?`Guardando ${files.length} prints…`:'Guardando print…');
+  let ok = 0;
+  for(const f of files){ const n = gdNew({t:'Print de '+fmt(TODAY)+' '+new Date().toTimeString().slice(0,5)});
+    try { await gdAddPrint(n, f); gd().notes.unshift(n); ok++; } catch(e){ toast(e.message||'Não consegui guardar o print'); } }
+  if(ok){ save(); GD.tab='notas'; render(); toast(ok>1?`${ok} prints guardados 🌱`:'Print guardado 🌱 · abra e toque em Resumir com IA para ler'); }
+}
+async function gdPrintTo(id, files){
+  const n = GN(id); if(!n) return; files = [...files].filter(f=>/^image\//.test(f.type)).slice(0, GPRMAX-(n.prints||[]).length);
+  if(!files.length){ toast(`Até ${GPRMAX} prints por nota`); return; }
+  try { for(const f of files) await gdAddPrint(n, f); save(); render(); gdDetail(id); toast('Print adicionado'); } catch(e){ toast(e.message||'Não consegui guardar o print'); }
+}
+async function gdDelPrint(id, i){
+  const n = GN(id); if(!n || !n.prints || !n.prints[+i]) return; if(!confirm('Excluir este print?')) return;
+  const x = n.prints.splice(+i,1)[0]; save(); render(); gdDetail(id);
+  try { await SB.storage.from(CLB).remove([x.p, x.t]); } catch(_){}
+}
+function gdRemoveFiles(n){ const ps = (n.prints||[]).flatMap(x=>[x.p,x.t]); if(ps.length && clReady()) SB.storage.from(CLB).remove(ps).catch(()=>{}); }
+/* carrega as imagens do Storage depois de desenhar (com cache no aparelho) */
+function gdHydrate(){
+  document.querySelectorAll('img[data-gdimg]:not([src])').forEach(img=>{
+    if(!clReady()){ img.replaceWith(Object.assign(document.createElement('span'),{className:'gnoimg',textContent:'🖼'})); return; }
+    clURL(img.dataset.gdimg).then(u=>{ img.src = u; }).catch(()=>{ img.alt='print indisponível'; img.classList.add('err'); });
+  });
+}
+/* ---------- Resumir com IA (só no botão) ---------- */
+const gdAIMonth = () => ((gd().ai||{})[TODAY.slice(0,7)]||0);
+async function gdSummarize(id){
+  const n = GN(id); if(!n) return;
+  if(!clReady()){ toast('Entre na sua conta para usar a IA'); return; }
+  const b = $(`[data-gd="ai|${id}"]`); if(b){ b.disabled = true; b.textContent = 'Resumindo…'; }
+  try {
+    const {data, error} = await SB.functions.invoke('garden', {body:{action:'summarize', url:n.url||'', text:[n.desc, n.resumo].filter(Boolean).join('\n\n'),
+      prints:(n.prints||[]).map(x=>x.p), title:n.t, why:n.porque, themes:gd().themes.map(t=>({id:t.id, n:t.n}))}});
+    if(error){ let m = error.message; try { const j = await error.context.json(); if(j && j.error) m = j.error; } catch(_){}
+      if(/Failed to send|not found/i.test(m)) m = 'A função de IA do jardim não respondeu. Tente de novo.'; throw new Error(m); }
+    const g = gd(); g.ai = g.ai||{}; const m = TODAY.slice(0,7); g.ai[m] = (g.ai[m]||0)+1; save();
+    openModal(gdAIForm(id, data));
+  } catch(e){ if(b){ b.disabled = false; b.textContent = '✨ Resumir com IA'; } toast(e.message||'Não consegui resumir'); }
+}
+const gdSlugLike = n => !n.t || /^Print de /.test(n.t) || (n.url && n.t===gdSlugTitle(n.url)) || n.t===n.site;
+function gdAIForm(id, d){
+  const n = GN(id), g = gd(), tema = n.tema || (GT(d.tema) ? d.tema : '');
+  const res = [d.resumo, ...(d.ideias||[]).map(x=>'• '+x)].filter(Boolean).join('\n');
+  return `<h2 id="mtitle">Sugestão da IA</h2><form class="form" id="f-gdai"><input type="hidden" id="gai-id" value="${id}">
+    <p class="pcap">Leu ${d.source==='pagina'?'a página':d.source==='print'?'o(s) print(s)':'o texto da nota'}. Revise e edite antes de salvar. Nada muda na nota se você descartar.</p>
+    <label>Título<input id="gai-t" maxlength="160" value="${esc(gdSlugLike(n)?d.titulo:n.t)}"></label>
+    <label>Resumo e ideias-chave<textarea id="gai-r" rows="7">${esc(n.resumo && n.resumo!==n.desc ? n.resumo+'\n\n'+res : res)}</textarea></label>
+    <label>Como aplicar<textarea id="gai-a" rows="2">${esc(n.aplicar || d.aplicar || '')}</textarea></label>
+    <fieldset class="gtemas"><legend>Tema${!n.tema&&tema?' · sugerido pela IA':''}</legend>${g.themes.map(t=>`<label style="--tc:${t.c}"><input type="radio" name="gai-tema" value="${t.id}"${tema===t.id?' checked':''}><span>${esc(t.n)}</span></label>`).join('')}<label><input type="radio" name="gai-tema" value=""${!tema?' checked':''}><span>Sem tema</span></label></fieldset>
+    <div class="btns"><button type="button" class="ghost" data-gd="open|${id}">Descartar</button><button class="primary">Salvar na nota</button></div></form>`;
+}
+function gdAISubmit(f){
+  const v = k => (document.getElementById(k)||{}).value||'', n = GN(v('gai-id')); if(!n) return; const was = gdStage(n);
+  n.t = v('gai-t').trim() || n.t; n.resumo = v('gai-r').trim(); n.aplicar = v('gai-a').trim(); n.tema = (f.querySelector('[name=gai-tema]:checked')||{}).value||'';
+  n.ai = {d:TODAY}; save(); render(); gdDetail(n.id); const now = gdStage(n); toast(now>was ? `Resumo salvo · virou ${GSTG[now]} ${GSTGN[now].toLowerCase()}` : 'Resumo salvo');
+}
+/* ---------- sugestões de conexão (palavras em comum, sem IA) ---------- */
+const GSTOP = new Set(('a o os as de da do das dos e em um uma uns umas para por com sem que se no na nos nas ao aos como mais mas ou seu sua seus suas sobre entre quando muito pode ser ter isso esse essa este esta voce mesmo cada todo toda todos todas fazer feito ainda depois antes porque onde '
+  +'the of and to in for on with is are be by it this that you your from at as an or how what why not can will more about into than then they them their our we print').split(' '));
+const gdStem = w => w.length>5 ? w.replace(/(mente|coes|cao|oes|aes|ais|eis|ing|s)$/,'') : w.replace(/s$/,'');
+function gdTok(n){ return [...new Set(nrm([n.t,n.resumo,n.porque,n.aplicar,n.desc,n.fnome].join(' ')).replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>3 && !GSTOP.has(w) && !/^\d+$/.test(w)).map(gdStem))]; }
+function gdSuggestLinks(n, k=3){
+  const all = gd().notes; if(all.length<2) return [];
+  const toks = new Map(all.map(o=>[o.id, gdTok(o)])), df = {};
+  toks.forEach(ts=>ts.forEach(w=>{ df[w]=(df[w]||0)+1; }));
+  const N = all.length, mine = new Set(toks.get(n.id));
+  return all.filter(o=>o.id!==n.id && !(n.links||[]).includes(o.id)).map(o=>{ let s = 0; const sh = [];
+      toks.get(o.id).forEach(w=>{ if(mine.has(w) && (df[w]<N || N<=4)){ s += Math.log(1+N/df[w]); sh.push(w); } });
+      if(o.tema && o.tema===n.tema && sh.length) s += .6; return {o, s, sh}; })
+    .filter(x=>x.sh.length && x.s>=1.5).sort((a,b)=>b.s-a.s).slice(0,k);
 }
 
 let DRAWER_T;
@@ -3925,6 +4040,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-gd'){ gdSubmit(f); return; }
   if(f.id==='f-gdc'){ gdConnectSubmit(); return; }
   if(f.id==='f-gdt'){ gdThemesSubmit(); return; }
+  if(f.id==='f-gdai'){ gdAISubmit(f); return; }
   if(f.id==='f-gda'){ const n=GN(v('gda-id')); if(n){ n.aplic={d:v('gda-d')||TODAY, txt:v('gda-t').trim()}; const tk=n.task&&S.tasks.find(x=>x.id===n.task); if(tk && tk.status!=='done') tk.status='done'; save(); closeModal(); render(); toast('Aplicado · virou 🌳 árvore'); } return; }
   if(f.id==='f-wish'){ const t=v('wf-t').trim(); if(!t) return; wishes().push({id:'w'+nid(), t, cat:v('wf-cat'), preco:v('wf-p').trim()?parseMoney(v('wf-p')):null, link:v('wf-l').trim(), added:TODAY}); save(); closeModal(); render(); toast('Em espera por '+WISHDAYS+' dias'); return; }
   if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; if(d===TODAY){ S.lookUsed=S.lookUsed||{}; S.lookUsed[d]=true; } save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
@@ -4084,6 +4200,7 @@ const onFormChange = e => {
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
   if(e.target.dataset && e.target.dataset.gdq){ GD.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('gdq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.gdcq){ const q=nrm(e.target.value.trim()); document.querySelectorAll('[data-gdcpick]').forEach(li=>{ li.hidden = !!q && !li.dataset.hay.includes(q); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdtipo){ GD.tipo=e.target.value; render(); return; }
@@ -4121,6 +4238,7 @@ const onFormChange = e => {
   }
 };
 document.addEventListener('input', onFormChange);
+document.addEventListener('paste', e => { if(location.hash!=='#jardim' || !$('#modal').hidden) return; const fl=[...((e.clipboardData||{}).files||[])].filter(f=>/^image\//.test(f.type)); if(fl.length){ e.preventDefault(); gdNewPrints(fl); } });
 document.addEventListener('change', onFormChange);
 addEventListener('hashchange', () => { REPOS=null; render(); window.scrollTo(0,0); });
 /* arrastar a foto de capa (modo Reposicionar) */
