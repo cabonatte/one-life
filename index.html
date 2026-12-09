@@ -546,6 +546,7 @@ table.fwt{min-width:980px}
 .lkcard.on{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
 .eye{background:none;border:0;padding:2px 4px;margin:-2px 0;color:var(--muted);cursor:pointer;vertical-align:middle;line-height:0}
 .eye:hover,.eye[aria-pressed="true"]{color:var(--fg)}
+.hadd{width:100%;margin-top:12px}.tl-row.blank.clk{cursor:pointer}.tl-row.blank .hplus{grid-column:2/-1;justify-self:end;color:var(--muted);opacity:0;font-size:13px;padding-right:6px}.tl-row.blank.clk:hover .hplus,.tl-row.blank.clk:focus .hplus{opacity:1}@media (hover:none){.tl-row.blank .hplus{opacity:.35}}
 .actcol{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.lkeye{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:4px}
 .cell .lkdot{font-size:10px;margin-left:3px}
 .fin-hid{letter-spacing:.2em;color:var(--muted)}
@@ -890,7 +891,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v30 · 09/12/2026';
+const APP_VERSION = 'v31 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1279,7 +1280,7 @@ V.dia = D => {
           ${tlist(byO(bySlot(k)),'date:'+D+'|slot:'+k)}`).join('')}
       </section>
       <section class="o-rot">
-        <h2 class="label">${isT?'Rotina de hoje':'Rotina do dia'} <span class="r">${D>TODAY?'<small>marque no dia</small>':''}<a class="add sm" href="#habitos">Ver evolução</a></span></h2>
+        <h2 class="label">${isT?'Rotina de hoje':'Rotina do dia'} <span class="r">${D>TODAY?'<small>marque no dia</small>':''}<button class="add sm" data-xedit="habit|new:${pd(D).getDay()}:1">+ Item</button><a class="add sm" href="#habitos">Ver evolução</a></span></h2>
         <ul class="tl">${sleepRow(D)}${S.habits.filter(h=>SCH(h,D)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>habBlock(h,{d:D})).join('')}</ul>
       </section>
       ${isT?`<section class="o-att">
@@ -1771,9 +1772,10 @@ V.habitos = () => {
     <div class="actions"><button class="add" data-xedit="habit|new:${wd}">+ Item na rotina</button></div></div>
   <div class="cols">
     <section>
-      <h2 class="label">Rotina por dia <span class="r"><small>✎ para editar · horário e dias</small></span></h2>
+      <h2 class="label">Rotina por dia <span class="r"><small>✎ para editar</small><button class="add sm" data-xedit="habit|new:${wd}:1">+ Item</button></span></h2>
       <div class="dtabs" role="group" aria-label="Dia da semana">${[1,2,3,4,5,6,0].map(d=>`<button data-hday="${d}" aria-pressed="${d===wd}">${DAYN[d]}${d===pd(TODAY).getDay()?' ·':''}</button>`).join('')}</div>
-      <ul class="tl">${wd===pd(TODAY).getDay()?sleepRow():''}${[...new Set([...hours, ...dayHabs.map(h=>htime(h,dayDate).slice(0,2))])].sort().map(hr=>{const hs=dayHabs.filter(h=>htime(h,dayDate).slice(0,2)===hr).sort((a,b)=>htime(a,dayDate).localeCompare(htime(b,dayDate))); return hs.length?hs.map(h=>habBlock(h,{edit:1,d:dayDate})).join(''):`<li class="tl-row blank"><span class="hr">${hr}</span></li>`;}).join('')}</ul>
+      <ul class="tl">${wd===pd(TODAY).getDay()?sleepRow():''}${[...new Set([...hours, ...dayHabs.map(h=>htime(h,dayDate).slice(0,2))])].sort().map(hr=>{const hs=dayHabs.filter(h=>htime(h,dayDate).slice(0,2)===hr).sort((a,b)=>htime(a,dayDate).localeCompare(htime(b,dayDate))); return hs.length?hs.map(h=>habBlock(h,{edit:1,d:dayDate})).join(''):`<li class="tl-row blank clk" data-xedit="habit|new:${wd}:1:${hr}" role="button" tabindex="0" aria-label="Adicionar item às ${hr}h"><span class="hr">${hr}</span><span class="hplus">＋</span></li>`;}).join('')}</ul>
+      <button class="dempty hadd" data-xedit="habit|new:${wd}:1"><b>＋ Adicionar item na rotina de ${DIA[wd].toLowerCase()}</b><small>Depois você pode marcar outros dias no mesmo item.</small></button>
     </section>
     <div class="stack">
       <section>
@@ -1899,8 +1901,8 @@ function recipeForm(id){
 
 /* generic editors: habits, areas, notes, weekly priorities, records */
 function habitForm(id){
-  const [hid, nd] = String(id).split(':');
-  const h = S.habits.find(x=>x.id===hid) || {id:'',h:'07:00',em:'✨',n:'',desc:'',days:[0,1,2,3,4,5,6],meta:300,a:(S.areas[0]||{}).id};
+  const [hid, nd, only, hr0] = String(id).split(':');
+  const h = S.habits.find(x=>x.id===hid) || {id:'',h:hr0?(hr0==='24'?'23:30':hr0+':00'):'07:00',em:'✨',n:'',desc:'',days:only&&nd!==''&&nd!=null?[+nd]:[0,1,2,3,4,5,6],meta:only?52:300,a:(S.areas[0]||{}).id};
   const hwd = h.hwDays || [6,0];
   const base = h.base && h.base.y===YR ? h.base.n : 0;
   return `<h2 id="mtitle">${h.id?'Editar item da rotina':'Novo item da rotina'}</h2><form class="form" id="f-habit"><input type="hidden" id="fh-id" value="${h.id}">
