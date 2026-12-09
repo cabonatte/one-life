@@ -529,6 +529,93 @@ table.fwt{min-width:980px}
 .fwbox ol{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}.fwbox li{border-bottom:1px solid var(--line)}.fwbox li .fwin{padding:6px 4px}
 .fwfoot{text-align:center;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:16px}
 .fwish{margin-top:40px}
+/* menu lateral */
+.menubtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;margin-left:6px;color:var(--muted);align-self:center;border-left:1px solid var(--line);padding-left:10px}
+.menubtn:hover,.menubtn[aria-expanded="true"]{color:var(--accent)}
+.drawer{position:fixed;inset:0;z-index:45}
+.drawer .dshade{position:absolute;inset:0;background:var(--shade);opacity:0;transition:opacity .2s}
+.drawer .dpanel{position:absolute;top:0;bottom:0;left:0;width:min(330px,86vw);background:var(--bg);border-right:1px solid var(--line);border-radius:0 26px 26px 0;overflow:auto;
+  padding:max(22px,env(safe-area-inset-top,0px)) 16px max(22px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateX(-102%);transition:transform .22s ease}
+.drawer.on .dshade{opacity:1}.drawer.on .dpanel{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.dhead .brand{font-size:14px}
+.dhead .x{font-size:22px;color:var(--muted);width:32px;height:32px;display:grid;place-items:center}
+.dlist{list-style:none;margin:0;padding:0}
+.dlist a{display:flex;align-items:center;gap:16px;padding:11px 14px;border-radius:999px;font-size:15px;color:var(--fg)}
+.dlist a svg{flex:none;width:22px;height:22px;color:var(--muted)}
+.dlist a:hover{background:var(--soft)}
+.dlist a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.dlist a[aria-current="page"] svg{color:var(--accent)}
+.dlist .dsep{height:1px;background:var(--line);margin:8px 14px}
+@media (prefers-reduced-motion:reduce){.drawer .dpanel,.drawer .dshade{transition:none}}
+/* jardim */
+.gdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none}
+.gqadd{margin:0 0 18px}
+.gqadd input{width:100%;border:1px dashed var(--muted);background:transparent;padding:12px 14px;font-size:14px;border-radius:10px}
+.gqadd input:focus{border-style:solid;border-color:var(--accent);outline:none}
+.ginbox{margin-bottom:24px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:8px}
+.gcard{position:relative;border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:10px;padding:10px 12px 10px;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;background:var(--bg)}
+.gcard:hover{border-color:var(--tc)}
+.gcard.st1{border-style:dashed;border-left-style:solid;background:var(--soft)}
+.gcard b{font-weight:500;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.gcard p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.gcard small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.gch{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.gtema{color:var(--tc);font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.gtema.none{color:var(--muted)}
+.gtype{margin-left:auto}
+.gcard.sm{padding:8px 10px}.gcard.sm b{font-size:13px}
+.gmapbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.gmapbar p{margin:0;white-space:normal}
+.gmap{width:100%;height:auto;max-height:75vh;display:block;border:1px solid var(--line);border-radius:12px;background:var(--soft);touch-action:manipulation}
+.gmap .gtheme,.gmap .gnode{cursor:pointer;outline:none}
+.gmap .gtheme:focus-visible circle,.gmap .gnode:focus-visible circle:last-of-type{stroke:var(--accent);stroke-width:3}
+.gmap .gtl{font-size:15px;font-weight:500;fill:var(--fg);letter-spacing:.04em}
+.gmap .gtn{font-size:12px;fill:var(--muted)}
+.gmap .gnl{font-size:9.5px;fill:var(--fg)}
+.gmap .gedge{stroke:var(--fg);stroke-opacity:.55;stroke-width:1.6}
+.gleg{white-space:normal;margin-top:8px}
+.gbars{display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
+.gbar{display:grid;grid-template-columns:120px 1fr 120px;align-items:center;gap:12px;font-size:13px}
+.gbar .bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.gbar .bar i{display:block;height:100%;border-radius:4px}
+.gbar .meta{text-align:right}
+@media (max-width:520px){.gbar{grid-template-columns:96px 1fr;}.gbar .meta{grid-column:2;text-align:left;margin-top:-6px}}
+.row .r{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.grev section,.gbank section{margin-bottom:26px}
+.grev p.meta,.gbank p.meta{white-space:normal}
+@media (max-width:560px){.gbank .row{flex-wrap:wrap}.gbank .row .r{width:100%;justify-content:flex-end;margin-top:-4px}}
+.grev .gon .check{background:var(--accent);border-color:var(--accent)}
+.grev .gon .check::after{transform:rotate(-45deg) scale(1)}
+.gseg{display:flex;gap:6px;flex-wrap:wrap}
+.gseg label,.gtemas label{display:inline-flex;margin:0;cursor:pointer}
+.gseg input,.gtemas input{position:absolute;opacity:0;pointer-events:none}
+.gseg span,.gtemas span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--fg)}
+.gseg input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.gtemas{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.gtemas legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;padding:0}
+.gtemas input:checked+span{background:var(--tc,var(--fg));border-color:var(--tc,var(--fg));color:#fff}
+.gseg input:focus-visible+span,.gtemas input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.gurl{display:flex;gap:8px;align-items:center}.gurl input{flex:1;min-width:0}
+#f-gd:not([data-tipo="ref"]) .g-ref,#f-gd:not([data-tipo="apr"]) .g-apr,#f-gd:not([data-tipo="ideia"]) .g-ideia{display:none}
+.menubtn.cur{color:var(--accent)}
+.gdm{display:flex;flex-wrap:wrap;gap:6px 14px;white-space:normal}
+.gimg{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:6px 0 10px;border:1px solid var(--line)}
+.gf{margin:12px 0}
+.gf h4{margin:0 0 4px;font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.gf p{margin:0;font-size:13.5px;overflow-wrap:anywhere}
+.gapl{border-left:3px solid var(--good);padding-left:10px}
+.gconn{list-style:none;margin:0;padding:0}
+.gconn li{display:flex;align-items:center;gap:4px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.gconn li a{flex:1;min-width:0;overflow-wrap:anywhere}
+.gbtns{flex-wrap:wrap;justify-content:flex-start!important}
+.gcl{max-height:240px;overflow:auto;margin:8px 0 12px}
+.gcl .row.gsel{background:var(--soft);outline:1px solid var(--accent)}
+.gtrow{display:grid;grid-template-columns:1fr 44px;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gtrow textarea{grid-column:1/-1}
+.gtrow input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);background:none}
+.gtdel{font-size:11px;color:var(--muted);display:flex!important;gap:6px;align-items:center;flex-direction:row!important}
 .lkbig .lkcol{max-width:300px;margin:0 auto 10px}
 .lkslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.lkslot:last-child{grid-column:1/-1}@media (max-width:520px){.lkslots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lkslot{display:flex;flex-direction:column;gap:6px}.lkslot .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -860,10 +947,12 @@ code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);bor
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#painel" title="Painel da minha vida">ONE LIFE<span id="syncdot" class="syncdot" role="status" aria-label="Sincronização"></span></a>
-    <nav id="nav"><a href="#hoje">Hoje</a><a href="#semana">Semana</a><a href="#mes">Mês</a><a href="#metas">Metas</a><a href="#habitos">Hábitos</a><a href="#area-health">Health</a><a href="#ajustes" class="gear" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></nav>
+    <nav id="nav"><a href="#hoje">Hoje</a><a href="#semana">Semana</a><a href="#mes">Mês</a><button class="menubtn" id="menubtn" data-drawer="open" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></nav>
   </header>
   <main id="view"></main>
 </div>
+<div id="drawer" class="drawer" hidden><div class="dshade" data-drawer="close"></div><div class="dpanel" role="navigation" aria-label="Menu"><div class="dhead"><span class="brand">ONE LIFE</span><button class="x" data-drawer="close" aria-label="Fechar menu">×</button></div>
+    <ul class="dlist"><li><a href="#painel" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a></li><li><a href="#metas" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Metas</span></a></li><li><a href="#habitos" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Hábitos</span></a></li><li><a href="#area-health" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Health</span></a></li><li><a href="#jardim" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z"/></svg><span>Jardim digital</span></a></li><li><a href="#closet" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.5L3.5 15a1.5 1.5 0 0 0 1 2.7h15a1.5 1.5 0 0 0 1-2.7L12 8.5"/></svg><span>Closet</span></a></li><li><a href="#area-fin" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg><span>Finanças</span></a></li><li><a href="#area-self-leitura" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Livros & séries</span></a></li><li class="dsep" aria-hidden="true"></li><li><a href="#ajustes" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Ajustes</span></a></li></ul></div></div>
 <div id="login" class="login" hidden></div>
 <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div id="mbody"></div></div></div>
 
@@ -891,7 +980,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v31 · 09/12/2026';
+const APP_VERSION = 'v32 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1288,6 +1377,7 @@ V.dia = D => {
         ${overdue.length?`<div class="alert"><span>${overdue.length} tarefa${overdue.length>1?'s':''} atrasada${overdue.length>1?'s':''}: ${overdue.slice(0,3).map(t=>`<a href="#" data-open="${t.id}">${esc(t.t)} (${fmt(t.date)})</a>`).join(', ')}</span></div>`:''}
         ${behind.map(h=>`<div class="alert"><span>${h.em} <a href="#habitos">${esc(h.n)} (${h.h}h)</a> está ${h.gap} abaixo do ritmo para ${h.meta} no ano.</span></div>`).join('')}
         ${S.tasks.filter(t=>t.review&&t.status!=='done'&&t.date>=TODAY&&t.date<=addDays(TODAY,3)).map(t=>`<div class="alert"><span><a href="#revisao-${t.review}">${esc(t.t)}</a> em ${fmt(t.date)}: reflita sobre o mês e transforme o resultado em ações.</span></div>`).join('')}
+        ${gdRevDue()?`<div class="alert"><span>🌿 Fim de semana é dia de <a href="#jardim-rev">revisão do Jardim</a>: esvaziar a caixa de entrada e escolher até 3 aprendizados para aplicar.</span></div>`:''}
         ${noNext.map(g=>`<div class="alert"><span><a href="#meta-${g.id}">${esc(g.n)}</a> não tem próxima tarefa com data.</span></div>`).join('')}
       </section>`:''}
     </div>
@@ -1637,7 +1727,7 @@ async function odyAI(){
 const AREA_TABS = {
   health:[['','Visão geral'],['treinos','Treinos'],['evolucao','Evolução física'],['cardapio','Cardápio & compras']],
   social:[['','Visão geral'],['viagens','Viagens']],
-  self:[['','Visão geral'],['leitura','Livros & séries']]
+  self:[['','Visão geral'],['leitura','Livros & séries'],['jardim','Jardim digital']]
 };
 V.area = full => {
   const [id,tab='',sub=''] = full.split('-');
@@ -2327,6 +2417,8 @@ V.painel = () => {
     ${dtile('📚','Estudo', studyStreak(), `dias seguidos · ${hm(stW)} de ${SG()}h`, 'study|', studyStreak()===1?' dia':' dias')}
     ${dtile('🥗','Alimentação', nOkN, nT&&nT.kcal?`dias na meta · hoje ${Math.round(nT.kcal)} kcal`:'dias na meta · hoje sem registro', 'nutri|'+TODAY, '/7')}
     ${dtile('🌙','Sono', slAvg!=null?nf(slAvg):'—', `média de 7 noites · ${sl.filter(x=>x.h>=7).length} com 7h+`, '#habitos', slAvg!=null?'h':'')}
+    ${(()=>{ const ns=gd().notes, apr=ns.filter(n=>n.tipo==='apr').length, ap=ns.filter(n=>n.aplic).length, sem=ns.filter(n=>gdStage(n)===1).length;
+      return dtile('🌱','Jardim', ap, ns.length?`aplicado${ap===1?'':'s'} · ${apr} aprendizado${apr===1?'':'s'}${sem?' · '+sem+' na caixa':''}`:'guarde links, prints e aprendizados', '#jardim'); })()}
     ${(S.closet||[]).some(x=>!x.arq)?(c=>dtile('👗','Closet', c.pct, `${c.used} de ${c.n} peças em 90 dias${c.never?' · '+c.never+' nunca usada'+(c.never>1?'s':''):''}`, '#closet', '%'))(clStat()):''}
   </div>
   <div class="dash">
@@ -2855,6 +2947,315 @@ function fwEdit(el){
   if(k==='t' && !raw){ el.value=x.t; return; } x[k]=val; save(); if(k==='preco') fwRefocus();
 }
 
+/* ---------- Jardim digital · Fase 1 (tudo local, 0 tokens) ---------- */
+const GD_THEMES = [
+  {id:'produto', n:'Produto', c:'#c49a6c', kw:'produto, product, discovery, roadmap, ux, usuario, cliente, pm, okr, metrica, growth, mvp, feature, jtbd, jobs to be done, pesquisa com usuario, design, onboarding, retencao'},
+  {id:'ia', n:'IA', c:'#8f8fd0', kw:'ia, ai, inteligencia artificial, llm, gpt, chatgpt, claude, gemini, openai, anthropic, agente, agentes, agent, prompt, machine learning, automacao, modelo de linguagem'},
+  {id:'saude', n:'Saúde', c:'#d08a6a', kw:'saude, health, treino, musculacao, sono, nutricao, dieta, proteina, corrida, longevidade, hormonio, estresse, meditacao, fitness, exercicio, bem-estar'},
+  {id:'lideranca', n:'Liderança', c:'#6f9fc0', kw:'lideranca, lider, leadership, gestao, gestor, manager, time, equipe, feedback, cultura, 1:1, delegar, contratacao, comunicacao, carreira, conversa dificil'},
+  {id:'financas', n:'Finanças', c:'#7fa98a', kw:'financas, financeiro, investimento, investir, investimentos, dinheiro, renda, acoes, fii, tesouro, juros, aposentadoria, orcamento, patrimonio, dividendos, finance, money'}];
+const GTYPE = {ref:['Referência','🔖'], apr:['Aprendizado','💡'], ideia:['Ideia minha','✨']};
+const GFONTE = ['Livro','Curso','Palestra','Podcast','Artigo','Vídeo','Post','Newsletter','Conversa','Outro'];
+const GSTG = ['','🌱','🌿','🌳'], GSTGN = ['','Semente','Broto','Árvore'];
+const GD = {tab:'notas', q:'', tema:'', tipo:'', zoom:'', pick:[], cpick:null};
+const gd = () => { const g = S.garden || (S.garden = {}); g.notes = g.notes||[]; g.themes = g.themes||GD_THEMES.map(x=>({...x})); g.rev = g.rev||{}; return g; };
+const GT = id => gd().themes.find(t=>t.id===id);
+const GN = id => gd().notes.find(n=>n.id===id);
+const gCol = id => (GT(id)||{}).c || 'var(--muted)';
+const gSite = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(_){ return ''; } };
+function gdStage(n){ if(n.aplic || (n.links||[]).length) return 3; if(n.tema && (n.porque||n.resumo||n.aplicar)) return 2; return 1; }
+const gdApplied = () => gd().notes.filter(n=>n.aplic);
+/* tema sugerido pelas palavras-chave (sem IA) */
+function gdSuggest(text){
+  const hay = ' '+nrm(text).replace(/[^a-z0-9:]+/g,' ')+' ';
+  let best = '', top = 0;
+  gd().themes.forEach(t=>{ const n = String(t.kw||'').split(',').map(k=>nrm(k).replace(/[^a-z0-9:]+/g,' ').trim()).filter(Boolean)
+      .concat(nrm(t.n)).filter(k=>hay.includes(' '+k+' ')).length;
+    if(n>top){ top=n; best=t.id; } });
+  return best;
+}
+const gdLinked = n => (n.links||[]).map(GN).filter(Boolean);
+function gdLink(a, b){ if(!a||!b||a===b) return; a.links=a.links||[]; b.links=b.links||[];
+  if(!a.links.includes(b.id)) a.links.push(b.id); if(!b.links.includes(a.id)) b.links.push(a.id); }
+function gdUnlink(a, b){ a.links=(a.links||[]).filter(x=>x!==b.id); b.links=(b.links||[]).filter(x=>x!==a.id); }
+const gdNew = o => ({id:'g'+nid(), tipo:'ref', t:'', url:'', desc:'', img:'', site:'', tema:'', resumo:'', porque:'', ftipo:'', fnome:'', aplicar:'', links:[], aplic:null, task:'', created:TODAY, ...o});
+/* título a partir do endereço, quando o site não deixa ler (ex.: Medium) */
+function gdSlugTitle(u){ try { const p = new URL(u).pathname.split('/').filter(Boolean).pop()||'';
+  const s = decodeURIComponent(p).replace(/-[0-9a-f]{8,}$/i,'').replace(/[-_]+/g,' ').replace(/\.\w+$/,'').trim();
+  return s.length>3 ? s.charAt(0).toUpperCase()+s.slice(1) : gSite(u); } catch(_){ return u; } }
+async function gdFetchMeta(n){
+  if(!n.url) return;
+  if(!n.t) n.t = gdSlugTitle(n.url); n.site = n.site || gSite(n.url);
+  if(!SB || !SESSION) return;
+  try {
+    const {data, error} = await SB.functions.invoke('linkmeta', {body:{url:n.url}});
+    if(error || !data) return;
+    const live = GN(n.id) || n;
+    if(data.title && (!live.t || live.t===gdSlugTitle(live.url))) live.t = data.title.slice(0,160);
+    if(data.desc && !live.desc) live.desc = data.desc;
+    if(data.img && !live.img) live.img = data.img;
+    if(data.site) live.site = data.site;
+    if(!live.tema) live.tema = gdSuggest(live.t+' '+live.desc);
+    if(GN(n.id)){ save(); if($('#modal').hidden) render(); }
+    return live;
+  } catch(_){}
+}
+/* captura: link ou texto → semente na caixa de entrada */
+function gdCapture(raw, title){
+  raw = String(raw||'').trim(); if(!raw) return null;
+  const m = raw.match(/https?:\/\/[^\s<>"']+/i), url = m ? m[0].replace(/[).,;]+$/,'') : '';
+  const rest = (m ? raw.replace(m[0],'') : raw).replace(/\s+/g,' ').trim();
+  if(url){ const dup = gd().notes.find(n=>n.url===url); if(dup) return {dup}; }
+  const n = gdNew({url, t:(title||'').trim() || (url ? '' : rest.slice(0,120)), resumo: url ? rest.slice(0,600) : (rest.length>120?rest:'')});
+  if(!url) n.tipo = 'ideia';
+  if(url && !n.t) n.t = gdSlugTitle(url);
+  n.site = gSite(url); n.tema = gdSuggest(n.t+' '+n.resumo);
+  gd().notes.unshift(n); save(); if(url) gdFetchMeta(n);
+  return {n};
+}
+/* fila do Atalho do iPhone: só entra no jardim depois de sincronizar (não sobrescreve a nuvem) */
+let SYNC_READY = false;
+function gdQueue(s, t){ try { const q = JSON.parse(localStorage.getItem('onelife-gdq')||'[]'); q.push([s,t]); localStorage.setItem('onelife-gdq', JSON.stringify(q)); } catch(_){} }
+function gdFlush(){
+  let q = []; try { q = JSON.parse(localStorage.getItem('onelife-gdq')||'[]'); localStorage.removeItem('onelife-gdq'); } catch(_){}
+  if(!q.length) return;
+  let ok = 0, dup = 0; q.forEach(([s,t])=>{ const r = gdCapture(s,t); if(r&&r.n) ok++; else if(r&&r.dup) dup++; });
+  GD.tab = 'notas'; if((location.hash||'')==='#jardim') render();
+  setTimeout(()=>toast(ok ? 'Guardado no Jardim 🌱' : dup ? 'Esse link já estava no Jardim' : 'Nada para guardar'), 80);
+}
+
+/* ---------- visões ---------- */
+V.jardim = () => {
+  const g = gd(), ns = g.notes, c = [0,0,0,0]; ns.forEach(n=>c[gdStage(n)]++);
+  const tabs = [['notas','Notas',ns.length],['mapa','Mapa',''],['apr','Aprendizado',ns.filter(n=>n.tipo==='apr').length],['rev','Revisão',gdRevDue()?'•':'']];
+  if(!tabs.some(([k])=>k===GD.tab)) GD.tab = 'notas';
+  return `<div class="head"><div><h1>Jardim digital</h1><div class="sub">${ns.length} nota${ns.length===1?'':'s'} · 🌱 ${c[1]} semente${c[1]===1?'':'s'} · 🌿 ${c[2]} broto${c[2]===1?'':'s'} · 🌳 ${c[3]} árvore${c[3]===1?'':'s'}</div></div>
+    <div class="actions"><button class="add" data-gd="help">Guardar pelo iPhone</button><button class="add" data-gd="themes">Temas</button><button class="add" data-gd="new">+ Guardar</button></div></div>
+  <div class="cltabs" role="group" aria-label="Seção">${tabs.map(([k,l,n])=>`<button data-gdtab="${k}" aria-pressed="${GD.tab===k}">${l}${n!==''?` <span class="meta">${n}</span>`:''}</button>`).join('')}</div>
+  ${({notas:gdNotes, mapa:gdMap, apr:gdBank, rev:gdReview})[GD.tab]()}`;
+};
+function gdCard(n, small){
+  const tm = GT(n.tema), st = gdStage(n), txt = n.resumo || n.desc || n.porque || '';
+  return `<article class="gcard${small?' sm':''} st${st}" data-gd="open|${n.id}" role="button" tabindex="0" style="--tc:${gCol(n.tema)}">
+    <div class="gch"><span title="${GSTGN[st]}">${GSTG[st]}</span>${tm?`<span class="gtema">${esc(tm.n)}</span>`:'<span class="gtema none">sem tema</span>'}<span class="gtype">${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span></div>
+    <b>${esc(n.t||'(sem título)')}</b>${!small&&txt?`<p>${esc(txt.slice(0,180))}${txt.length>180?'…':''}</p>`:''}
+    <small>${[n.site, n.tipo==='apr'&&n.fnome?esc(n.fnome):'', fmt(n.created), (n.links||[]).length?(n.links.length+' conex'+(n.links.length===1?'ão':'ões')):'', n.aplic?'✓ aplicado':''].filter(Boolean).join(' · ')}</small></article>`;
+}
+function gdNotes(){
+  const g = gd(), all = g.notes, inbox = all.filter(n=>gdStage(n)===1);
+  const filt = !!(GD.q||GD.tema||GD.tipo);
+  const list = all.filter(n=>(filt || gdStage(n)>1) && (!GD.tema || (GD.tema==='-'?!n.tema:n.tema===GD.tema)) && (!GD.tipo || n.tipo===GD.tipo)
+    && (!GD.q || nrm([n.t,n.resumo,n.desc,n.porque,n.aplicar,n.fnome,n.site,(GT(n.tema)||{}).n].join(' ')).includes(nrm(GD.q))));
+  return `<div class="gqadd"><input class="gdq-in" placeholder="Cole um link ou escreva uma ideia e tecle Enter" aria-label="Guardar rápido no jardim" enterkeyhint="done" autocomplete="off"></div>
+    ${inbox.length && !filt?`<section class="ginbox"><h2 class="label">Caixa de entrada <span class="r"><small>${inbox.length} semente${inbox.length===1?'':'s'} · dê um tema e escreva por que vale guardar</small></span></h2>
+      <div class="ggrid">${inbox.map(n=>gdCard(n,1)).join('')}</div></section>`:''}
+    <input class="clq" id="gdq" data-gdq="1" value="${esc(GD.q)}" placeholder="Buscar no jardim…" aria-label="Buscar no jardim" autocomplete="off" enterkeyhint="search">
+    <div class="clbar"><div class="clcats" role="group" aria-label="Tema"><button data-gdtema="" aria-pressed="${!GD.tema}">Todos <span>${all.length}</span></button>${g.themes.map(t=>`<button data-gdtema="${t.id}" aria-pressed="${GD.tema===t.id}"><i class="gdot" style="background:${t.c}"></i>${esc(t.n)} <span>${all.filter(n=>n.tema===t.id).length}</span></button>`).join('')}${all.some(n=>!n.tema)?`<button data-gdtema="-" aria-pressed="${GD.tema==='-'}">Sem tema <span>${all.filter(n=>!n.tema).length}</span></button>`:''}</div>
+      <div class="clsel"><select data-gdtipo="1" aria-label="Tipo"><option value="">Todos os tipos</option>${Object.entries(GTYPE).map(([k,[l]])=>opt(k,l,GD.tipo)).join('')}</select></div></div>
+    ${list.length?`<div class="ggrid">${list.map(n=>gdCard(n)).join('')}</div>`:`<p class="empty">${all.length?(filt?'Nada encontrado':'Tudo o que você guardou ainda está na caixa de entrada'):'Seu jardim está vazio. Cole um link acima ou toque em + Guardar.'}</p>`}`;
+}
+/* mapa mental: temas em círculo, notas ao redor, linhas = conexões */
+function gdMap(){
+  const g = gd(), ns = g.notes;
+  if(!ns.length) return '<p class="empty">O mapa aparece quando você guardar as primeiras notas</p>';
+  const groups = g.themes.map(t=>({t, ns:ns.filter(n=>n.tema===t.id)})).filter(x=>x.ns.length || g.themes.length<=8);
+  const loose = ns.filter(n=>!GT(n.tema));
+  if(loose.length) groups.push({t:{id:'',n:'Sem tema',c:'#9a948e'}, ns:loose});
+  const W = 1000, H = 720, cx = W/2, cy = H/2, k = groups.length, pos = {};
+  const centers = groups.map((x,i)=>{ const a = -Math.PI/2 + i*2*Math.PI/k, r = k===1?0:Math.min(270, 140+k*26);
+    return {...x, x:cx+r*Math.cos(a)*1.15, y:cy+r*Math.sin(a)*.95, R:34+Math.sqrt(x.ns.length)*7}; });
+  centers.forEach(c=>c.ns.forEach((n,i)=>{ const ring = Math.floor(i/10), per = Math.min(10, c.ns.length-ring*10), a = (i%10)/per*2*Math.PI + ring*.3 - Math.PI/2, rr = c.R+26+ring*26;
+    pos[n.id] = {x:c.x+rr*Math.cos(a), y:c.y+rr*Math.sin(a), c:c.t.c}; }));
+  const z = GD.zoom!=null && GD.zoom!=='' ? centers.find(c=>c.t.id===GD.zoom || (GD.zoom==='-'&&!c.t.id)) : null;
+  const vb = z ? `${z.x-230} ${z.y-170} 460 340` : `-30 -30 ${W+60} ${H+60}`;
+  const seen = new Set(), edges = [];
+  ns.forEach(n=>(n.links||[]).forEach(id=>{ const key=[n.id,id].sort().join('|'); if(seen.has(key)||!pos[id]||!pos[n.id]) return; seen.add(key); edges.push([pos[n.id],pos[id]]); }));
+  const svg = `<svg class="gmap" viewBox="${vb}" role="img" aria-label="Mapa do jardim: ${centers.map(c=>c.t.n+' '+c.ns.length).join(', ')}">
+    ${centers.map(c=>c.ns.map(n=>`<line x1="${c.x}" y1="${c.y}" x2="${pos[n.id].x}" y2="${pos[n.id].y}" stroke="${c.t.c}" stroke-opacity=".25"/>`).join('')).join('')}
+    ${edges.map(([a,b])=>`<path d="M${a.x},${a.y} Q${(a.x+b.x)/2+(b.y-a.y)*.15},${(a.y+b.y)/2-(b.x-a.x)*.15} ${b.x},${b.y}" fill="none" class="gedge"/>`).join('')}
+    ${centers.map(c=>`<g class="gtheme" data-gdzoom="${c.t.id||'-'}" role="button" tabindex="0" aria-label="${esc(c.t.n)}: ${c.ns.length} notas"><circle cx="${c.x}" cy="${c.y}" r="${c.R}" fill="${c.t.c}" fill-opacity=".18" stroke="${c.t.c}" stroke-width="1.5"/>
+      <text x="${c.x}" y="${c.y-2}" text-anchor="middle" class="gtl">${esc(c.t.n)}</text><text x="${c.x}" y="${c.y+15}" text-anchor="middle" class="gtn">${c.ns.length}</text></g>`).join('')}
+    ${ns.map(n=>{ const p = pos[n.id]; if(!p) return ''; const st = gdStage(n), r = [0,5,7,9][st];
+      const shape = n.tipo==='ideia' ? `<rect x="${p.x-r}" y="${p.y-r}" width="${r*2}" height="${r*2}" transform="rotate(45 ${p.x} ${p.y})" fill="${p.c}" fill-opacity="${st===1?.45:1}"/>` : `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.c}" fill-opacity="${st===1?.45:1}" stroke="var(--bg)" stroke-width="1.5"/>`;
+      return `<g class="gnode" data-gd="open|${n.id}" role="button" tabindex="0"><title>${esc(n.t)}</title><circle cx="${p.x}" cy="${p.y}" r="15" fill="transparent"/>${shape}${z?`<text x="${p.x}" y="${p.y+r+11}" text-anchor="middle" class="gnl">${esc((n.t||'').slice(0,26))}${(n.t||'').length>26?'…':''}</text>`:''}</g>`; }).join('')}
+  </svg>`;
+  return `<div class="gmapbar"><p class="meta">${z?`Tema <b>${esc(z.t.n)}</b> · toque num ponto para abrir`:'Toque num tema para aproximar · ● referência/aprendizado · ◆ ideia sua · linhas escuras = conexões'}</p>${z?'<button class="add sm" data-gdzoom="">Ver tudo</button>':''}</div>${svg}
+    <p class="meta gleg">🌱 ponto claro = semente · 🌿 broto · 🌳 maior = aplicado ou conectado. Abra uma nota e toque em <b>Conectar</b> para ligar ideias.</p>`;
+}
+/* banco de aprendizado */
+function gdBank(){
+  const g = gd(), apr = g.notes.filter(n=>n.tipo==='apr'), done = apr.filter(n=>n.aplic), todo = apr.filter(n=>!n.aplic);
+  const tasks = apr.filter(n=>n.task && S.tasks.some(t=>t.id===n.task && t.status!=='done' && t.status!=='cancel')).length;
+  const appliedAll = gdApplied().sort((a,b)=>b.aplic.d.localeCompare(a.aplic.d));
+  const row = n => `<li class="row ed" data-gd="open|${n.id}" role="button" tabindex="0"><i class="gdot" style="background:${gCol(n.tema)}"></i><span class="txt">${esc(n.t)}${n.aplicar?`<small class="meta"> · ${esc(n.aplicar.slice(0,80))}</small>`:''}</span>
+    <span class="r">${n.task&&S.tasks.some(t=>t.id===n.task)?'<span class="meta">tarefa criada</span>':`<button class="add sm" data-gd="task|${n.id}">Virar tarefa</button>`}<button class="add sm" data-gd="apply|${n.id}">Apliquei</button></span></li>`;
+  return `<div class="gbank"><div class="dstats">${dtile('💡','Aprendizados', apr.length, 'guardados no banco', '#jardim')}${dtile('🌳','Aplicados', done.length, apr.length?Math.round(done.length/apr.length*100)+'% do banco':'registre o primeiro', '#jardim')}${dtile('⏳','Para aplicar', todo.length, tasks?tasks+' já com tarefa aberta':'escolha 1 a 3 na revisão de sexta', '#jardim')}</div>
+    <section><h2 class="label">Por tema</h2><div class="gbars">${g.themes.map(t=>{ const a=apr.filter(n=>n.tema===t.id), d=a.filter(n=>n.aplic).length;
+      return `<button class="gbar" data-gdtema-go="${t.id}"><span><i class="gdot" style="background:${t.c}"></i>${esc(t.n)}</span><span class="bar"><i style="width:${a.length?Math.round(d/a.length*100):0}%;background:${t.c}"></i></span><span class="meta">${d} de ${a.length} aplicados</span></button>`; }).join('')}</div></section>
+    <section><h2 class="label">Para aplicar <span class="r"><button class="add sm" data-gd="new|apr">+ Aprendizado</button></span></h2>
+      ${todo.length?`<ul class="rows">${todo.map(row).join('')}</ul>`:'<p class="empty">Nenhum aprendizado esperando. Guarde algo que você aprendeu num curso, livro ou palestra.</p>'}</section>
+    ${appliedAll.length?`<section><h2 class="label">Aplicados</h2><ul class="rows">${appliedAll.slice(0,15).map(n=>`<li class="row ed st-done" data-gd="open|${n.id}" role="button" tabindex="0"><i class="gdot" style="background:${gCol(n.tema)}"></i><span class="txt">${esc(n.t)}${n.aplic.txt?`<small class="meta"> · ${esc(n.aplic.txt.slice(0,90))}</small>`:''}</span><span class="meta">${fmt(n.aplic.d)}</span></li>`).join('')}</ul></section>`:''}</div>`;
+}
+/* revisão semanal (sexta) */
+const gdWk = () => wkKey(TODAY);
+function gdRevDue(){ const wd = pd(TODAY).getDay(); return (wd===5||wd===6||wd===0) && !gd().rev[gdWk()] && gd().notes.length>0; }
+const gdHash = s => { let h = 0; for(const ch of s) h = (h*31+ch.charCodeAt(0))|0; return h; };
+function gdReview(){
+  const g = gd(), wk = gdWk(), mon = monday(TODAY), fri = addDays(mon,4), nextMon = addDays(mon,7), done = g.rev[wk];
+  const week = g.notes.filter(n=>n.created>=mon && gdStage(n)>1), inbox = g.notes.filter(n=>gdStage(n)===1);
+  const cand = g.notes.filter(n=>n.tipo==='apr' && !n.aplic && !(n.task && S.tasks.some(t=>t.id===n.task && t.status!=='done' && t.status!=='cancel')));
+  const old = g.notes.filter(n=>n.created < addDays(TODAY,-14)).sort((a,b)=>gdHash(a.id+wk)-gdHash(b.id+wk)).slice(0,3);
+  GD.pick = GD.pick.filter(id=>cand.some(n=>n.id===id));
+  return `<div class="grev"><p class="meta">Semana ${isoWeek(TODAY)} · revisão de sexta, ${fmt(fri)}${done?` · <b>✓ feita em ${fmt(done)}</b>`:''}</p>
+    <section><h2 class="label">1 · O que entrou na semana <span class="r"><small>${week.length} tratada${week.length===1?'':'s'}</small></span></h2>${week.length?`<div class="ggrid">${week.map(n=>gdCard(n,1)).join('')}</div>`:'<p class="empty">Nada tratado nesta semana ainda</p>'}</section>
+    <section><h2 class="label">2 · Esvaziar a caixa de entrada <span class="r"><small>${inbox.length} semente${inbox.length===1?'':'s'}</small></span></h2>${inbox.length?`<p class="meta">Para cada uma: escolha o tema e escreva uma linha de por que vale guardar. Se não vale mais, exclua.</p><div class="ggrid">${inbox.map(n=>gdCard(n,1)).join('')}</div>`:'<p class="empty">Caixa de entrada vazia ✓</p>'}</section>
+    <section><h2 class="label">3 · O que vou aplicar na próxima semana <span class="r"><small>escolha até 3</small></span></h2>
+      ${cand.length?`<ul class="rows">${cand.map(n=>{ const on = GD.pick.includes(n.id); return `<li class="row ed${on?' gon':''}" data-gdpick="${n.id}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="check" aria-hidden="true"></span><i class="gdot" style="background:${gCol(n.tema)}"></i><span class="txt">${esc(n.t)}${n.aplicar?`<small class="meta"> · ${esc(n.aplicar.slice(0,80))}</small>`:''}</span></li>`; }).join('')}</ul>
+        <div class="btns" style="justify-content:flex-start;margin-top:10px"><button class="add" data-gd="picktasks"${GD.pick.length?'':' disabled'}>Criar ${GD.pick.length||''} tarefa${GD.pick.length===1?'':'s'} para ${fmt(nextMon)}</button></div>`:'<p class="empty">Nenhum aprendizado esperando aplicação</p>'}</section>
+    <section><h2 class="label">4 · Relembre</h2>${old.length?`<p class="meta">Três coisas que você guardou há mais tempo. Ainda fazem sentido?</p><div class="ggrid">${old.map(n=>gdCard(n)).join('')}</div>`:'<p class="empty">Daqui a algumas semanas, notas antigas aparecem aqui</p>'}</section>
+    <div class="btns" style="justify-content:flex-start">${done?'<button class="add" data-gd="revundo">Reabrir revisão</button>':'<button class="add primary-ish" data-gd="revdone">✓ Concluir revisão da semana</button>'}</div></div>`;
+}
+
+/* ---------- formulários ---------- */
+function gdForm(id, tipo){
+  const n = id ? GN(id) : gdNew({tipo:tipo||'ref'}), g = gd(), sug = n.tema || gdSuggest(n.t+' '+n.resumo+' '+n.desc);
+  const books = (S.books||[]).map(b=>b.t);
+  return `<h2 id="mtitle">${id?'Editar nota':'Guardar no jardim'}</h2><form class="form" id="f-gd" data-tipo="${n.tipo}"><input type="hidden" id="gd-id" value="${id||''}">
+    <div class="gseg" role="radiogroup" aria-label="Tipo">${Object.entries(GTYPE).map(([k,[l,ic]])=>`<label><input type="radio" name="gd-tipo" value="${k}"${n.tipo===k?' checked':''}><span>${ic} ${l}</span></label>`).join('')}</div>
+    <label class="g-noideia">Link<span class="gurl"><input id="gd-url" type="url" inputmode="url" value="${esc(n.url)}" placeholder="https://"><button type="button" class="add sm" data-gd="fetch">Buscar título</button></span></label>
+    <label>Título<input id="gd-t" required maxlength="160" value="${esc(n.t)}"></label>
+    ${n.desc?`<p class="pcap">${esc(n.desc.slice(0,240))}</p>`:''}
+    <fieldset class="gtemas"><legend>Tema${!n.tema&&sug?' · sugerido pelas palavras-chave':''}</legend>${g.themes.map(t=>`<label style="--tc:${t.c}"><input type="radio" name="gd-tema" value="${t.id}"${sug===t.id?' checked':''}><span>${esc(t.n)}</span></label>`).join('')}<label><input type="radio" name="gd-tema" value=""${!sug?' checked':''}><span>Sem tema</span></label></fieldset>
+    <label><span class="g-ref">Resumo · o que é</span><span class="g-apr">Ideia principal</span><span class="g-ideia">Sua ideia</span><textarea id="gd-resumo" rows="3">${esc(n.resumo)}</textarea></label>
+    <label class="g-ref">Por que vale guardar<textarea id="gd-porque" rows="2" placeholder="Uma linha: o que isso muda para você">${esc(n.porque)}</textarea></label>
+    <div class="two g-apr"><label>Fonte<select id="gd-ftipo"><option value="">—</option>${GFONTE.map(f=>opt(f,f,n.ftipo)).join('')}</select></label>
+      <label>Nome da fonte<input id="gd-fnome" list="gd-books" value="${esc(n.fnome)}" placeholder="Ex.: curso, livro, autor"></label></div>
+    <datalist id="gd-books">${books.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+    <label class="g-apr">Como aplicar<textarea id="gd-aplicar" rows="2" placeholder="Uma ação concreta">${esc(n.aplicar)}</textarea></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
+}
+function gdSubmit(f){
+  const v = id => (document.getElementById(id)||{}).value||'', id = v('gd-id'), was = id ? gdStage(GN(id)) : 0;
+  const n = id ? GN(id) : gdNew({}); if(!n) return;
+  const tipo = (f.querySelector('[name=gd-tipo]:checked')||{}).value||'ref', url = v('gd-url').trim();
+  const urlChanged = url && url!==n.url;
+  Object.assign(n, {tipo, url: tipo==='ideia' && !url ? '' : url, t:v('gd-t').trim()||n.t||'(sem título)', tema:(f.querySelector('[name=gd-tema]:checked')||{}).value||'',
+    resumo:v('gd-resumo').trim(), porque:v('gd-porque').trim(), ftipo:v('gd-ftipo'), fnome:v('gd-fnome').trim(), aplicar:v('gd-aplicar').trim()});
+  if(urlChanged){ n.site = gSite(url); n.desc = ''; n.img = ''; }
+  if(!id) gd().notes.unshift(n);
+  save(); closeModal(); render();
+  if(urlChanged) gdFetchMeta(n);
+  const now = gdStage(n); toast(now>was && now>1 ? `Virou ${GSTG[now]} ${GSTGN[now].toLowerCase()}` : 'Salvo no jardim');
+}
+async function gdFetchInForm(){
+  const u = ($('#gd-url')||{}).value||''; if(!/^https?:\/\//i.test(u.trim())){ toast('Cole um link começando com https://'); return; }
+  const tmp = gdNew({url:u.trim()}); const b = $('[data-gd="fetch"]'); if(b){ b.disabled = true; b.textContent = 'Buscando…'; }
+  await gdFetchMeta(tmp);
+  if(b){ b.disabled = false; b.textContent = 'Buscar título'; }
+  const t = $('#gd-t'); if(t && (!t.value.trim() || t.value===gdSlugTitle(tmp.url))) t.value = tmp.t || gdSlugTitle(tmp.url);
+  const r = $('#gd-resumo'); if(r && !r.value.trim() && tmp.desc) r.value = tmp.desc.slice(0,400);
+  const sug = gdSuggest(tmp.t+' '+(tmp.desc||'')), cur = document.querySelector('[name=gd-tema]:checked');
+  if(sug && (!cur || !cur.value)){ const el = document.querySelector(`[name=gd-tema][value="${sug}"]`); if(el) el.checked = true; }
+  if(!tmp.desc && !SESSION) toast('Entre na sua conta para buscar os dados do link');
+}
+function gdDetail(id){
+  const n = GN(id); if(!n) return; const tm = GT(n.tema), st = gdStage(n), tk = n.task && S.tasks.find(t=>t.id===n.task);
+  const f = (l, v) => v ? `<div class="gf"><h4>${l}</h4><p>${esc(v).replace(/\n/g,'<br>')}</p></div>` : '';
+  openModal(`<h2 id="mtitle">${esc(n.t)}</h2>
+    <p class="meta gdm"><span>${GSTG[st]} ${GSTGN[st]}</span>${tm?`<span><i class="gdot" style="background:${tm.c}"></i>${esc(tm.n)}</span>`:'<span>sem tema</span>'}<span>${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span><span>guardado em ${fmt(n.created)}</span></p>
+    ${n.img?`<img class="gimg" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+    ${n.url?`<p><a class="add sm" href="${esc(n.url)}" target="_blank" rel="noopener">Abrir ${esc(n.site||gSite(n.url))} ↗</a></p>`:''}
+    ${n.desc && n.desc!==n.resumo?`<p class="meta" style="white-space:normal">${esc(n.desc)}</p>`:''}
+    ${f(n.tipo==='apr'?'Ideia principal':n.tipo==='ideia'?'Sua ideia':'Resumo', n.resumo)}${f('Por que vale guardar', n.porque)}
+    ${f('Fonte', [n.ftipo, n.fnome].filter(Boolean).join(' · '))}${f('Como aplicar', n.aplicar)}
+    ${n.aplic?`<div class="gf gapl"><h4>🌳 Aplicado em ${fmt(n.aplic.d)} <button class="add sm" data-gd="unapply|${n.id}">Desfazer</button></h4>${n.aplic.txt?`<p>${esc(n.aplic.txt)}</p>`:''}</div>`:''}
+    ${tk?`<div class="gf"><h4>Tarefa</h4><p><a href="#" data-open="${tk.id}">${esc(tk.t)}</a> · ${tk.status==='done'?'concluída':tk.date?fmt(tk.date):'sem data'}</p></div>`:''}
+    <div class="gf"><h4>Conexões</h4>${gdLinked(n).length?`<ul class="gconn">${gdLinked(n).map(o=>`<li><i class="gdot" style="background:${gCol(o.tema)}"></i><a href="#" data-gd="open|${o.id}">${GTYPE[o.tipo][1]} ${esc(o.t)}</a><button class="x" data-gd="unlink|${n.id}|${o.id}" aria-label="Desconectar ${esc(o.t)}">×</button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma ainda</p>'}</div>
+    <div class="btns gbtns"><button class="add sm" data-gd="edit|${n.id}">Editar</button><button class="add sm" data-gd="connect|${n.id}">Conectar</button>${n.aplic?'':`<button class="add sm" data-gd="apply|${n.id}">Apliquei</button>`}${tk?'':`<button class="add sm" data-gd="task|${n.id}">Virar tarefa</button>`}<button class="add sm" data-gd="del|${n.id}">Excluir</button><button type="button" class="ghost" data-close>Fechar</button></div>`);
+}
+function gdConnect(id){
+  const n = GN(id), others = gd().notes.filter(o=>o.id!==id && !(n.links||[]).includes(o.id));
+  openModal(`<h2 id="mtitle">Conectar</h2><p class="meta" style="white-space:normal">Ligar <b>${esc(n.t)}</b> a outra nota. Depois, se quiser, anote a ideia que surgiu da conexão.</p>
+    <form class="form" id="f-gdc"><input type="hidden" id="gdc-a" value="${id}"><input type="hidden" id="gdc-b" value="">
+    <input class="clq" data-gdcq="1" placeholder="Buscar nota…" aria-label="Buscar nota para conectar" autocomplete="off">
+    <ul class="rows gcl">${others.map(o=>`<li class="row ed" data-gdcpick="${o.id}" data-hay="${esc(nrm(o.t+' '+(GT(o.tema)||{}).n))}" role="button" tabindex="0"><i class="gdot" style="background:${gCol(o.tema)}"></i><span class="txt">${GTYPE[o.tipo][1]} ${esc(o.t)}</span></li>`).join('')||'<li class="empty">Guarde outra nota para conectar</li>'}</ul>
+    <label>Que ideia surgiu dessa conexão? <small class="meta">opcional · vira um ✨ no mapa</small><textarea id="gdc-txt" rows="3"></textarea></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary" disabled id="gdc-go">Conectar</button></div></form>`);
+}
+function gdConnectSubmit(){
+  const a = GN($('#gdc-a').value), b = GN($('#gdc-b').value), txt = ($('#gdc-txt').value||'').trim(); if(!a||!b) return;
+  gdLink(a,b);
+  if(txt){ const i = gdNew({tipo:'ideia', t:txt.split('\n')[0].slice(0,90), resumo:txt, tema:a.tema||b.tema}); gd().notes.unshift(i); gdLink(i,a); gdLink(i,b); }
+  save(); closeModal(); render(); toast(txt?'Conectado · nova ideia ✨ no jardim':'Conectado'); gdDetail(a.id);
+}
+function gdApplyForm(id){
+  const n = GN(id);
+  openModal(`<h2 id="mtitle">Apliquei</h2><form class="form" id="f-gda"><input type="hidden" id="gda-id" value="${id}">
+    <p class="meta" style="white-space:normal"><b>${esc(n.t)}</b>${n.aplicar?' · '+esc(n.aplicar):''}</p>
+    <label>Quando<input id="gda-d" type="date" value="${TODAY}" required></label>
+    <label>Como você aplicou? <small class="meta">uma linha basta</small><textarea id="gda-t" rows="3"></textarea></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Registrar 🌳</button></div></form>`);
+}
+function gdToTask(n, date){
+  const tk = {id:nid(), t:'Aplicar: '+n.t, link:'', date:date||null, time:'', slot:'', rec:'', status:'todo', gd:n.id};
+  S.tasks.push(tk); n.task = tk.id; return tk;
+}
+function gdThemesForm(){
+  const g = gd();
+  const row = (t,i) => `<div class="gtrow"><input id="gt-n-${i}" value="${esc(t?t.n:'')}" placeholder="${t?'':'Novo tema'}" aria-label="Nome do tema" maxlength="30"><input id="gt-c-${i}" type="color" value="${t?t.c:'#a39cc9'}" aria-label="Cor"><textarea id="gt-k-${i}" rows="2" placeholder="palavras-chave separadas por vírgula" aria-label="Palavras-chave">${esc(t?t.kw:'')}</textarea>${t?`<label class="gtdel"><input type="checkbox" id="gt-x-${i}"> excluir</label>`:''}</div>`;
+  openModal(`<h2 id="mtitle">Temas do jardim</h2><form class="form" id="f-gdt"><p class="pcap">As palavras-chave sugerem o tema quando você guarda algo. Nada usa IA.</p>
+    ${g.themes.map(row).join('')}${row(null,g.themes.length)}
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`);
+}
+function gdThemesSubmit(){
+  const g = gd(), v = id => (document.getElementById(id)||{}).value||'', out = [];
+  g.themes.forEach((t,i)=>{ const x = document.getElementById('gt-x-'+i);
+    if(x && x.checked){ g.notes.forEach(n=>{ if(n.tema===t.id) n.tema=''; }); return; }
+    out.push({...t, n:v('gt-n-'+i).trim()||t.n, c:v('gt-c-'+i)||t.c, kw:v('gt-k-'+i).trim()}); });
+  const nn = v('gt-n-'+g.themes.length).trim();
+  if(nn) out.push({id:'t'+nid(), n:nn, c:v('gt-c-'+g.themes.length)||'#a39cc9', kw:v('gt-k-'+g.themes.length).trim()});
+  g.themes = out; save(); closeModal(); render(); toast('Temas salvos');
+}
+function gdHelp(){
+  const base = location.origin+location.pathname+'#jardim?s=';
+  openModal(`<h2 id="mtitle">Guardar pelo iPhone</h2>
+    <p class="meta" style="white-space:normal">Crie uma vez um Atalho e depois guarde de qualquer app (Instagram, Safari, LinkedIn, YouTube…) pelo botão <b>Compartilhar</b>. Não usa IA.</p>
+    <ol class="rules"><li>Abra o app <b>Atalhos</b> › <b>+</b>. Dê o nome <b>Guardar no Jardim</b>.</li>
+      <li>Toque em <b>ⓘ</b> e ative <b>Mostrar na Planilha de Compartilhamento</b>. Em tipos, deixe <b>URLs</b> e <b>Texto</b>.</li>
+      <li>No começo do atalho, em “Se não houver entrada”, escolha <b>Obter Área de Transferência</b> (assim funciona também com um link copiado).</li>
+      <li>Adicione a ação <b>Codificar URL</b> com a <b>Entrada do Atalho</b>.</li>
+      <li>Adicione a ação <b>Texto</b> e cole o endereço abaixo; logo depois dele, insira a variável <b>Texto Codificado (URL)</b>.</li>
+      <li>Adicione a ação <b>Abrir URLs</b>.</li></ol>
+    <label class="form">Endereço para colar na ação Texto<input readonly value="${esc(base)}" onclick="this.select()"></label>
+    <div class="btns" style="justify-content:flex-start"><button class="add sm" data-gd="copybase">Copiar endereço</button></div>
+    <p class="pcap">O link abre o One Life no Safari. Na primeira vez, entre com sua conta lá: a nota entra na caixa de entrada 🌱 e sincroniza com o app.</p>
+    <div class="btns"><button type="button" class="primary" data-close>Entendi</button></div>`);
+}
+/* ---------- ações ---------- */
+function gdAction(a, id, id2){
+  const g = gd(), n = id && GN(id);
+  if(a==='new'){ openModal(gdForm('', id||'ref')); return; }
+  if(a==='open'){ gdDetail(id); return; }
+  if(a==='edit'){ openModal(gdForm(id)); return; }
+  if(a==='connect'){ gdConnect(id); return; }
+  if(a==='apply'){ gdApplyForm(id); return; }
+  if(a==='themes'){ gdThemesForm(); return; }
+  if(a==='help'){ gdHelp(); return; }
+  if(a==='fetch'){ gdFetchInForm(); return; }
+  if(a==='copybase'){ const s = location.origin+location.pathname+'#jardim?s='; (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('Endereço copiado'),()=>toast('Toque no campo e copie')); return; }
+  if(a==='unapply' && n){ n.aplic = null; save(); render(); gdDetail(id); return; }
+  if(a==='unlink' && n){ const o = GN(id2); if(o) gdUnlink(n,o); save(); render(); gdDetail(id); return; }
+  if(a==='task' && n){ const tk = gdToTask(n); save(); render(); openModal(taskForm('edit:'+tk.id)); return; }
+  if(a==='del' && n){ if(!confirm('Excluir "'+n.t+'" do jardim?')) return; g.notes.forEach(o=>{ o.links=(o.links||[]).filter(x=>x!==id); }); g.notes = g.notes.filter(x=>x!==n); save(); closeModal(); render(); return; }
+  if(a==='picktasks'){ const nextMon = addDays(monday(TODAY),7), ns = GD.pick.map(GN).filter(Boolean); ns.forEach(x=>gdToTask(x,nextMon)); GD.pick = [];
+    save(); render(); toast(ns.length+' tarefa'+(ns.length===1?'':'s')+' criada'+(ns.length===1?'':'s')+' para '+fmt(nextMon)); return; }
+  if(a==='revdone'){ g.rev[gdWk()] = TODAY; save(); render(); toast('Revisão da semana concluída 🌿'); return; }
+  if(a==='revundo'){ delete g.rev[gdWk()]; save(); render(); return; }
+}
+
+let DRAWER_T;
+function openDrawer(){ const d=$('#drawer'); clearTimeout(DRAWER_T); d.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on'))); $('#menubtn').setAttribute('aria-expanded','true'); const c=d.querySelector('a[aria-current]')||d.querySelector('a'); setTimeout(()=>c&&c.focus({preventScroll:true}),60); }
+function closeDrawer(focus){ const d=$('#drawer'); if(d.hidden) return; d.classList.remove('on'); $('#menubtn').setAttribute('aria-expanded','false'); DRAWER_T=setTimeout(()=>{ d.hidden=true; },230); if(focus) $('#menubtn').focus(); }
 function clNewForm(){
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
     <label>Foto original da peça<input type="file" id="cl-file" accept="image/*,.dng,.heic" required></label>
@@ -3349,6 +3750,10 @@ function render(){
   recalc();
   let h =(location.hash||'#hoje').slice(1);
   if(/^closet\?/.test(h)){ history.replaceState(null,'',location.pathname+location.search+'#closet'); h='closet'; }
+  if(/^jardim\?/.test(h)){ const qs=h.slice(7).split('&'), get=k=>{ const x=qs.find(y=>y.startsWith(k+'=')); try{ return x?decodeURIComponent(x.slice(k.length+1)):''; }catch(_){ return x?x.slice(k.length+1):''; } };
+    const s=get('s')||get('u')||get('x'); history.replaceState(null,'',location.pathname+location.search+'#jardim'); h='jardim'; GD.tab='notas';
+    if(s.trim()){ gdQueue(s, get('t')); if(SYNC_READY) setTimeout(gdFlush,0); else setTimeout(()=>toast('Guardando no Jardim assim que sincronizar…'),60); } }
+  if(/^jardim-/.test(h) || h==='area-self-jardim'){ GD.tab = h==='area-self-jardim' ? 'notas' : h.slice(7); history.replaceState(null,'',location.pathname+location.search+'#jardim'); h='jardim'; }
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
@@ -3358,6 +3763,8 @@ function render(){
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
   const br=$('.top .brand'); if(br){ if(tab==='painel') br.setAttribute('aria-current','page'); else br.removeAttribute('aria-current'); }
   document.querySelectorAll('#nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  let inDrawer=false; document.querySelectorAll('#drawer a').forEach(a=>{ const hr=a.getAttribute('href'), on = hr==='#'+h || (hr==='#'+tab && !['#hoje','#semana','#mes'].includes(hr)) || (hr==='#area-health' && tab==='area-health'); if(on){ a.setAttribute('aria-current','page'); inDrawer=true; } else a.removeAttribute('aria-current'); });
+  const mb=$('#menubtn'); if(mb) mb.classList[inDrawer?'add':'remove']('cur');
 }
 const go = (hash) => { if(location.hash===hash) render(); else location.hash = hash; window.scrollTo(0,0); };
 
@@ -3459,6 +3866,14 @@ document.addEventListener('click', e => {
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
+  const drw = t.closest('[data-drawer]'); if(drw){ const a=drw.dataset.drawer; if(a==='open'){ openDrawer(); return; } if(a==='close'){ e.preventDefault(); closeDrawer(true); return; } if(a==='go'){ closeDrawer(); if(drw.getAttribute('href')===location.hash){ e.preventDefault(); render(); } window.scrollTo(0,0); return; } }
+  const gtb = t.closest('[data-gdtab]'); if(gtb){ GD.tab=gtb.dataset.gdtab; render(); return; }
+  const gtm = t.closest('[data-gdtema]'); if(gtm){ GD.tema=gtm.dataset.gdtema; render(); return; }
+  const gtg = t.closest('[data-gdtema-go]'); if(gtg){ GD.tab='notas'; GD.tema=gtg.dataset.gdtemaGo; GD.tipo='apr'; render(); window.scrollTo(0,0); return; }
+  const gzm = t.closest('[data-gdzoom]'); if(gzm){ const z=gzm.dataset.gdzoom; GD.zoom = GD.zoom===z ? '' : z; render(); return; }
+  const gpk = t.closest('[data-gdpick]'); if(gpk){ const id=gpk.dataset.gdpick; if(GD.pick.includes(id)) GD.pick=GD.pick.filter(x=>x!==id); else if(GD.pick.length>=3){ toast('Escolha até 3 por semana'); return; } else GD.pick.push(id); render(); return; }
+  const gcp = t.closest('[data-gdcpick]'); if(gcp){ document.querySelectorAll('[data-gdcpick]').forEach(li=>li.classList.toggle('gsel', li===gcp)); $('#gdc-b').value=gcp.dataset.gdcpick; $('#gdc-go').disabled=false; return; }
+  const gdb = t.closest('[data-gd]'); if(gdb){ e.preventDefault(); const [a,id,id2]=gdb.dataset.gd.split('|'); gdAction(a,id,id2); return; }
   const wsb = t.closest('[data-wish]'); if(wsb){ e.preventDefault(); const [a,id]=wsb.dataset.wish.split('|'); wishAction(a,id); return; }
   const cwb = t.closest('[data-clwear]'); if(cwb){ const id=cwb.dataset.clwear, dd=(document.getElementById('cle-wd')||{}).value||TODAY; const had=((S.pieceWear||{})[dd]||[]).includes(id); clWearToggle(id,dd); render(); clDetail(id); toast(had?'Uso de '+fmt(dd)+' removido':'Uso registrado em '+fmt(dd)); return; }
   const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
@@ -3507,6 +3922,10 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-login'){ loginSubmit(f); return; }
   if(f.id.startsWith('f-cl')){ clSubmit(f); return; }
   if(f.id==='f-lk'){ lkSave(); return; }
+  if(f.id==='f-gd'){ gdSubmit(f); return; }
+  if(f.id==='f-gdc'){ gdConnectSubmit(); return; }
+  if(f.id==='f-gdt'){ gdThemesSubmit(); return; }
+  if(f.id==='f-gda'){ const n=GN(v('gda-id')); if(n){ n.aplic={d:v('gda-d')||TODAY, txt:v('gda-t').trim()}; const tk=n.task&&S.tasks.find(x=>x.id===n.task); if(tk && tk.status!=='done') tk.status='done'; save(); closeModal(); render(); toast('Aplicado · virou 🌳 árvore'); } return; }
   if(f.id==='f-wish'){ const t=v('wf-t').trim(); if(!t) return; wishes().push({id:'w'+nid(), t, cat:v('wf-cat'), preco:v('wf-p').trim()?parseMoney(v('wf-p')):null, link:v('wf-l').trim(), added:TODAY}); save(); closeModal(); render(); toast('Em espera por '+WISHDAYS+' dias'); return; }
   if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; if(d===TODAY){ S.lookUsed=S.lookUsed||{}; S.lookUsed[d]=true; } save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
   const fd = new FormData(f);
@@ -3640,6 +4059,8 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => {
   if(e.target.classList && e.target.classList.contains('fwin') && e.key==='Enter' && !e.isComposing){ e.preventDefault(); const wasNew=(e.target.dataset.fw||'').startsWith('new|'); e.target.blur(); if(wasNew) setTimeout(()=>{ const n=document.querySelector('[data-fw="new|t"]'); if(n) n.focus(); },30); return; }
+  if(e.target.classList && e.target.classList.contains('gdq-in') && e.key==='Enter' && !e.isComposing){ e.preventDefault(); const val=e.target.value.trim(); if(!val) return; const r=gdCapture(val);
+    if(r&&r.dup){ toast('Esse link já estava no jardim'); gdDetail(r.dup.id); return; } GD.tab='notas'; render(); const el=document.querySelector('.gdq-in'); if(el) el.focus(); toast('Guardado 🌱 na caixa de entrada'); return; }
   if(e.target.classList && e.target.classList.contains('ody-add') && e.key==='Enter' && !e.isComposing){ e.preventDefault();
     const v=e.target.value.trim(); if(v){ odyData().tests.push({id:'m'+nid(),t:v}); save(); render(); const el=document.querySelector('.ody-add'); el&&el.focus(); } return; }
   if(e.target.classList && e.target.classList.contains('qadd-in')){
@@ -3650,10 +4071,11 @@ document.addEventListener('keydown', e => {
     if(e.key==='Escape'){ e.target.dataset.done='1'; render(); return; } }
   if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tedit],[data-sedit]')){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Enter' && e.target.classList && e.target.classList.contains('sub-new')){ e.preventDefault(); addSub(e.target.dataset.tid); return; }
+  if(e.key==='Escape' && $('#drawer') && !$('#drawer').hidden){ closeDrawer(true); return; }
   if(e.key==='Escape' && !$('#modal').hidden) closeModal();
   if(REPOS && (e.key==='ArrowUp'||e.key==='ArrowDown') && e.target.closest && e.target.closest('.banner.repos')){ e.preventDefault();
     REPOS.y=Math.max(0,Math.min(100,REPOS.y+(e.key==='ArrowUp'?5:-5))); e.target.closest('.banner').style.backgroundPosition=`center ${REPOS.y}%`; return; }
-  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('[role="button"],tr.clk')){ e.preventDefault(); e.target.click(); return; }
+  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('[role="button"],[role="checkbox"],tr.clk')){ e.preventDefault(); if(e.target.click) e.target.click(); else e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); return; }
   if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('[data-href]')){ e.preventDefault(); go(e.target.dataset.href); }
 });
 function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=msg; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
@@ -3662,6 +4084,11 @@ const onFormChange = e => {
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
+  if(e.target.dataset && e.target.dataset.gdq){ GD.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('gdq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
+  if(e.target.dataset && e.target.dataset.gdcq){ const q=nrm(e.target.value.trim()); document.querySelectorAll('[data-gdcpick]').forEach(li=>{ li.hidden = !!q && !li.dataset.hay.includes(q); }); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.gdtipo){ GD.tipo=e.target.value; render(); return; }
+  if(e.target.name==='gd-tipo'){ if(e.target.form) e.target.form.dataset.tipo=e.target.value; return; }
+  if(id==='gd-url' && e.type==='change' && /^https?:\/\//i.test(e.target.value.trim()) && !(($('#gd-t')||{}).value||'').trim()){ gdFetchInForm(); return; }
   if(e.target.dataset && e.target.dataset.clq){ CL.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('clq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.lkq){ if(CL.lk){ CL.lk.q=e.target.value; const g=document.getElementById('lk-grid'); if(g) g.innerHTML=lkPickGrid(e.target.dataset.lkq); } return; }
   if(e.target.dataset && (e.target.dataset.fw || e.target.dataset.fwl)){ if(e.type==='change') fwEdit(e.target); return; }
@@ -3961,6 +4388,7 @@ async function startSession(session){
     else { await pull(); ensureFuture(); if(SY.dirty.length) push(); }
     subscribe();
   } catch(e){ console.warn(e); setSync('err','Sem conexão · usando os dados do aparelho'); }
+  SYNC_READY = true; gdFlush();
   render();
 }
 function showLogin(msg){
@@ -3985,7 +4413,7 @@ async function boot(){
     navigator.serviceWorker.register('sw.js').then(reg=>{ SWREG=reg; reg.update().catch(()=>{}); }).catch(()=>{});
     let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloaded) return; reloaded=true; if($('#modal').hidden) location.reload(); else toast('Nova versão instalada · reabra o app'); });
   }
-  if(!SB){ setSync('off','Sincronização não configurada'); ensureFuture(); render(); return; }
+  if(!SB){ setSync('off','Sincronização não configurada'); ensureFuture(); SYNC_READY = true; gdFlush(); render(); return; }
   setSync('busy','Conectando…');
   SB.auth.onAuthStateChange((ev, session)=>{ if(session) SESSION = session; if(ev==='SIGNED_OUT'){ SESSION = null; } });
   const {data:{session}} = await SB.auth.getSession();
