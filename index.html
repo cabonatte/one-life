@@ -484,6 +484,42 @@ li.dragging{position:relative;z-index:5;background:var(--bg);box-shadow:0 6px 18
 @media (hover:none){.grip{opacity:.45;margin-left:-8px;width:16px;padding:8px 0}}
 ul:not([data-dnd])>li>.grip{display:none}
 ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;width:100%;touch-action:manipulation}ul.its>li.dragging{box-shadow:none;background:none}@media (max-width:640px){ul.its>li{display:inline-flex;width:auto}}.cell ul.its>.dropmark{width:100%;margin:1px 0}
+.clq{width:100%;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);margin:0 0 12px}
+.cltabs{display:flex;gap:18px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.cltabs button{background:none;border:0;font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 0;border-bottom:2px solid transparent;cursor:pointer}
+.cltabs button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+.lkcol{display:grid;grid-template-columns:2fr 1fr;gap:4px;aspect-ratio:3/4;width:100%;background:#fff;border-radius:8px;overflow:hidden;padding:6px}
+.lkcol.one{grid-template-columns:1fr}
+.lkcol .m,.lkcol .s{display:flex;flex-direction:column;gap:4px;min-height:0}
+.lkcol i{flex:1;min-height:0;background:#fff center/contain no-repeat}
+.lkcol .s i{flex:0 1 33%}
+.lkstrip{display:flex;gap:3px}
+.lkstrip i{width:30px;height:40px;border-radius:4px;background:#fff center/contain no-repeat;border:1px solid var(--line);flex:none}
+.wlook{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;background:none;border:0;padding:2px 0 8px;margin:0;font:inherit;cursor:pointer;text-align:left;color:var(--fg)}
+.wlook small{font-size:11px;color:var(--muted)}
+.wlook.add{text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:4px 10px;margin-bottom:8px}
+.wlook.add:hover{color:var(--fg);border-color:var(--muted)}
+.lkday{display:flex;gap:14px;align-items:center;background:none;border:0;padding:0;font:inherit;color:var(--fg);cursor:pointer;text-align:left;width:100%}
+.lkday .lkcol{width:120px;flex:none}.lkday b{display:block;font-weight:500}.lkday small{color:var(--muted);font-size:12px}
+.lkbig .lkcol{max-width:300px;margin:0 auto 10px}
+.lkslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.lkslot:last-child{grid-column:1/-1}@media (max-width:520px){.lkslots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lkslot{display:flex;flex-direction:column;gap:6px}.lkslot .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lkslot .lab small{letter-spacing:0;text-transform:none}
+.lkslot.off{opacity:.45}
+.lkpcs{display:flex;flex-wrap:wrap;gap:8px}
+.lkpc{position:relative;width:74px;display:flex;flex-direction:column;gap:3px}
+.lkpc i{width:74px;height:98px;border-radius:6px;background:#fff center/contain no-repeat;border:1px solid var(--line)}
+.lkpc small{font-size:10.5px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkpc .x{position:absolute;top:2px;right:2px;background:var(--bg);border-radius:50%;width:20px;height:20px;line-height:18px;text-align:center}
+.lkplus{display:grid;place-items:center;padding:0;width:74px;height:98px;border:1px dashed var(--muted);border-radius:6px;background:none;font-size:20px;color:var(--muted);cursor:pointer}
+.lkplus:hover{color:var(--fg);border-color:var(--fg)}
+.lkwarn{color:var(--accent);font-size:12px;margin:6px 0}
+.lkpick{max-height:55vh;overflow:auto}
+.lkcard.on{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.eye{background:none;border:0;padding:2px 4px;margin:-2px 0;color:var(--muted);cursor:pointer;vertical-align:middle;line-height:0}
+.eye:hover,.eye[aria-pressed="true"]{color:var(--fg)}
+.cell .lkdot{font-size:10px;margin-left:3px}
+.fin-hid{letter-spacing:.2em;color:var(--muted)}
 .dropmark{height:2px;background:var(--accent);border-radius:2px;margin:-1px 0;list-style:none}
 body.dnd-on,body.dnd-on *{cursor:grabbing!important}
 .day .row.qadd{min-height:30px}.day .qadd-in{font-size:12px}
@@ -825,7 +861,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v25 · 09/12/2026';
+const APP_VERSION = 'v26 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1226,6 +1262,7 @@ V.dia = D => {
       </section>`:''}
     </div>
     <div class="stack">
+      ${lkDayCard(D)}
       <section>
         <h2 class="label">${isT?'Saúde hoje':'Saúde no dia'}</h2>
         ${isT?healthToday():dayHealth(D)}
@@ -1247,7 +1284,7 @@ V.semana = () => {
   <div class="head">
     <div><div class="titlerow"><h1>Semana ${isoWeek(ws)} · ${MES[pd(ws).getMonth()]} ${pd(ws).getFullYear()}</h1>
       <div class="arrows"><button data-wk="-1" aria-label="Semana anterior">‹</button><button data-wk="1" aria-label="Próxima semana">›</button></div></div>
-      <div class="sub">${fmt(ws)} a ${fmt(we)} · <a href="#mes" data-month="${ws.slice(0,7)}">ver mês</a> · <span class="lg lg-foco">foco</span> <span class="lg lg-principal">principal</span></div></div>
+      <div class="sub">${fmt(ws)} a ${fmt(we)} · <a href="#mes" data-month="${ws.slice(0,7)}">ver mês</a> · <span class="lg lg-foco">foco</span> <span class="lg lg-principal">principal</span>${(S.closet||[]).length?` · looks ${EYE('wlooks',eyeOn('wlooks'),'looks')}`:''}</div></div>
     <div class="actions">${affirmBox(ws)}${addBtn('task','date:'+(ws<=TODAY&&TODAY<=we?TODAY:ws),'Tarefa')}</div>
   </div>
   <div class="side">
@@ -1260,7 +1297,7 @@ V.semana = () => {
       <div class="notes ed" data-xedit="wnote|${wk}" role="button" tabindex="0"><h4>NOTAS ✎</h4>${(S.wnotes||{})[wk]?esc(S.wnotes[wk]).replace(/\n/g,'<br>'):'<span class="meta">Toque para escrever</span>'}</div>
     </div>
     <div class="week">${days.map(d=>{const dt=pd(d);return `<div class="day${d===TODAY?' today':''}">
-      <h4><a class="dlink" href="#dia-${d}" aria-label="Abrir ${fmt(d)}">${String(dt.getDate()).padStart(2,'0')} <span>${DS[(dt.getDay()+6)%7]}</span></a>${HOL[d]?` <span class="hol">${esc(HOL[d])}</span>`:''}</h4>
+      <h4><a class="dlink" href="#dia-${d}" aria-label="Abrir ${fmt(d)}">${String(dt.getDate()).padStart(2,'0')} <span>${DS[(dt.getDay()+6)%7]}</span></a>${HOL[d]?` <span class="hol">${esc(HOL[d])}</span>`:''}</h4>${lkWeekStrip(d)}
       ${dayEvents(d).length?`<ul class="rows">${dayEvents(d).map(evRow).join('')}</ul>`:''}${tlist(byO(dayTasks(d)),'date:'+d,{},'+')}</div>`;}).join('')}</div>
   </div>`;
 };
@@ -1278,7 +1315,7 @@ V.mes = () => {
     byO(ts).forEach(t=>{const c=chain(t.link); items.push(`<li data-tid="${t.id}"><button class="it${t.status==='done'?' done':''}${t.prio?' pr':''}" data-open="${t.id}" title="${t.prio?'Prioridade do mês: ':''}${esc(t.t)}">${t.prio?'<b class="star">★</b>':`<i style="background:${c.a?col(c.a.id):'var(--muted)'}"></i>`}<span>${esc(t.t)}</span></button></li>`);});
     const shown = items.slice(0,4), more = items.length-shown.length;
     return `<div class="cell${d.slice(0,7)!==S.month?' out':''}${d===TODAY?' today':''}">
-      <button class="dn" data-goweek="${d}" aria-label="Abrir semana de ${fmt(d)}">${pd(d).getDate()}</button>
+      <button class="dn" data-goweek="${d}" aria-label="Abrir semana de ${fmt(d)}">${pd(d).getDate()}${(S.lookDays||{})[d]&&LK(S.lookDays[d])?'<span class="lkdot" title="Look planejado">👗</span>':''}</button>
       <ul class="its" data-dnd="date:${d}" data-cal>${shown.join('')}</ul>${more>0?`<span class="more">+${more} mais</span>`:''}</div>`;
   };
   return `
@@ -2217,12 +2254,13 @@ V.painel = () => {
     const left = Math.max(0,(inv.meta||0)-(inv.atual||0));
     const mLeft = inv.prazo && inv.prazo>TODAY ? Math.max(1,(+inv.prazo.slice(0,4)-YR)*12 + (+inv.prazo.slice(5,7)) - (+TODAY.slice(5,7))) : 0;
     const cats = M ? M.cats.slice().sort((a,b)=>b[1]-a[1]) : [], tot = cats.reduce((s,c)=>s+c[1],0), cmax = cats.length?cats[0][1]:1;
-    finC = `${inv.meta?`<div class="slot"><span>Meta de investimento</span>${fp?`<a class="meta" href="#projeto-${fp.id}">${esc(fp.em||'')} projeto ›</a>`:''}</div>
+    const eM = eyeOn('fmeta'), eG = eyeOn('fgastos'), HID = '<div class="dbig"><b class="fin-hid">R$ •••••</b></div>';
+    finC = `${inv.meta?`<div class="slot"><span>Meta de investimento ${EYE('fmeta',eM,'valores da meta')}</span>${fp?`<a class="meta" href="#projeto-${fp.id}">${esc(fp.em||'')} projeto ›</a>`:''}</div>
         ${fp?`<p class="meta" style="white-space:normal;margin:0 0 6px">${esc(fp.n.trim())}</p>`:''}
-        <div class="dbig"><b>${brl0(inv.atual)}</b><span>de ${brl0(inv.meta)}${inv.prazo?' até '+fdate(inv.prazo):''}</span></div>${bar(pctOf(inv.atual,inv.meta))}
-        <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>`:''}
-      <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]}</span></div>
-      ${M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
+        ${!eM?HID:`<div class="dbig"><b>${brl0(inv.atual)}</b><span>de ${brl0(inv.meta)}${inv.prazo?' até '+fdate(inv.prazo):''}</span></div>${bar(pctOf(inv.atual,inv.meta))}
+        <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>`}`:''}
+      <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]} ${EYE('fgastos',eG,'gastos')}</span></div>
+      ${!eG?HID:M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
         <div class="dcats">${cats.slice(0,6).map(([n,v])=>`<div><span>${esc(n)}</span>${bar(v/cmax*100)}<small>${brl0(v)}</small></div>`).join('')}</div>`
         :'<p class="empty">Sem resumo deste mês ainda</p>'}`;
   }
@@ -2390,7 +2428,7 @@ function importNutriURL(qs){
 const CLC = {TOP:['Tops','TOPS'],BOTTOM:['Bottoms','BOTTOMS'],THIRD_PIECE:['Terceira peça','THIRD_PIECES'],DRESS:['Vestidos','DRESSES'],SHOES:['Sapatos','SHOES'],ACCESSORIES:['Acessórios','ACCESSORIES']};
 const OCC = {office:'Office',casual:'Casual',ambos:'Ambos'};
 const CORES = ['Preto','Branco','Off-white','Cinza','Bege','Caramelo','Marrom','Vinho','Vermelho','Coral','Rosa','Laranja','Amarelo','Verde','Azul','Azul-marinho','Roxo','Jeans','Estampado','Dourado','Prateado'];
-const CL = {f:{cat:'',cor:'',occ:'',arq:false}, draft:null, urls:{}, imp:null};
+const CL = {f:{cat:'',cor:'',occ:'',arq:false}, draft:null, urls:{}, imp:null, q:'', tab:'pecas', lk:null};
 const CLB = 'closet';
 const slugUp = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50);
 const clId = (cat,n) => cat+'_'+String(n).padStart(3,'0');
@@ -2493,14 +2531,16 @@ async function clURL(path){ if(!CL.urls[path]) CL.urls[path] = URL.createObjectU
 V.closet = () => {
   const all = S.closet||[], f = CL.f;
   const act = all.filter(x=>!x.arq);
-  const items = all.filter(x=>!!x.arq===f.arq && (!f.cat||x.cat===f.cat) && (!f.cor||x.cor===f.cor) && (!f.occ||x.occ===f.occ||x.occ==='ambos'))
+  const items = all.filter(x=>!!x.arq===f.arq && clMatch(x,CL.q) && (!f.cat||x.cat===f.cat) && (!f.cor||x.cor===f.cor) && (!f.occ||x.occ===f.occ||x.occ==='ambos'))
     .sort((a,b)=>Object.keys(CLC).indexOf(a.cat)-Object.keys(CLC).indexOf(b.cat) || a.n-b.n);
   const cores = [...new Set(all.map(x=>x.cor).filter(Boolean))].sort();
   return `
   <div class="head"><div><h1>Closet</h1><div class="sub">${act.length} peça${act.length===1?'':'s'} · em teste</div></div>
-    <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="import">Importar fotos tratadas</button><button class="add" data-cl="new">+ Peça</button></div></div>
+    <div class="actions">${act.length?`<button class="add" data-cl="zip">Baixar catálogo (ZIP)</button>`:''}<button class="add" data-cl="import">Importar fotos tratadas</button><button class="add" data-cl="new">+ Peça</button><button class="add" data-lk="new">+ Look</button></div></div>
   ${clReady()?'':`<div class="alert"><span>Entre na sua conta do One Life para usar o Closet.</span></div>`}
-  <div class="clbar">
+  <div class="cltabs" role="group" aria-label="Seção"><button data-cltab="pecas" aria-pressed="${CL.tab!=='looks'}">Peças</button><button data-cltab="looks" aria-pressed="${CL.tab==='looks'}">Looks <span class="meta">${lkLooks().length}</span></button></div>
+  <input class="clq" id="clq" data-clq="1" value="${esc(CL.q)}" placeholder="${CL.tab==='looks'?'Buscar looks por nome, cor ou peça…':'Buscar: rosa, saia, linho, office…'}" aria-label="Buscar no closet" autocomplete="off" enterkeyhint="search">
+  ${CL.tab==='looks' ? lkTab() : `<div class="clbar">
     <div class="clcats" role="group" aria-label="Categoria"><button data-clcat="" aria-pressed="${!f.cat}">Todas <span>${act.length}</span></button>${Object.entries(CLC).map(([k,[l]])=>{ const n=act.filter(x=>x.cat===k).length;
       return `<button data-clcat="${k}" aria-pressed="${f.cat===k}">${l} <span>${n}</span></button>`; }).join('')}</div>
     <div class="clsel"><select data-clf="cor" aria-label="Cor"><option value="">Todas as cores</option>${cores.map(c=>opt(c,c,f.cor)).join('')}</select>
@@ -2511,8 +2551,155 @@ V.closet = () => {
       <span class="climg"${x.cover?` style="background-image:url(${x.cover})"`:''}></span>
       <b>${esc(x.name)}</b><small>${x.id} · ${esc(x.cor||'—')} · ${OCC[x.occ]||''}</small></button>`).join('')}</div>`
     : `<div class="grid2"><button class="dempty" data-cl="import"><b>＋ Importar fotos já tratadas</b><small>As que você já fez (no ChatGPT, por exemplo): selecione várias de uma vez ou o ZIP da pasta baixada do Drive.</small></button>
-      <button class="dempty" data-cl="new"><b>＋ ${all.length?'Nenhuma peça neste filtro':'Cadastrar uma peça nova'}</b><small>Fotografe a roupa (pode ser no cabide). A IA prepara a foto de catálogo e você confere antes de salvar.</small></button></div>`}`;
+      <button class="dempty" data-cl="new"><b>＋ ${all.length?'Nenhuma peça neste filtro':'Cadastrar uma peça nova'}</b><small>Fotografe a roupa (pode ser no cabide). A IA prepara a foto de catálogo e você confere antes de salvar.</small></button></div>`}`}`;
 };
+
+/* ---------- Closet: busca, looks e agenda de looks (tudo local, sem IA) ---------- */
+const nrm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const CLSYN = {rosa:['rose','pink','blush','rosado'],bege:['nude','areia','creme','camel','cru'],branco:['off-white','offwhite','off white','white','perola'],preto:['black','negro'],
+  azul:['marinho','navy','jeans','denim','celeste'],vermelho:['red','cereja'],verde:['green','oliva','militar','menta'],cinza:['grafite','mescla','gray','chumbo'],marrom:['caramelo','chocolate','cafe','terracota','camel'],
+  vinho:['bordo','burgundy','marsala'],amarelo:['mostarda','yellow'],laranja:['coral','orange','terracota'],roxo:['lilas','lavanda','violeta','purple'],dourado:['gold','ouro'],prateado:['silver','prata'],
+  estampado:['estampa','floral','listrado','xadrez','poa','animal print'],
+  sapato:['shoes','sandalia','tenis','scarpin','bota','mule','sapatilha'],bolsa:['bag','clutch'],vestido:['dress'],blusa:['top','camisa','camiseta','regata','body'],calca:['bottom','pantalona','jeans','legging']};
+const CLSYN2 = {}; Object.entries(CLSYN).forEach(([k,a])=>a.forEach(x=>{ (CLSYN2[nrm(x)]=CLSYN2[nrm(x)]||[]).push(k); }));
+const clHay = x => nrm([x.name, x.cor, x.tags, CLC[x.cat]&&CLC[x.cat][0], x.cat, OCC[x.occ], x.id].join(' '));
+const sing = w => ({azuis:'azul',marrons:'marrom',beges:'bege',pretas:'preto',pretos:'preto',brancas:'branco',brancos:'branco'})[w] || (w.length>3 && w.endsWith('s') ? w.slice(0,-1) : w);
+function clMatch(x, q){
+  const terms = nrm(q).split(/[\s,]+/).filter(Boolean); if(!terms.length) return true;
+  const hay = clHay(x);
+  return terms.every(t=>{ const b=sing(t), alts=[t,b,t.replace(/s$/,''),...(CLSYN[b]||CLSYN[t]||[]),...(CLSYN2[b]||[])].map(nrm); return alts.some(a=>hay.includes(a)); });
+}
+/* looks */
+const LKORD = ['THIRD_PIECE','TOP','DRESS','BOTTOM','SHOES','ACCESSORIES'];
+const LKSLOT = {TOP:'Top',BOTTOM:'Bottom',DRESS:'Vestido',THIRD_PIECE:'Terceira peça',SHOES:'Sapato',ACCESSORIES:'Acessórios e bolsa'};
+const lkLooks = () => S.looks||(S.looks=[]);
+const LK = id => (S.looks||[]).find(l=>l.id===id);
+const lkDays = () => S.lookDays||(S.lookDays={});
+const lkDatesOf = id => Object.keys(S.lookDays||{}).filter(d=>S.lookDays[d]===id).sort();
+const lkUsed = id => lkDatesOf(id).filter(d=>d<=TODAY);
+const lkNext = id => lkDatesOf(id).find(d=>d>TODAY);
+const lkItems = l => (l.items||[]).map(clItem).filter(Boolean).sort((a,b)=>LKORD.indexOf(a.cat)-LKORD.indexOf(b.cat));
+const daysAgo = d => Math.round((pd(TODAY)-pd(d))/864e5);
+function lkRecent(id, ref){ ref=ref||TODAY; const u=lkDatesOf(id).filter(d=>d<ref && d>=addDays(ref,-30)); return u.length?u[u.length-1]:null; }
+function lkCollage(l, size){
+  const its = lkItems(l), main = its.filter(x=>['THIRD_PIECE','TOP','DRESS','BOTTOM'].includes(x.cat)), side = its.filter(x=>!main.includes(x));
+  const im = x => `<i style="${x.cover?`background-image:url(${x.cover})`:''}" title="${esc(x.name)}"></i>`;
+  if(size==='strip') return `<span class="lkstrip">${its.map(im).join('')}</span>`;
+  return `<span class="lkcol${side.length&&main.length?'':' one'}"><span class="m">${(main.length?main:side).map(im).join('')}</span>${side.length&&main.length?`<span class="s">${side.map(im).join('')}</span>`:''}</span>`;
+}
+function lkInfo(l){ const u=lkUsed(l.id), nx=lkNext(l.id);
+  return [u.length?`usado ${u.length}× · último ${fmt(u[u.length-1])}`:'ainda não usado', nx?`próximo ${fmt(nx)}`:''].filter(Boolean).join(' · '); }
+function lkCard(l){
+  return `<button class="clcard lkcard" data-lk="open|${l.id}" aria-label="${esc(l.name||l.id)}">${lkCollage(l)}<b>${esc(l.name||'Look sem nome')}</b><small>${l.id} · ${lkInfo(l)}</small></button>`;
+}
+/* aba Looks no Closet */
+function lkTab(){
+  const q = CL.q||'', ls = lkLooks().filter(l=>!q || nrm(l.name).includes(nrm(q)) || lkItems(l).some(x=>clMatch(x,q)))
+    .slice().sort((a,b)=>(lkUsed(b.id).slice(-1)[0]||b.created||'').localeCompare(lkUsed(a.id).slice(-1)[0]||a.created||''));
+  if(!lkLooks().length) return `<div class="grid2"><button class="dempty" data-lk="new"><b>＋ Montar o primeiro look</b><small>Escolha pelo menos 2 peças do seu closet: top, bottom (ou vestido), terceira peça, sapato, acessórios e bolsa.</small></button></div>`;
+  return ls.length ? `<div class="clgrid">${ls.map(lkCard).join('')}</div>` : '<p class="empty">Nenhum look com essa busca</p>';
+}
+/* montar / editar look */
+function lkStart(id, date){
+  const l = id ? LK(id) : null, by = {}; LKORD.forEach(k=>by[k]=[]);
+  if(l) lkItems(l).forEach(x=>by[x.cat].push(x.id));
+  CL.lk = {id:l?l.id:null, name:l?l.name||'':'', occ:l?l.occ||'ambos':'ambos', by, date:date||'', q:''};
+  openModal(lkBuilder());
+}
+function lkBuilder(){
+  const d = CL.lk, n = LKORD.reduce((s,k)=>s+d.by[k].length,0), dress = d.by.DRESS.length>0;
+  const slot = k => { const ids=d.by[k], multi=k==='ACCESSORIES', off=(dress&&(k==='TOP'||k==='BOTTOM'))||(!dress&&k==='DRESS'&&(d.by.TOP.length||d.by.BOTTOM.length));
+    return `<div class="lkslot${off?' off':''}"><span class="lab">${LKSLOT[k]}${off?` <small>(${k==='DRESS'?'troca top e bottom':'vestido escolhido'})</small>`:''}</span><div class="lkpcs">
+      ${ids.map(cid=>{ const x=clItem(cid); return x?`<span class="lkpc"><i style="${x.cover?`background-image:url(${x.cover})`:''}"></i><small>${esc(x.name)}</small><button type="button" class="x" data-lk="rm|${k}|${cid}" aria-label="Tirar ${esc(x.name)}">×</button></span>`:''; }).join('')}
+      ${(!ids.length||multi)?`<button type="button" class="lkplus" data-lk="pick|${k}" aria-label="Escolher ${LKSLOT[k]}">＋</button>`:''}</div></div>`; };
+  const rec = d.id ? lkRecent(d.id, d.date||TODAY) : null;
+  return `<h2 id="mtitle">${d.id?'Editar look · '+d.id:'Novo look'}</h2><form class="form" id="f-lk">
+    <div class="lkslots">${LKORD.map(slot).join('')}</div>
+    <p class="pcap" style="margin-top:4px">${n} peça${n===1?'':'s'} · mínimo 2. O vestido ocupa o lugar de top e bottom.</p>
+    <div class="two"><label>Nome (opcional)<input id="lk-name" maxlength="50" value="${esc(d.name)}" placeholder="Ex.: Reunião de board"></label>
+      <label>Ocasião<select id="lk-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,d.occ)).join('')}</select></label></div>
+    ${d.id?'':`<label>Usar em (opcional)<input type="date" id="lk-date" value="${d.date}"></label>`}
+    ${rec?`<p class="lkwarn">Este look foi usado há ${daysAgo(rec)} dias (${fmt(rec)}).</p>`:''}
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary"${n<2?' disabled':''}>Salvar look</button></div></form>`;
+}
+function lkKeep(){ const d=CL.lk; if(!d) return; const g=id=>document.getElementById(id); if(g('lk-name')) d.name=g('lk-name').value; if(g('lk-occ')) d.occ=g('lk-occ').value; if(g('lk-date')) d.date=g('lk-date').value; }
+function lkPickGrid(k){
+  const d = CL.lk, its = (S.closet||[]).filter(x=>!x.arq && x.cat===k && !d.by[k].includes(x.id) && clMatch(x, d.q)).sort((a,b)=>a.n-b.n);
+  return its.length ? its.map(x=>`<button type="button" class="clcard" data-lk="put|${k}|${x.id}"><span class="climg"${x.cover?` style="background-image:url(${x.cover})"`:''}></span><b>${esc(x.name)}</b><small>${x.id} · ${esc(x.cor||'—')}</small></button>`).join('')
+    : `<p class="empty">${(S.closet||[]).some(x=>x.cat===k&&!x.arq)?'Nenhuma peça com essa busca':'Nenhuma peça em '+CLC[k][0]+' ainda'}</p>`;
+}
+function lkPicker(k){
+  CL.lk.q=''; CL.lk.pk=k;
+  return `<h2 id="mtitle">Escolher · ${LKSLOT[k]}</h2>
+    <input class="clq" id="lk-q" data-lkq="${k}" placeholder="Buscar: cor, nome, detalhe…" aria-label="Buscar peça" autocomplete="off">
+    <div class="clgrid lkpick" id="lk-grid">${lkPickGrid(k)}</div>
+    <div class="btns"><button type="button" class="ghost" data-lk="back">Voltar ao look</button></div>`;
+}
+function lkSave(){
+  lkKeep(); const d = CL.lk, items = LKORD.flatMap(k=>d.by[k]); if(items.length<2){ toast('Escolha pelo menos 2 peças'); return; }
+  let l = d.id ? LK(d.id) : null;
+  if(l) Object.assign(l, {name:d.name.trim(), occ:d.occ, items, updated:TODAY});
+  else { const n = Math.max(S.lookSeq||0, ...lkLooks().map(x=>x.n||0), 0)+1; S.lookSeq = n;
+    l = {id:'LOOK_'+String(n).padStart(3,'0'), n, name:d.name.trim(), occ:d.occ, items, created:TODAY}; lkLooks().push(l); }
+  if(d.date) lkDays()[d.date] = l.id;
+  const dt = d.date; CL.lk = null; save(); closeModal(); render(); toast(dt?`Look salvo para ${fmt(dt)}`:'Look salvo');
+}
+/* detalhe do look */
+function lkDetail(id){
+  const l = LK(id); if(!l) return; const ds = lkDatesOf(id), rec = lkRecent(id);
+  openModal(`<div class="crumbs"><span>Closet · Looks</span></div><h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(l.name||'Look sem nome')}</h2>
+    <div class="lkbig">${lkCollage(l)}</div>
+    <p class="meta" style="white-space:normal">${l.id} · ${OCC[l.occ]||''} · ${lkItems(l).map(x=>esc(x.name)).join(' · ')}</p>
+    ${rec?`<p class="lkwarn">Usado há ${daysAgo(rec)} dias (${fmt(rec)}).</p>`:''}
+    <div class="slot"><span>Datas</span></div>
+    <ul class="rows">${ds.map(d=>`<li class="row"><span class="txt"><a href="#dia-${d}">${DIA[pd(d).getDay()]}, ${fmt(d)}</a></span><span class="meta">${d<=TODAY?'✓ usado':'planejado'}</span><button type="button" class="x" data-lk="undate|${id}|${d}" aria-label="${d<=TODAY?'Não usei':'Tirar da agenda'}" title="${d<=TODAY?'Não usei':'Tirar da agenda'}">×</button></li>`).join('')||'<li class="empty">Ainda sem datas</li>'}</ul>
+    <form class="form" id="f-lkdate"><input type="hidden" id="lkd-id" value="${id}"><div class="two" style="align-items:end"><label>Usar / usei em<input type="date" id="lkd-d" value="${TODAY}" required></label><button class="primary">Adicionar data</button></div></form>
+    <div class="btns" style="flex-wrap:wrap"><button type="button" class="ghost" data-lk="del|${id}">Excluir</button><button type="button" class="ghost" data-lk="edit|${id}">Editar peças</button><button type="button" class="ghost" data-close>Fechar</button></div>`);
+}
+/* escolher look para um dia */
+function lkForDay(d){
+  const ls = lkLooks().slice().sort((a,b)=>(lkUsed(a.id).slice(-1)[0]||'').localeCompare(lkUsed(b.id).slice(-1)[0]||''));
+  const cur = (S.lookDays||{})[d];
+  openModal(`<h2 id="mtitle">Look de ${DIA[pd(d).getDay()].toLowerCase()}, ${fmt(d)}</h2>
+    <p class="pcap" style="margin-top:0">Os menos usados aparecem primeiro.</p>
+    <div class="clgrid lkpick">${ls.map(l=>{ const r=lkRecent(l.id,d); return `<button type="button" class="clcard lkcard${cur===l.id?' on':''}" data-lk="set|${d}|${l.id}">${lkCollage(l)}<b>${esc(l.name||'Look sem nome')}</b><small>${r?`<span class="lkwarn">usado há ${daysAgo(r)>0?daysAgo(r)+' dias':'pouco'} (${fmt(r)})</span>`:lkInfo(l)}</small></button>`; }).join('')}</div>
+    <div class="btns" style="flex-wrap:wrap">${cur?`<button type="button" class="ghost" data-lk="undate|${cur}|${d}">Tirar look deste dia</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button type="button" class="primary" data-lk="new|${d}">＋ Montar novo look</button></div>`);
+}
+/* visões do planner */
+function lkDayCard(D){
+  if(!(S.closet||[]).length) return '';
+  const l = LK((S.lookDays||{})[D]);
+  return `<section><h2 class="label">Look do dia <span class="r">${l?`<button class="add sm" data-lk="day|${D}">Trocar</button>`:''}</span></h2>
+    ${l?`<button class="lkday" data-lk="open|${l.id}">${lkCollage(l)}<span><b>${esc(l.name||'Look sem nome')}</b><small>${D<=TODAY?'✓ usado':'planejado'} · ${l.id}</small></span></button>`
+      :`<button class="dempty" data-lk="day|${D}"><b>＋ Escolher look</b><small>Um look salvo ou um novo, montado com o que você já tem.</small></button>`}</section>`;
+}
+function lkWeekStrip(d){
+  if(!eyeOn('wlooks') || !(S.closet||[]).length) return '';
+  const l = LK((S.lookDays||{})[d]);
+  return l ? `<button class="wlook" data-lk="open|${l.id}" title="${esc(l.name||l.id)}">${lkCollage(l,'strip')}${l.name?`<small>${esc(l.name)}</small>`:''}${d<=TODAY?'<small>✓ usado</small>':''}</button>`
+    : `<button class="wlook add" data-lk="day|${d}">＋ look</button>`;
+}
+const EYE = (k, on, label) => `<button type="button" class="eye" data-eye="${k}" aria-pressed="${!!on}" aria-label="${on?'Ocultar':'Mostrar'} ${label}" title="${on?'Ocultar':'Mostrar'} ${label}">${on
+  ?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+  :'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12s3.6 6 9 6 9-6 9-6M5.5 14.8 3.8 17M9.5 17.6l-.7 2.5M14.5 17.6l.7 2.5M18.5 14.8l1.7 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'}</button>`;
+function lkAction(a, p1, p2){
+  if(a==='new'){ lkStart(null, p1||''); return; }
+  if(a==='edit'){ lkStart(p1); return; }
+  if(a==='open'){ lkDetail(p1); return; }
+  if(a==='day'){ if(!lkLooks().length){ lkStart(null,p1); return; } lkForDay(p1); return; }
+  if(a==='set'){ lkDays()[p1]=p2; save(); closeModal(); render(); toast('Look de '+fmt(p1)+' definido'); return; }
+  if(a==='undate'){ if((S.lookDays||{})[p2]===p1) delete S.lookDays[p2]; save(); render(); if(document.getElementById('lkd-id')) lkDetail(p1); else closeModal(); return; }
+  if(a==='del'){ const l=LK(p1); if(!l||!confirm(`Excluir o look ${l.id}?\n\nAs peças continuam no closet e o número não será reutilizado.`)) return;
+    S.looks=S.looks.filter(x=>x.id!==p1); Object.keys(S.lookDays||{}).forEach(d=>{ if(S.lookDays[d]===p1) delete S.lookDays[d]; }); save(); closeModal(); render(); toast('Look excluído'); return; }
+  const d = CL.lk; if(!d) return;
+  if(a==='pick'){ lkKeep(); openModal(lkPicker(p1)); return; }
+  if(a==='back'){ openModal(lkBuilder()); return; }
+  if(a==='rm'){ lkKeep(); d.by[p1]=d.by[p1].filter(x=>x!==p2); openModal(lkBuilder()); return; }
+  if(a==='put'){ if(p1==='DRESS'){ d.by.TOP=[]; d.by.BOTTOM=[]; } if(p1==='TOP'||p1==='BOTTOM') d.by.DRESS=[];
+    d.by[p1] = p1==='ACCESSORIES' ? d.by[p1].concat(p2) : [p2]; openModal(lkBuilder()); return; }
+}
+
+const eyeOn = k => (S.eye||{})[k] !== false;
 
 function clNewForm(){
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
@@ -2547,6 +2734,7 @@ function clDetail(id){
       <label>Nome<input id="cle-name" required maxlength="60" value="${esc(x.name)}"></label>
       <div class="two"><label>Cor predominante<select id="cle-cor">${[...new Set([x.cor,...CORES].filter(Boolean))].map(c=>opt(c,c,x.cor)).join('')}</select></label>
         <label>Ocasião<select id="cle-occ">${Object.entries(OCC).map(([k,l])=>opt(k,l,x.occ)).join('')}</select></label></div>
+      <label>Cores e detalhes <small style="text-transform:none;letter-spacing:0">(ajuda a busca)</small><input id="cle-tags" maxlength="120" value="${esc(x.tags||'')}" placeholder="Ex.: rosa claro, listrado, linho, manga bufante"></label>
       <dl class="facts"><dt>ID</dt><dd>${x.id}</dd><dt>Original</dt><dd>${esc(x.orig&&x.orig.name||'—')}</dd><dt>Catálogo</dt><dd>${esc(x.catalog&&x.catalog.name||'—')}</dd><dt>Cadastro</dt><dd>${fdate(x.created)}</dd></dl>
       <div class="btns" style="flex-wrap:wrap"><button type="button" class="ghost" data-cl="del|${x.id}">Excluir</button><button type="button" class="ghost" data-cl="arq|${x.id}">${x.arq?'Desarquivar':'Arquivar'}</button>
         <button type="button" class="ghost" data-cl="dl|${x.id}">Baixar JPG</button>${x.orig?`<button type="button" class="ghost" data-cl="redo|${x.id}">Tratar de novo</button>`:''}<button class="primary">Salvar</button></div></form>`);
@@ -2699,7 +2887,7 @@ async function clSubmit(f){
   }
   if(f.id==='f-cledit'){
     const x = clItem(v('cle-id')); if(!x) return;
-    Object.assign(x, {name:v('cle-name').trim()||x.name, cor:v('cle-cor'), occ:v('cle-occ')}); save(); closeModal(); render(); return;
+    Object.assign(x, {name:v('cle-name').trim()||x.name, cor:v('cle-cor'), occ:v('cle-occ'), tags:v('cle-tags').trim()}); save(); closeModal(); render(); return;
   }
   if(f.id==='f-climp'){
     const files = [...(document.getElementById('cli-files').files||[])]; if(!files.length) return;
@@ -3114,6 +3302,9 @@ document.addEventListener('click', e => {
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
   const sqk = t.closest('[data-studyq]'); if(sqk){ const m=+sqk.dataset.studyq, last=(S.study||[])[0]; (S.study=S.study||[]).unshift({id:nid(),d:TODAY,min:m,t:last?last.t:''}); save(); render(); toast('+'+hm(m)+' de estudo hoje'); return; }
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
+  const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
+  const ctb = t.closest('[data-cltab]'); if(ctb){ CL.tab=ctb.dataset.cltab; render(); return; }
+  const eyb = t.closest('[data-eye]'); if(eyb){ const k=eyb.dataset.eye; S.eye=S.eye||{}; S.eye[k]=!eyeOn(k); save(); render(); return; }
   const clb = t.closest('[data-cl]'); if(clb){ e.preventDefault(); const [a,id]=clb.dataset.cl.split('|'); clAction(a,id); return; }
   const clc = t.closest('[data-clcat]'); if(clc){ CL.f.cat=clc.dataset.clcat; render(); return; }
   const xe = t.closest('[data-xedit]');
@@ -3156,6 +3347,8 @@ document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target; const v = id => (document.getElementById(id)||{}).value||'';
   if(f.id==='f-login'){ loginSubmit(f); return; }
   if(f.id.startsWith('f-cl')){ clSubmit(f); return; }
+  if(f.id==='f-lk'){ lkSave(); return; }
+  if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
   const fd = new FormData(f);
   if(f.dataset.tadd){ const [pid,list]=f.dataset.tadd.split('|'); const it=fd.get('item'); S.trips[pid][list].push(list==='roteiro'?it:[it,false]); save(); render(); return; }
   if(f.dataset.gasto){ const pid=f.dataset.gasto; S.trips[pid].gastos.push([fd.get('d'),fd.get('p')===''?null:+fd.get('p'),fd.get('r')===''?null:+fd.get('r')]); save(); render(); return; }
@@ -3308,6 +3501,8 @@ const onFormChange = e => {
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
+  if(e.target.dataset && e.target.dataset.clq){ CL.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('clq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
+  if(e.target.dataset && e.target.dataset.lkq){ if(CL.lk){ CL.lk.q=e.target.value; const g=document.getElementById('lk-grid'); if(g) g.innerHTML=lkPickGrid(e.target.dataset.lkq); } return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.clf){ const k=e.target.dataset.clf; CL.f[k] = k==='arq' ? e.target.checked : e.target.value; render(); return; }
   if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
     if(e.type==='change') setWheel(e.target.dataset.wscore, +e.target.value); return; }
