@@ -511,6 +511,24 @@ ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;wid
 .wishtop{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}.wishtop p{flex:1;min-width:220px}
 .wish{border-top:1px solid var(--line);padding:12px 0}.wish.fin{opacity:.6}.wish .wh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
 .wish .wh b{font-weight:500}.wsim{flex-wrap:wrap}.wsim i{cursor:pointer;width:40px;height:53px}
+.fwish .fwsub{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:-6px 0 12px}
+table.fwt{min-width:980px}
+.fwt td{padding:0 4px;white-space:normal}.fwt td.n{padding:0 10px;color:var(--muted);width:28px}
+.fwt th small{display:block;font-size:8px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+.fwin{width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--fg);padding:9px 6px;border-radius:6px;min-width:0}
+.fwin:focus{outline:none;background:var(--soft)}
+.fwt td.w{min-width:180px}.fwt td.r .fwin{text-align:right;min-width:90px}
+.fwt tr.fwnew td{background:none}.fwt tr.fwnew .fwin::placeholder{color:var(--muted);font-style:italic}
+.fwp{white-space:nowrap;text-align:center;min-width:96px}
+.fwdot{width:14px;height:14px;border-radius:50%;border:1px solid var(--muted);background:none;margin:0 5px;padding:0;cursor:pointer;vertical-align:middle}
+.fwdot.on.p-alta{background:var(--accent);border-color:var(--accent)}.fwdot.on.p-media{background:var(--muted);border-color:var(--muted)}.fwdot.on.p-baixa{background:var(--line);border-color:var(--muted)}
+.fwboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:640px){.fwboxes{grid-template-columns:1fr}}
+.fwbox{border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.fwbox h3{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;margin:0 0 6px}
+.fwbox ol{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}.fwbox li{border-bottom:1px solid var(--line)}.fwbox li .fwin{padding:6px 4px}
+.fwfoot{text-align:center;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.fwish{margin-top:40px}
 .lkbig .lkcol{max-width:300px;margin:0 auto 10px}
 .lkslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.lkslot:last-child{grid-column:1/-1}@media (max-width:520px){.lkslots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lkslot{display:flex;flex-direction:column;gap:6px}.lkslot .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -872,7 +890,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v29 · 09/12/2026';
+const APP_VERSION = 'v30 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1656,7 +1674,7 @@ V.areaBody = id => {
           <span class="clinks">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">📞 ${esc(tel)}</a>`:''}${mail?`<a href="mailto:${esc(mail)}">✉️ ${esc(mail)}</a>`:''}${addr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>`:''}</span></div>
           <button class="hedit" data-xedit="contact|${id}:${i}" aria-label="Editar contato ${esc(n)}">✎</button></li>`).join('')||`<li class="empty clk" data-xedit="contact|${id}:new" role="button" tabindex="0">Nenhum contato ainda · toque para adicionar</li>`}</ul></section>
     </div>
-  </div>`;
+  </div>${id==='fin'?fwishView():''}`;
 };
 
 V.meta = id => {
@@ -2805,6 +2823,36 @@ function wishAction(a, id){
   save(); render();
 }
 
+/* ---------- Finanças: wishlist (edição direto na tabela) ---------- */
+const FWP = {alta:'Alta',media:'Média',baixa:'Baixa'};
+const fwData = () => { S.fwish = S.fwish || {}; const f=S.fwish; f.items=f.items||[]; f.top=f.top||['','','','','']; f.talvez=f.talvez||['','','','','']; return f; };
+function fwishView(){
+  const f = fwData(), its = f.items, tot = its.reduce((s,x)=>s+(+x.preco||0),0);
+  const cell = (x,k,ph,cls='') => `<td class="${cls}"><input class="fwin" data-fw="${x?x.id:'new'}|${k}" value="${x?esc(k==='preco'?(x.preco!=null&&x.preco!==''?(+x.preco).toLocaleString('pt-BR',{minimumFractionDigits:x.preco%1?2:0,maximumFractionDigits:2}):''):x[k]||''):''}" placeholder="${ph}" aria-label="${ph}"${k==='preco'?' inputmode="decimal"':''}></td>`;
+  const prio = x => `<td class="fwp">${Object.entries(FWP).map(([k,l])=>`<button type="button" class="fwdot${x&&x.prio===k?' on':''} p-${k}" data-fwp="${x?x.id:'new'}|${k}" aria-pressed="${!!(x&&x.prio===k)}" aria-label="Prioridade ${l}" title="${l}"></button>`).join('')}</td>`;
+  const row = (x,i) => `<tr${x?'':' class="fwnew"'}><td class="n">${x?i+1:'+'}</td>${cell(x,'t',x?'':'Novo item','w')}${cell(x,'cat','')}${cell(x,'loja','')}${cell(x,'preco','','r')}${prio(x)}${cell(x,'porque','','w')}${cell(x,'notas','')}<td>${x?`<button class="x" data-fwdel="${x.id}" aria-label="Excluir ${esc(x.t)}">×</button>`:''}</td></tr>`;
+  const lines = (k, ico, title) => `<div class="fwbox"><h3>${title} <span aria-hidden="true">${ico}</span></h3><ol>${f[k].map((v,i)=>`<li><input class="fwin" data-fwl="${k}|${i}" value="${esc(v)}" aria-label="${title} ${i+1}"></li>`).join('')}</ol></div>`;
+  return `<section class="fwish"><h2 class="label">Wishlist <span class="r"><small>${its.length} ite${its.length===1?'m':'ns'}${tot?' · '+brl0(tot)+' estimado':''}</small></span></h2>
+    <p class="fwsub">Sonhe · planeje · realize</p>
+    <div class="tbl-wrap"><table class="tbl fwt"><thead><tr><th>#</th><th>Item / descrição</th><th>Categoria</th><th>Loja / marca</th><th>Preço est. (R$)</th><th>Prioridade<small>alta · média · baixa</small></th><th>Por que eu quero</th><th>Notas</th><th></th></tr></thead>
+      <tbody>${its.map(row).join('')}${row(null)}</tbody></table></div>
+    <div class="fwboxes">${lines('top','☆','Prioridades')}${lines('talvez','♡','Algum dia, talvez')}</div>
+    <p class="fwfoot">Coisas boas levam tempo. As que valem a pena levam planejamento.</p></section>`;
+}
+/* salva ao sair do campo; redesenha depois que o foco já foi para o próximo campo */
+function fwRefocus(newId){ setTimeout(()=>{ const ae=document.activeElement, d=ae&&ae.dataset||{}; let key=d.fw?'fw':d.fwl?'fwl':null, v=key?d[key]:null;
+  if(key==='fw' && newId && v.startsWith('new|')) v=newId+'|'+v.slice(4);
+  render(); if(key){ const el=document.querySelector('[data-'+key+'="'+v+'"]'); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length,el.value.length); }catch(_){} } } }, 0); }
+function fwEdit(el){
+  const f = fwData();
+  if(el.dataset.fwl){ const [k,i]=el.dataset.fwl.split('|'); f[k][+i]=el.value.trim(); save(); return; }
+  const [id,k] = el.dataset.fw.split('|'), raw = el.value.trim(), val = k==='preco' ? (raw?parseMoney(raw):null) : raw;
+  if(id==='new'){ if(!raw) return; const x={id:'fw'+nid(), t:'', cat:'', loja:'', preco:null, prio:'', porque:'', notas:''}; x[k]=val; if(!x.t) x.t='(sem nome)';
+    f.items.push(x); save(); fwRefocus(x.id); return; }
+  const x = f.items.find(y=>y.id===id); if(!x) return;
+  if(k==='t' && !raw){ el.value=x.t; return; } x[k]=val; save(); if(k==='preco') fwRefocus();
+}
+
 function clNewForm(){
   return `<h2 id="mtitle">Nova peça</h2><form class="form" id="f-clnew">
     <label>Foto original da peça<input type="file" id="cl-file" accept="image/*,.dng,.heic" required></label>
@@ -3407,6 +3455,8 @@ document.addEventListener('click', e => {
     render(); if(REPOS){ const b=document.querySelector('.banner.repos'); b&&b.focus(); } return; }
   const sqk = t.closest('[data-studyq]'); if(sqk){ const m=+sqk.dataset.studyq, last=(S.study||[])[0]; (S.study=S.study||[]).unshift({id:nid(),d:TODAY,min:m,t:last?last.t:''}); save(); render(); toast('+'+hm(m)+' de estudo hoje'); return; }
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
+  const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
+  const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
   const wsb = t.closest('[data-wish]'); if(wsb){ e.preventDefault(); const [a,id]=wsb.dataset.wish.split('|'); wishAction(a,id); return; }
   const cwb = t.closest('[data-clwear]'); if(cwb){ const id=cwb.dataset.clwear, dd=(document.getElementById('cle-wd')||{}).value||TODAY; const had=((S.pieceWear||{})[dd]||[]).includes(id); clWearToggle(id,dd); render(); clDetail(id); toast(had?'Uso de '+fmt(dd)+' removido':'Uso registrado em '+fmt(dd)); return; }
   const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
@@ -3587,6 +3637,7 @@ document.addEventListener('submit', async e => {
   closeModal(); save(); render();
 });
 document.addEventListener('keydown', e => {
+  if(e.target.classList && e.target.classList.contains('fwin') && e.key==='Enter' && !e.isComposing){ e.preventDefault(); const wasNew=(e.target.dataset.fw||'').startsWith('new|'); e.target.blur(); if(wasNew) setTimeout(()=>{ const n=document.querySelector('[data-fw="new|t"]'); if(n) n.focus(); },30); return; }
   if(e.target.classList && e.target.classList.contains('ody-add') && e.key==='Enter' && !e.isComposing){ e.preventDefault();
     const v=e.target.value.trim(); if(v){ odyData().tests.push({id:'m'+nid(),t:v}); save(); render(); const el=document.querySelector('.ody-add'); el&&el.focus(); } return; }
   if(e.target.classList && e.target.classList.contains('qadd-in')){
@@ -3611,6 +3662,7 @@ const onFormChange = e => {
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.target.dataset && e.target.dataset.clq){ CL.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('clq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.lkq){ if(CL.lk){ CL.lk.q=e.target.value; const g=document.getElementById('lk-grid'); if(g) g.innerHTML=lkPickGrid(e.target.dataset.lkq); } return; }
+  if(e.target.dataset && (e.target.dataset.fw || e.target.dataset.fwl)){ if(e.type==='change') fwEdit(e.target); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.clf){ const k=e.target.dataset.clf; CL.f[k] = k==='arq' ? e.target.checked : e.target.value; render(); return; }
   if(e.target.dataset && e.target.dataset.wscore){ const out=document.getElementById('wv-'+e.target.dataset.wscore); if(out) out.textContent=e.target.value;
     if(e.type==='change') setWheel(e.target.dataset.wscore, +e.target.value); return; }
