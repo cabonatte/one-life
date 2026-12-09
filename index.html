@@ -83,7 +83,9 @@ section{min-width:0}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 .side{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px}
 .stack{display:flex;flex-direction:column;gap:30px}
-@media (max-width:860px){.cols,.side{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.cols,.side{grid-template-columns:minmax(0,1fr)}
+  .dayv{display:flex;flex-direction:column;gap:30px}.dayv>.stack{display:contents}
+  .dayv .o-tasks{order:1}.dayv .o-att{order:2}.dayv .o-saude{order:3}.dayv .o-rot{order:4}.dayv .o-look{order:5}.dayv .o-proj{order:6}}
 
 /* area tag */
 .atag{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
@@ -501,6 +503,10 @@ ul.its{list-style:none;margin:0;padding:0}ul.its>li{display:flex;min-width:0;wid
 .wlook.add:hover{color:var(--fg);border-color:var(--muted)}
 .lkday{display:flex;gap:14px;align-items:center;background:none;border:0;padding:0;font:inherit;color:var(--fg);cursor:pointer;text-align:left;width:100%}
 .lkday .lkcol{width:120px;flex:none}.lkday b{display:block;font-weight:500}.lkday small{color:var(--muted);font-size:12px}
+.lkdayw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.lkdayw .lkday{width:auto;flex:1;min-width:0}
+.lkdayw.used{opacity:.5}.lkdayw.used .lkday b{font-size:13px;font-weight:400}
+.lkdayw.used .lkstrip i,.wlook.used .lkstrip i{width:20px;height:27px}
+.wlook.used{opacity:.45;padding-bottom:4px}
 .lkbig .lkcol{max-width:300px;margin:0 auto 10px}
 .lkslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.lkslot:last-child{grid-column:1/-1}@media (max-width:520px){.lkslots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lkslot{display:flex;flex-direction:column;gap:6px}.lkslot .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -861,7 +867,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v26 · 09/12/2026';
+const APP_VERSION = 'v27 · 09/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1241,19 +1247,19 @@ V.dia = D => {
       <div class="sub">${isT?'':`<a href="#hoje">Voltar para hoje</a> · `}<a href="#semana" data-goweek="${D}">Semana ${isoWeek(D)}</a> | ${MES[d.getMonth()]} ${d.getFullYear()}</div></div>
     <div class="actions">${affirmBox(D)}</div>
   </div>
-  <div class="cols">
+  <div class="cols dayv">
     <div class="stack">
-      <section>
+      <section class="o-tasks">
         <h2 class="label">${isT?'Hoje':past?'Neste dia':'Planejado'}</h2>
         ${dayEvents(D).length?`<div class="slot"><span>Agenda Google</span></div><ul class="rows">${dayEvents(D).map(evRow).join('')}</ul>`:''}
         ${Object.entries(SLOTS).map(([k,l])=>`<div class="slot"><span>${l}</span></div>
           ${tlist(byO(bySlot(k)),'date:'+D+'|slot:'+k)}`).join('')}
       </section>
-      <section>
+      <section class="o-rot">
         <h2 class="label">${isT?'Rotina de hoje':'Rotina do dia'} <span class="r">${D>TODAY?'<small>marque no dia</small>':''}<a class="add sm" href="#habitos">Ver evolução</a></span></h2>
         <ul class="tl">${sleepRow(D)}${S.habits.filter(h=>SCH(h,D)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>habBlock(h,{d:D})).join('')}</ul>
       </section>
-      ${isT?`<section>
+      ${isT?`<section class="o-att">
         <h2 class="label">Atenção</h2>
         ${overdue.length?`<div class="alert"><span>${overdue.length} tarefa${overdue.length>1?'s':''} atrasada${overdue.length>1?'s':''}: ${overdue.slice(0,3).map(t=>`<a href="#" data-open="${t.id}">${esc(t.t)} (${fmt(t.date)})</a>`).join(', ')}</span></div>`:''}
         ${behind.map(h=>`<div class="alert"><span>${h.em} <a href="#habitos">${esc(h.n)} (${h.h}h)</a> está ${h.gap} abaixo do ritmo para ${h.meta} no ano.</span></div>`).join('')}
@@ -1262,12 +1268,12 @@ V.dia = D => {
       </section>`:''}
     </div>
     <div class="stack">
-      ${lkDayCard(D)}
-      <section>
+      <section class="o-saude">
         <h2 class="label">${isT?'Saúde hoje':'Saúde no dia'}</h2>
         ${isT?healthToday():dayHealth(D)}
       </section>
-      <section>
+      ${lkDayCard(D)}
+      <section class="o-proj">
         <h2 class="label">Projetos do Q${CUR_Q} <span class="r">${filterBar()}</span></h2>
         <div class="grid2">${q4.map(p=>projCard(p,{})).join('')}</div>${hiddenNote(q4all.length-q4.length)}
       </section>
@@ -2576,7 +2582,8 @@ const lkLooks = () => S.looks||(S.looks=[]);
 const LK = id => (S.looks||[]).find(l=>l.id===id);
 const lkDays = () => S.lookDays||(S.lookDays={});
 const lkDatesOf = id => Object.keys(S.lookDays||{}).filter(d=>S.lookDays[d]===id).sort();
-const lkUsed = id => lkDatesOf(id).filter(d=>d<=TODAY);
+const lkIsUsed = d => d<TODAY || !!(S.lookUsed||{})[d];
+const lkUsed = id => lkDatesOf(id).filter(lkIsUsed);
 const lkNext = id => lkDatesOf(id).find(d=>d>TODAY);
 const lkItems = l => (l.items||[]).map(clItem).filter(Boolean).sort((a,b)=>LKORD.indexOf(a.cat)-LKORD.indexOf(b.cat));
 const daysAgo = d => Math.round((pd(TODAY)-pd(d))/864e5);
@@ -2652,7 +2659,7 @@ function lkDetail(id){
     <p class="meta" style="white-space:normal">${l.id} · ${OCC[l.occ]||''} · ${lkItems(l).map(x=>esc(x.name)).join(' · ')}</p>
     ${rec?`<p class="lkwarn">Usado há ${daysAgo(rec)} dias (${fmt(rec)}).</p>`:''}
     <div class="slot"><span>Datas</span></div>
-    <ul class="rows">${ds.map(d=>`<li class="row"><span class="txt"><a href="#dia-${d}">${DIA[pd(d).getDay()]}, ${fmt(d)}</a></span><span class="meta">${d<=TODAY?'✓ usado':'planejado'}</span><button type="button" class="x" data-lk="undate|${id}|${d}" aria-label="${d<=TODAY?'Não usei':'Tirar da agenda'}" title="${d<=TODAY?'Não usei':'Tirar da agenda'}">×</button></li>`).join('')||'<li class="empty">Ainda sem datas</li>'}</ul>
+    <ul class="rows">${ds.map(d=>`<li class="row"><span class="txt"><a href="#dia-${d}">${DIA[pd(d).getDay()]}, ${fmt(d)}</a></span><span class="meta">${lkIsUsed(d)?'✓ usado':'planejado'}</span><button type="button" class="x" data-lk="undate|${id}|${d}" aria-label="${lkIsUsed(d)?'Não usei':'Tirar da agenda'}" title="${lkIsUsed(d)?'Não usei':'Tirar da agenda'}">×</button></li>`).join('')||'<li class="empty">Ainda sem datas</li>'}</ul>
     <form class="form" id="f-lkdate"><input type="hidden" id="lkd-id" value="${id}"><div class="two" style="align-items:end"><label>Usar / usei em<input type="date" id="lkd-d" value="${TODAY}" required></label><button class="primary">Adicionar data</button></div></form>
     <div class="btns" style="flex-wrap:wrap"><button type="button" class="ghost" data-lk="del|${id}">Excluir</button><button type="button" class="ghost" data-lk="edit|${id}">Editar peças</button><button type="button" class="ghost" data-close>Fechar</button></div>`);
 }
@@ -2669,14 +2676,16 @@ function lkForDay(d){
 function lkDayCard(D){
   if(!(S.closet||[]).length) return '';
   const l = LK((S.lookDays||{})[D]);
-  return `<section><h2 class="label">Look do dia <span class="r">${l?`<button class="add sm" data-lk="day|${D}">Trocar</button>`:''}</span></h2>
-    ${l?`<button class="lkday" data-lk="open|${l.id}">${lkCollage(l)}<span><b>${esc(l.name||'Look sem nome')}</b><small>${D<=TODAY?'✓ usado':'planejado'} · ${l.id}</small></span></button>`
+  const u = l && lkIsUsed(D);
+  return `<section class="o-look"><h2 class="label">Look do dia <span class="r">${l&&!u?`<button class="add sm" data-lk="day|${D}">Trocar</button>`:''}</span></h2>
+    ${l?`<div class="lkdayw${u?' used':''}"><button class="lkday" data-lk="open|${l.id}">${lkCollage(l,u?'strip':'')}<span><b>${esc(l.name||'Look sem nome')}</b><small>${u?'✓ usado':'planejado'} · ${l.id}</small></span></button>
+      ${D===TODAY?(u?'<button class="add sm" data-lk="unused|'+D+'">Desfazer</button>':'<button class="add" data-lk="used|'+D+'">✓ Usei</button>'):''}</div>`
       :`<button class="dempty" data-lk="day|${D}"><b>＋ Escolher look</b><small>Um look salvo ou um novo, montado com o que você já tem.</small></button>`}</section>`;
 }
 function lkWeekStrip(d){
   if(!eyeOn('wlooks') || !(S.closet||[]).length) return '';
   const l = LK((S.lookDays||{})[d]);
-  return l ? `<button class="wlook" data-lk="open|${l.id}" title="${esc(l.name||l.id)}">${lkCollage(l,'strip')}${l.name?`<small>${esc(l.name)}</small>`:''}${d<=TODAY?'<small>✓ usado</small>':''}</button>`
+  return l ? `<button class="wlook${lkIsUsed(d)?' used':''}" data-lk="open|${l.id}" title="${esc(l.name||l.id)}">${lkCollage(l,'strip')}${l.name?`<small>${esc(l.name)}</small>`:''}${lkIsUsed(d)?'<small>✓ usado</small>':''}</button>`
     : `<button class="wlook add" data-lk="day|${d}">＋ look</button>`;
 }
 const EYE = (k, on, label) => `<button type="button" class="eye" data-eye="${k}" aria-pressed="${!!on}" aria-label="${on?'Ocultar':'Mostrar'} ${label}" title="${on?'Ocultar':'Mostrar'} ${label}">${on
@@ -2687,8 +2696,9 @@ function lkAction(a, p1, p2){
   if(a==='edit'){ lkStart(p1); return; }
   if(a==='open'){ lkDetail(p1); return; }
   if(a==='day'){ if(!lkLooks().length){ lkStart(null,p1); return; } lkForDay(p1); return; }
-  if(a==='set'){ lkDays()[p1]=p2; save(); closeModal(); render(); toast('Look de '+fmt(p1)+' definido'); return; }
-  if(a==='undate'){ if((S.lookDays||{})[p2]===p1) delete S.lookDays[p2]; save(); render(); if(document.getElementById('lkd-id')) lkDetail(p1); else closeModal(); return; }
+  if(a==='used'||a==='unused'){ S.lookUsed=S.lookUsed||{}; if(a==='used') S.lookUsed[p1]=true; else delete S.lookUsed[p1]; save(); render(); if(a==='used') toast('Look registrado como usado'); return; }
+  if(a==='set'){ lkDays()[p1]=p2; if(S.lookUsed) delete S.lookUsed[p1]; save(); closeModal(); render(); toast('Look de '+fmt(p1)+' definido'); return; }
+  if(a==='undate'){ if((S.lookDays||{})[p2]===p1){ delete S.lookDays[p2]; if(S.lookUsed) delete S.lookUsed[p2]; } save(); render(); if(document.getElementById('lkd-id')) lkDetail(p1); else closeModal(); return; }
   if(a==='del'){ const l=LK(p1); if(!l||!confirm(`Excluir o look ${l.id}?\n\nAs peças continuam no closet e o número não será reutilizado.`)) return;
     S.looks=S.looks.filter(x=>x.id!==p1); Object.keys(S.lookDays||{}).forEach(d=>{ if(S.lookDays[d]===p1) delete S.lookDays[d]; }); save(); closeModal(); render(); toast('Look excluído'); return; }
   const d = CL.lk; if(!d) return;
@@ -3348,7 +3358,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-login'){ loginSubmit(f); return; }
   if(f.id.startsWith('f-cl')){ clSubmit(f); return; }
   if(f.id==='f-lk'){ lkSave(); return; }
-  if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
+  if(f.id==='f-lkdate'){ const id=v('lkd-id'), d=v('lkd-d'); if(!d) return; const prev=lkDays()[d]; lkDays()[d]=id; if(d===TODAY){ S.lookUsed=S.lookUsed||{}; S.lookUsed[d]=true; } save(); render(); lkDetail(id); toast(prev&&prev!==id?'Look de '+fmt(d)+' trocado':(d<=TODAY?'Uso registrado em ':'Planejado para ')+fmt(d)); return; }
   const fd = new FormData(f);
   if(f.dataset.tadd){ const [pid,list]=f.dataset.tadd.split('|'); const it=fd.get('item'); S.trips[pid][list].push(list==='roteiro'?it:[it,false]); save(); render(); return; }
   if(f.dataset.gasto){ const pid=f.dataset.gasto; S.trips[pid].gastos.push([fd.get('d'),fd.get('p')===''?null:+fd.get('p'),fd.get('r')===''?null:+fd.get('r')]); save(); render(); return; }
