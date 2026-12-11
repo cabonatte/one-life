@@ -1011,7 +1011,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v36 · 11/12/2026';
+const APP_VERSION = 'v37 · 11/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2440,7 +2440,7 @@ V.painel = () => {
   }
 
   /* saúde · hábitos */
-  const hh = S.habits.filter(h=>h.a==='health').sort((a,b)=>hhmm(a.h).localeCompare(hhmm(b.h)));
+  const hh = S.habits.filter(h=>h.a==='health' && !isWater(h)).sort((a,b)=>hhmm(a.h).localeCompare(hhmm(b.h)));
   const l14 = [...Array(14)].map((_,i)=>addDays(TODAY,i-13));
   const sr = S.sleep[TODAY], sq = sr?sr.q:0, sh = sr?sr.h:7;
   const dsl = `<div class="dsleep"><span>💤 Como dormi<small>${sr?`${nf(sh)}h · qualidade ${sq||'—'}/5`:'registre ao acordar'}</small></span><div class="sleepctl"><button data-sleeph="-0.5" data-sd="${TODAY}" aria-label="Menos meia hora">−</button><span>${sh}h</span><button data-sleeph="0.5" data-sd="${TODAY}" aria-label="Mais meia hora">+</button><span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${TODAY}" class="${n<=sq?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></div>`;
@@ -2449,6 +2449,8 @@ V.painel = () => {
   const slOn = l14.filter(d=>S.sleep[d]&&S.sleep[d].h>=7).length, slN = l14.filter(d=>S.sleep[d]).length;
   const hhC = `${dsl}<div class="dhabs">
     ${hrow('🌙','Sono 7h+','todas as noites', l14.map(d=>{const r=S.sleep[d]; return `<i class="${r?(r.h>=7?'on':''):'na'}" title="${fmt(d)} · ${r?nf(r.h)+'h':'sem registro'}"></i>`;}).join(''), `${slOn}<span class="meta"> / 14 noites</span><br>${rate(slOn,slN||1)}`)}
+    ${(()=>{ const wg=waterGoal(), wd=l14.map(waterDay), on=wd.filter(x=>x>=wg).length, n=wd.filter(x=>x>0).length;
+      return hrow('💧','Água','soma dos hábitos de água · meta '+nf(wg/1000)+' L', l14.map((d,i)=>`<i class="${wd[i]>=wg?'on':wd[i]?'':'na'}" title="${fmt(d)} · ${nf(wd[i]/1000)} L"></i>`).join(''), `${nf(wd[13]/1000)} L<span class="meta"> / ${nf(wg/1000)} L hoje</span><br>${rate(on,n||1)}`); })()}
     ${hh.map(h=>{ let on=0,n=0; const cells=l14.map(d=>{ const x=hdone(h,d); if(x!==null){ n++; if(x) on++; }
         if(d===TODAY && x!==null) return `<button class="${x?'on':''}" data-hab="${h.id}" data-hd="${d}" aria-label="Marcar ${esc(h.n)} hoje" title="Hoje · toque para marcar"></button>`;
         return `<i class="${x===null?'na':x?'on':''}" title="${fmt(d)}"></i>`; }).join('');
