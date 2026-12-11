@@ -747,6 +747,7 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .sleepctl{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums;padding-right:8px}
 .sleepctl>button{width:24px;height:24px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--bg)}
 .tl-row.sleep:not(.set) .sleepctl>span{color:var(--muted)}
+.wbar{display:block;height:4px;border-radius:2px;background:var(--track);margin-top:5px;max-width:220px;overflow:hidden}.wbar>i{display:block;height:100%;background:#6fa3c7;border-radius:2px}
 .qdots{display:flex;gap:4px;margin-left:6px}
 .qdots button{width:14px;height:14px;border-radius:50%;border:1px solid var(--accent);background:transparent}
 .qdots button.on{background:var(--accent)}
@@ -1010,7 +1011,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v35 · 11/12/2026';
+const APP_VERSION = 'v36 · 11/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1242,6 +1243,20 @@ const sleepRow = (D=TODAY) => {
       <span class="qdots" role="group" aria-label="Qualidade do sono">${[1,2,3,4,5].map(n=>`<button data-sleepq="${n}" data-sd="${D}" class="${n<=q?'on':''}" aria-label="Qualidade ${n}"></button>`).join('')}</span></div></li>`;
 };
 
+/* água: hábitos "Água - 500 ml" somam ao serem marcados + ajuste manual (−/+ 250 ml) */
+const isWater = h => /[aá]gua|water/i.test(h.n||'') && /(\d+(?:[.,]\d+)?)\s*(ml|l)\b/i.test(h.n||'');
+const waterMl = h => { const m=(h.n||'').match(/(\d+(?:[.,]\d+)?)\s*(ml|l)\b/i); if(!m) return 0; const v=parseFloat(m[1].replace(',','.')); return /^l$/i.test(m[2]) ? v*1000 : v; };
+function waterDay(D){ const fromHab = S.habits.filter(isWater).reduce((s,h)=>s+((S.hlog||{})[h.id+'|'+D]?waterMl(h):0),0);
+  const extra = (S.water||{})[D]||0, mfp = ((S.nutri||{})[D]||{}).agua||0; return Math.max(0, fromHab+extra, mfp); }
+const waterGoal = () => NG().agua || 2500;
+const waterRow = (D=TODAY) => {
+  if(D>TODAY) return '';
+  const ml = waterDay(D), g = waterGoal(), pct = Math.min(100, Math.round(ml/g*100));
+  return `<li class="tl-row sleep water${ml?' set':''}" title="Os hábitos de água somam sozinhos ao marcar; use − e + para ajustar"><span class="hr">💧</span>
+    <div class="tl-main"><div class="tl-txt"><b>Água ${D===TODAY?'hoje':'no dia'}</b><small>${nf(ml/1000)} de ${nf(g/1000)} L</small><i class="wbar"><i style="width:${pct}%"></i></i></div></div>
+    <div class="sleepctl"><button data-waterml="-250" data-sd="${D}" aria-label="Menos 250 ml">−</button><span>${nf(ml/1000)} L</span><button data-waterml="250" data-sd="${D}" aria-label="Mais 250 ml">+</button></div></li>`;
+};
+
 /* health shortcuts */
 const DAYN = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function healthToday(){
@@ -1405,7 +1420,7 @@ V.dia = D => {
       </section>
       <section class="o-rot">
         <h2 class="label">${isT?'Rotina de hoje':'Rotina do dia'} <span class="r">${D>TODAY?'<small>marque no dia</small>':''}<button class="add sm" data-xedit="habit|new:${pd(D).getDay()}:1">+ Item</button><a class="add sm" href="#habitos">Ver evolução</a></span></h2>
-        <ul class="tl">${sleepRow(D)}${S.habits.filter(h=>SCH(h,D)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>habBlock(h,{d:D})).join('')}</ul>
+        <ul class="tl">${sleepRow(D)}${waterRow(D)}${S.habits.filter(h=>SCH(h,D)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>habBlock(h,{d:D})).join('')}</ul>
       </section>
       ${isT?`<section class="o-att">
         <h2 class="label">Atenção</h2>
@@ -1500,7 +1515,7 @@ V.mes = () => {
 };
 
 V.metas = () => {
-  const cols = ['plan','pilot','run','fut','pause','done'].filter(s=>vis(s));
+  const cols = ['plan','pilot','run','fut','pause','done'];
   const qy = mqYear();
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
     return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
@@ -1525,7 +1540,7 @@ V.metas = () => {
   </div>
   <h2 class="label">Por trimestre <span class="r"><small>o marco de cada projeto no trimestre</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
   ${tri}
-  <h2 class="label">Detalhamento de metas <span class="r"><small>por status</small></span></h2>
+  <h2 class="label">Detalhamento de metas <span class="r"><small>por status · todas as metas, sem filtro</small></span></h2>
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
     return `<div class="kcol" data-kst="${s}"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}${gs.length?'':'<p class="kempty">Arraste uma meta para cá</p>'}</div>`}).join('')}</div></div>
   <p class="meta khint">Arraste os cartões entre as colunas para mudar o status (no celular, segure o cartão por um instante antes de arrastar).</p>`;
@@ -2380,6 +2395,7 @@ V.painel = () => {
   const stW = wdays.reduce((a,d)=>a+studyMin(d),0);
   const nT = nday(TODAY), g = NG(), nOkN = last7(addDays(TODAY,-1)).filter(d=>nOk(nday(d))).length;
   const sl = wk7.map(d=>S.sleep[d]).filter(Boolean), slAvg = sl.length ? sl.reduce((s,r)=>s+r.h,0)/sl.length : null;
+  const wtT = waterDay(TODAY), wtG = waterGoal(), wt7 = wk7.map(waterDay), wtDays = wt7.filter(x=>x>0), wtAvg = wtDays.length ? wtDays.reduce((s,x)=>s+x,0)/wtDays.length : null, wtOk = wt7.filter(x=>x>=wtG).length;
   const d0 = pd(TODAY);
 
   /* metas principais */
@@ -2400,7 +2416,7 @@ V.painel = () => {
   let hs=0,hn=0; wdays.forEach(d=>{ if(d<=TODAY) S.habits.forEach(h=>{ const x=hdone(h,d); if(x!==null){ hn++; if(x) hs++; } }); });
   const weekC = `<div class="dweek">${wdays.map((d,i)=>{ const ts=dayTasks(d).filter(t=>t.status!=='cancel'), dn=ts.filter(t=>t.status==='done').length;
       return `<a class="dwd${d===TODAY?' now':''}${d<TODAY?' past':''}" href="#dia-${d}" aria-label="${DIA[pd(d).getDay()]} ${fmt(d)}: ${dn} de ${ts.length} tarefas"><span>${DS[i]}</span><b>${pd(d).getDate()}</b><i class="dwb"><i style="height:${ts.length?Math.max(6,dn/ts.length*100):0}%"></i></i><small>${ts.length?dn+'/'+ts.length:'—'}</small></a>`; }).join('')}</div>
-    <div class="dkv"><span>Rotina <b>${hn?Math.round(hs/hn*100):0}%</b></span><span>Treinos <b>${trW}/${TG()}</b></span><span>Estudo <b>${hm(stW)}</b></span><span>Sono <b>${slAvg!=null?nf(slAvg)+'h':'—'}</b></span></div>
+    <div class="dkv"><span>Rotina <b>${hn?Math.round(hs/hn*100):0}%</b></span><span>Treinos <b>${trW}/${TG()}</b></span><span>Estudo <b>${hm(stW)}</b></span><span>Sono <b>${slAvg!=null?nf(slAvg)+'h':'—'}</b></span><span>Água <b>${wtAvg!=null?nf(wtAvg/1000)+' L':'—'}</b></span></div>
     <div class="slot"><span>Prioridades da semana</span></div>
     <ul class="rows tl-tasks" data-dnd="wprio:${wkk}" data-solo>${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
 
@@ -2454,6 +2470,7 @@ V.painel = () => {
     ${dtile('📚','Estudo', studyStreak(), `dias seguidos · ${hm(stW)} de ${SG()}h`, 'study|', studyStreak()===1?' dia':' dias')}
     ${dtile('🥗','Alimentação', nOkN, nT&&nT.kcal?`dias na meta · hoje ${Math.round(nT.kcal)} kcal`:'dias na meta · hoje sem registro', 'nutri|'+TODAY, '/7')}
     ${dtile('🌙','Sono', slAvg!=null?nf(slAvg):'—', `média de 7 noites · ${sl.filter(x=>x.h>=7).length} com 7h+`, '#habitos', slAvg!=null?'h':'')}
+    ${dtile('💧','Água', nf(wtT/1000), `hoje de ${nf(wtG/1000)} L · média 7 dias ${wtAvg!=null?nf(wtAvg/1000)+' L':'—'}${wtOk?' · '+wtOk+' na meta':''}`, '#hoje', ' L')}
     ${(()=>{ const ns=gd().notes, apr=ns.filter(n=>n.tipo==='apr').length, ap=ns.filter(n=>n.aplic).length, sem=ns.filter(n=>gdStage(n)===1).length;
       return dtile('🌱','Jardim', ap, ns.length?`aplicado${ap===1?'':'s'} · ${apr} aprendizado${apr===1?'':'s'}${sem?' · '+sem+' na caixa':''}`:'guarde links, prints e aprendizados', '#jardim'); })()}
     ${(S.closet||[]).some(x=>!x.arq)?(c=>dtile('👗','Closet', c.pct, `${c.used} de ${c.n} peças em 90 dias${c.never?' · '+c.never+' nunca usada'+(c.never>1?'s':''):''}`, '#closet', '%'))(clStat()):''}
@@ -3950,6 +3967,8 @@ document.addEventListener('click', e => {
   const fl = t.closest('[data-filt]');
   if(fl){ FOPEN=[...document.querySelectorAll('.fdrop')].indexOf(fl.closest('.fdrop')); const k=fl.dataset.filt; S.filter = vis(k) ? S.filter.filter(x=>x!==k) : S.filter.concat(k); save(); render(); return; }
   const sh = t.closest('[data-sleeph]');
+  const wml = t.closest('[data-waterml]'); if(wml){ const D=wml.dataset.sd||TODAY; S.water=S.water||{}; const fromHab=waterDay(D)-((S.water[D])||0);
+    S.water[D] = Math.max(-fromHab, (S.water[D]||0) + +wml.dataset.waterml); if(!S.water[D]) delete S.water[D]; save(); render(); return; }
   if(sh){ const D=sh.dataset.sd||TODAY; const r=S.sleep[D]||{h:7,q:0}; r.h=Math.max(0,Math.min(14,r.h+ +sh.dataset.sleeph)); S.sleep[D]=r; save(); render(); return; }
   const sq = t.closest('[data-sleepq]');
   if(sq){ const D=sq.dataset.sd||TODAY; const r=S.sleep[D]||{h:7,q:0}; r.q=+sq.dataset.sleepq; S.sleep[D]=r; save(); render(); return; }
