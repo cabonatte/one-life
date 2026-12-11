@@ -228,6 +228,17 @@ section{min-width:0}
 .kcol{background:var(--soft);padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .kcol h3{margin:0;font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;display:flex;justify-content:space-between}
 .kcol h3 span{color:var(--muted);font-weight:300}
+.kcol{transition:background .15s,box-shadow .15s;min-height:120px}
+.kcol.kover{background:color-mix(in srgb,var(--accent) 12%,var(--soft));box-shadow:inset 0 0 0 1.5px var(--accent)}
+.kanban .card{cursor:grab;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kanban .card.kdrag{opacity:.35}
+.kghost{position:fixed;top:0;left:0;z-index:60;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.18);margin:0}
+.kempty{margin:auto 0;padding:18px 8px;text-align:center;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.khint{white-space:normal;margin-top:8px}
+.qyr{display:inline-flex;align-items:center;gap:4px;margin-left:10px}
+.qyr b{font-weight:500;font-size:12px;letter-spacing:.08em;min-width:34px;text-align:center}
+.qyr button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);font-size:14px;line-height:1}
+.qyr button:hover{color:var(--accent);border-color:var(--accent)}
 
 /* detail */
 .box{border:1px solid var(--line);padding:14px 16px}
@@ -999,7 +1010,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v34 · 09/12/2026';
+const APP_VERSION = 'v35 · 11/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1046,6 +1057,11 @@ const goalProjects = gid => S.projects.filter(p=>p.goal===gid);
 const areaGoals = aid => S.goals.filter(g=>g.a===aid);
 const nextTask = pid => projTasks(pid).filter(t=>t.status!=='done'&&t.status!=='cancel'&&t.date&&t.date>=TODAY).sort((x,y)=>x.date.localeCompare(y.date))[0];
 const overlaps = (p,q) => p.start<=Q[q][1] && p.end>=Q[q][0];
+/* ano mostrado em "Por trimestre": o ano atual se tiver projetos; senão o próximo (planejamento do ano seguinte) */
+let MQY = null;
+const qRng = (q,y) => [y+Q[q][0].slice(4), y+Q[q][1].slice(4)];
+const overlapsY = (p,q,y) => { const [a,b]=qRng(q,y); return p.start<=b && p.end>=a; };
+function mqYear(){ if(MQY) return MQY; const has = y => S.projects.some(p=>p.start<=y+'-12-31' && p.end>=y+'-01-01'); return has(YR) || !has(YR+1) ? YR : YR+1; }
 const dayTasks = d => S.tasks.filter(t=>t.date===d).sort((x,y)=>(x.time||'99').localeCompare(y.time||'99',undefined,{numeric:true}));
 
 /* ---------- small components ---------- */
@@ -1108,7 +1124,7 @@ function projCard(p){
 }
 function goalCard(g){
   const ps = goalProjects(g.id);
-  return `<div class="card" data-href="#meta-${g.id}" role="link" tabindex="0" aria-label="Meta ${esc(g.n)}">
+  return `<div class="card" data-href="#meta-${g.id}" data-gid="${g.id}" role="link" tabindex="0" aria-label="Meta ${esc(g.n)}">
     <div class="cover${g.cover?' img':''}" style="--cc:${col(g.a)};${g.cover?`background-image:url(${g.cover});background-position:center ${g.coverY??50}%`:'height:44px'}"><span class="em" style="font-size:22px;bottom:-11px">${gem(g)}</span>${atag(g.a)}</div>
     <div class="cbody" style="padding-top:16px">
       <h3>${esc(g.n)}</h3>
@@ -1484,9 +1500,10 @@ V.mes = () => {
 };
 
 V.metas = () => {
-  const cols = ['plan','pilot','run','fut','pause','done'].filter(s=>vis(s) && (S.goals.some(g=>g.s===s) || ['plan','run'].includes(s)));
-  const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlaps(p,q)), ps=all.filter(p=>vis(p.s));
-    return `<div class="qcol"><div class="qh${q===CUR_Q?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
+  const cols = ['plan','pilot','run','fut','pause','done'].filter(s=>vis(s));
+  const qy = mqYear();
+  const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
+    return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
   const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
     return `<section class="abox"><h2 class="label"><span class="adot" style="background:${col(a.id)}"></span><a href="#area-${a.id}">${esc(a.n)}</a><span class="r"><span class="dots">${dots(a.r)}</span></span></h2>
      <div>${gs.map(g=>`<div class="grow" data-href="#meta-${g.id}" role="link" tabindex="0"><span class="em">${gem(g)}</span>
@@ -1506,11 +1523,12 @@ V.metas = () => {
     <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
       ${byA}</section>
   </div>
-  <h2 class="label">Por trimestre <span class="r"><small>o marco de cada projeto no trimestre</small></span></h2>
+  <h2 class="label">Por trimestre <span class="r"><small>o marco de cada projeto no trimestre</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
   ${tri}
   <h2 class="label">Detalhamento de metas <span class="r"><small>por status</small></span></h2>
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
-    return `<div class="kcol"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}</div>`}).join('')}</div></div>`;
+    return `<div class="kcol" data-kst="${s}"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}${gs.length?'':'<p class="kempty">Arraste uma meta para cá</p>'}</div>`}).join('')}</div></div>
+  <p class="meta khint">Arraste os cartões entre as colunas para mudar o status (no celular, segure o cartão por um instante antes de arrastar).</p>`;
 };
 
 /* excluir área / meta / projeto (com tudo o que depende deles) */
@@ -3988,6 +4006,7 @@ document.addEventListener('click', e => {
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
+  const qyb = t.closest('[data-qy]'); if(qyb){ MQY = mqYear() + (+qyb.dataset.qy); render(); return; }
   const drw = t.closest('[data-drawer]'); if(drw){ const a=drw.dataset.drawer; if(a==='open'){ openDrawer(); return; } if(a==='close'){ e.preventDefault(); closeDrawer(true); return; } if(a==='go'){ closeDrawer(); if(drw.getAttribute('href')===location.hash){ e.preventDefault(); render(); } window.scrollTo(0,0); return; } }
   const gtb = t.closest('[data-gdtab]'); if(gtb){ GD.tab=gtb.dataset.gdtab; render(); return; }
   const gtm = t.closest('[data-gdtema]'); if(gtm){ GD.tema=gtm.dataset.gdtema; render(); return; }
@@ -4368,6 +4387,46 @@ function dndEnd(apply){
 }
 document.addEventListener('pointerup', ()=>dndEnd(true));
 document.addEventListener('pointercancel', ()=>dndEnd(false));
+
+/* ---------- quadro de metas: arrastar entre colunas muda o status ---------- */
+let KD = null;
+document.addEventListener('pointerdown', e=>{
+  if(e.button>0 || !e.target.closest) return;
+  const card = e.target.closest('.kanban .card[data-gid]'); if(!card || e.target.closest('a,button,input,select')) return;
+  KD = {card, gid:card.dataset.gid, from:card.closest('.kcol').dataset.kst, x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, active:false, touch:e.pointerType!=='mouse'};
+  if(KD.touch) KD.timer = setTimeout(()=>{ if(KD && !KD.active) kdStart(); }, 350);
+});
+function kdStart(){
+  KD.active = true; const r = KD.card.getBoundingClientRect();
+  KD.dx = KD.x0 - r.left; KD.dy = KD.y0 - r.top;
+  const gh = KD.card.cloneNode(true); gh.className = 'card kghost'; gh.style.width = r.width+'px'; gh.removeAttribute('data-href'); gh.removeAttribute('data-gid');
+  document.body.appendChild(gh); KD.gh = gh; KD.card.classList.add('kdrag'); document.body.classList.add('dnd-on');
+  if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){}
+  kdMove(KD.x, KD.y);
+}
+function kdMove(x,y){
+  KD.x = x; KD.y = y; KD.gh.style.transform = `translate(${x-KD.dx}px,${y-KD.dy}px) rotate(2deg)`;
+  let over = null; document.querySelectorAll('.kanban .kcol').forEach(c=>{ const r=c.getBoundingClientRect(); const hit = x>=r.left && x<=r.right && y>=r.top-40 && y<=r.bottom+40; c.classList.toggle('kover', hit && c.dataset.kst!==KD.from); if(hit) over=c; });
+  KD.to = over ? over.dataset.kst : null;
+  const wrap = document.querySelector('.kanban-wrap'); if(wrap){ const r=wrap.getBoundingClientRect(); if(x>r.right-40) wrap.scrollLeft+=14; else if(x<r.left+40) wrap.scrollLeft-=14; }
+}
+document.addEventListener('pointermove', e=>{
+  if(!KD) return;
+  if(!KD.active){ const d = Math.hypot(e.clientX-KD.x0, e.clientY-KD.y0);
+    if(KD.touch){ if(d>8){ clearTimeout(KD.timer); KD=null; } return; }
+    if(d>6) kdStart(); else return; }
+  e.preventDefault(); kdMove(e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e=>{ if(KD && KD.active) e.preventDefault(); }, {passive:false});
+function kdEnd(apply){
+  if(!KD) return; clearTimeout(KD.timer); const d = KD; KD = null; if(!d.active) return;
+  d.gh.remove(); d.card.classList.remove('kdrag'); document.body.classList.remove('dnd-on'); document.querySelectorAll('.kover').forEach(c=>c.classList.remove('kover'));
+  DND_SUPPRESS = true; setTimeout(()=>{ DND_SUPPRESS=false; }, 60);
+  const g = G(d.gid); if(!apply || !g || !d.to || d.to===g.s) return;
+  g.s = d.to; save(); render(); toast(`${g.n.trim()} → ${STATUS[d.to]}`);
+}
+document.addEventListener('pointerup', ()=>kdEnd(true));
+document.addEventListener('pointercancel', ()=>kdEnd(false));
 
 /* ---------- dias futuros: séries sem fim e revisões mensais ---------- */
 function ensureFuture(){
