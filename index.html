@@ -262,6 +262,30 @@ section{min-width:0}
 .qms-none{margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qms-f{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
 .qms-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
+.rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
+.rm-h{z-index:4}
+.rm-q{text-align:center;font-size:11px;font-weight:500;letter-spacing:.18em;background:var(--soft);margin:10px 3px 0;padding:6px 0;border-radius:6px 6px 0 0}
+.rm-m{text-align:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:5px 0 8px;border-bottom:1px solid var(--line)}
+.rm-m.now{color:var(--accent);font-weight:500}
+.rm-now{background:color-mix(in srgb,var(--accent) 7%,transparent);border-left:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);z-index:0;pointer-events:none}
+.rm-area{grid-column:1/-1;position:sticky;left:0;z-index:3;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;padding:14px 12px 2px;border-top:1px solid var(--line);margin-top:6px;background:transparent}
+.rm-goal{display:flex;align-items:center;gap:6px;font-size:13px;min-height:30px}
+.rm-goal b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-goal:hover b{color:var(--accent)}
+.rm-gspan{align-self:center;height:2px;background:var(--cc);opacity:.35;margin:0 4px;z-index:1}
+.rm-ms{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;z-index:2;padding:0 4px;min-width:0}
+.msd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msd i{font-style:normal;color:var(--accent);font-size:10px}
+.msd.ok{opacity:.6}.msd.ok i{color:var(--good)}.msd.cur{border-color:var(--accent)}
+.rm-bar{position:relative;z-index:2;display:block;margin:0 3px;padding:6px 10px;border-radius:7px;font-size:12px;line-height:1.25;color:var(--fg);background:color-mix(in srgb,var(--cc) 28%,var(--bg));border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rm-bar:hover{background:color-mix(in srgb,var(--cc) 42%,var(--bg))}
+.rm-bar.s-fut{background:transparent;border-style:dashed}
+.rm-bar.s-pause{opacity:.55}
+.rm-bar.s-done{opacity:.55;text-decoration:line-through}
+.rm-pl{min-height:30px}
+.rm-leg{white-space:normal;margin:6px 0 28px}
 .mstl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.mstl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mstl>div{border-top:2px solid var(--line);padding-top:6px;min-width:0}
@@ -1011,7 +1035,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v37 · 11/12/2026';
+const APP_VERSION = 'v38 · 12/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1516,7 +1540,7 @@ V.mes = () => {
 
 V.metas = () => {
   const cols = ['plan','pilot','run','fut','pause','done'];
-  const qy = mqYear();
+  const qy = mqYear(); const rmap = roadmap(qy);
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
     return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
   const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
@@ -1538,8 +1562,8 @@ V.metas = () => {
     <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
       ${byA}</section>
   </div>
-  <h2 class="label">Por trimestre <span class="r"><small>o marco de cada projeto no trimestre</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
-  ${tri}
+  <h2 class="label">Roadmap <span class="r"><small>projetos em paralelo por área da vida · marcos das metas</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
+  ${rmap}
   <h2 class="label">Detalhamento de metas <span class="r"><small>por status · todas as metas, sem filtro</small></span></h2>
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
     return `<div class="kcol" data-kst="${s}"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}${gs.length?'':'<p class="kempty">Arraste uma meta para cá</p>'}</div>`}).join('')}</div></div>
@@ -1570,6 +1594,33 @@ function confirmDelete(kind, id){
 }
 
 /* card do trimestre: o marco do trimestre em destaque, o projeto discreto */
+/* roadmap do ano: área › meta (marcos por trimestre) › projetos (barras por mês, empacotadas em faixas) */
+function roadmap(y){
+  const ys=y+'-01-01', ye=y+'-12-31', mi = d => d<ys ? 0 : d>ye ? 11 : +d.slice(5,7)-1, inY = o => o.start && o.end && o.start<=ye && o.end>=ys;
+  const nowM = y===YR ? +TODAY.slice(5,7)-1 : -1; let r = 3, body = '';
+  S.areas.forEach(a=>{
+    const gs = areaGoals(a.id).filter(g=>vis(g.s) && inY(g)); if(!gs.length) return;
+    body += `<div class="rm-area" style="grid-row:${r};--cc:${col(a.id)}"><span class="adot" style="background:${col(a.id)}"></span>${esc(a.n)}</div>`; r++;
+    gs.forEach(g=>{
+      body += `<a class="rm-l rm-goal" href="#meta-${g.id}" style="grid-row:${r}"><span>${gem(g)}</span><b>${esc(g.n)}</b></a>
+        <div class="rm-gspan" style="grid-row:${r};grid-column:${2+mi(g.start)}/${3+mi(g.end)};--cc:${col(a.id)}"></div>`;
+      [1,2,3,4].forEach(q=>{ const ms=(g.ms||[]).filter(m=>msQ(m[0])==='Q'+q); if(!ms.length) return;
+        body += `<div class="rm-ms" style="grid-row:${r};grid-column:${2+(q-1)*3}/span 3">${ms.map(([,t,c])=>`<span class="msd ${c||''}" title="Q${q} · ${esc(t)}"><i>${c==='ok'?'✓':'◆'}</i>${esc(t)}</span>`).join('')}</div>`; });
+      r++;
+      const ps = goalProjects(g.id).filter(p=>vis(p.s) && inY(p)).sort((x,z)=>x.start.localeCompare(z.start)), lanes = [];
+      ps.forEach(p=>{ const s=mi(p.start), e=mi(p.end); let li = lanes.findIndex(end=>end<s); if(li<0){ lanes.push(e); li=lanes.length-1; } else lanes[li]=e;
+        body += `<a class="rm-bar s-${p.s}" href="#projeto-${p.id}" style="grid-row:${r+li};grid-column:${2+s}/${3+e};--cc:${col(a.id)}" title="${esc(p.n.trim())} · ${fdate(p.start)} → ${fdate(p.end)} · ${STATUS[p.s]}">${p.s==='done'?'✓ ':''}${esc(p.n.trim())}</a>`; });
+      for(let i=0;i<lanes.length;i++) body += `<div class="rm-l rm-pl" style="grid-row:${r+i}"></div>`;
+      r += lanes.length;
+    });
+  });
+  if(!body) return `<p class="empty">Nenhuma meta em ${y} neste filtro</p>`;
+  const head = `<div class="rm-l rm-h" style="grid-row:1/3"></div>${[1,2,3,4].map(q=>`<div class="rm-q" style="grid-row:1;grid-column:${2+(q-1)*3}/span 3">Q${q}</div>`).join('')}
+    ${MES.map((m,i)=>`<div class="rm-m${i===nowM?' now':''}" style="grid-row:2;grid-column:${2+i}">${m.slice(0,3)}</div>`).join('')}
+    ${nowM>=0?`<div class="rm-now" style="grid-row:2/${r};grid-column:${2+nowM}"></div>`:''}`;
+  return `<div class="rm"><div class="rmg">${head}${body}</div></div>
+    <p class="meta rm-leg"><span class="msd"><i>◆</i>marco da meta</span> · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir</p>`;
+}
 function qmsCard(p, q){
   const g = G(p.goal), a = g ? g.a : '', ms = (p.ms||[]).filter(m=>msQ(m[0])==='Q'+q);
   return `<div class="qms" data-href="#projeto-${p.id}" role="link" tabindex="0" style="--cc:${col(a)}">
@@ -1836,6 +1887,9 @@ V.meta = id => {
       <section><h2 class="label">Meta</h2><p style="margin:0 0 12px;font-size:15px">${esc(g.meta)}</p>${pbar(g.p)}
         ${(()=>{ if(g.s==='done') return '<p class="pcap">Meta concluída</p>'; const {ps:gp,dt}=goalParts(g);
           return `<p class="pcap">${gp.length?`Média de ${gp.length} projeto${gp.length>1?'s':''}`:'Nenhum projeto ativo'}${dt.length?` + tarefas da meta (${dt.filter(t=>t.status==='done').length} de ${dt.length})`:''} · ideias futuras e rotinas não contam</p>`; })()}</section>
+      <section><h2 class="label">Milestones <span class="r"><button class="add sm" data-xedit="ms|${id}">Editar</button></span></h2>
+        ${(g.ms||[]).length?`<div class="mstl">${['Q1','Q2','Q3','Q4'].map(q=>{ const ms=g.ms.filter(m=>msQ(m[0])===q); return `<div class="${ms.length?'has':''}"><b>${q}</b><ul>${ms.map(([,t,c])=>`<li class="${c||''}"><i>${MSMARK[c||'']}</i><span>${esc(t)}</span></li>`).join('')||'<li class="meta"><span>—</span></li>'}</ul></div>`; }).join('')}</div>`
+        :`<p class="empty clk" data-xedit="ms|${id}" role="button" tabindex="0">Defina os marcos de cada trimestre da meta</p>`}</section>
       ${g.smart&&g.smart.length?`<section><h2 class="label">SMART</h2><div class="box kv">${g.smart.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div></section>`:''}
       <section><h2 class="label">Motivos e o que me faz feliz <span class="r"><button class="add sm" data-xedit="why|${id}">Editar</button></span></h2>
         ${g.why||g.motivos||g.feliz?`${g.why?`<p class="quote">${esc(g.why)}</p>`:''}
@@ -1876,9 +1930,6 @@ V.projeto = id => {
         ${p.custo?`<dt>Custo</dt><dd>${esc(p.custo)}</dd>`:''}
         <dt>Princípios</dt><dd class="chips">${(p.principles||[]).map(v=>`<span class="chip">${esc(v)}</span>`).join('')}<button class="add sm" data-edit="project:${p.id}">${(p.principles||[]).length?'✎':'+ Princípios'}</button></dd>
       </dl></section>
-      <section><h2 class="label">Milestones <span class="r"><button class="add sm" data-xedit="ms|${id}">Editar</button></span></h2>
-        ${p.ms.length?`<div class="mstl">${['Q1','Q2','Q3','Q4'].map(q=>{ const ms=p.ms.filter(m=>msQ(m[0])===q); return `<div class="${ms.length?'has':''}"><b>${q}</b><ul>${ms.map(([,t,c])=>`<li class="${c||''}"><i>${MSMARK[c||'']}</i><span>${esc(t)}</span></li>`).join('')||'<li class="meta"><span>—</span></li>'}</ul></div>`; }).join('')}</div>`
-        :`<p class="empty clk" data-xedit="ms|${id}" role="button" tabindex="0">Defina os marcos de cada trimestre do projeto</p>`}</section>
       <section><h2 class="label">Rotina a mudar <span class="r"><button class="add sm" data-xedit="loop|${id}">Editar</button></span></h2>
         ${p.loop?`<div class="loop">${esc(p.loop[0])} <span>→ gatilho:</span> ${esc(p.loop[1])} <span>→ recompensa:</span> ${esc(p.loop[2])}</div>`
         :`<p class="empty clk" data-xedit="loop|${id}" role="button" tabindex="0">Qual hábito atrapalha este projeto? Toque para definir gatilho e recompensa</p>`}</section>
@@ -3764,7 +3815,7 @@ function projectForm(ctx){
     <label class="inl" id="fp-tw"${G(v('goal',ctxGet(ctx,'goal')||(S.goals[0]||{}).id)).a==='social'?'':' hidden'}><input type="checkbox" id="fp-travel"${v('travel')||ctxGet(ctx,'travel')==='1'?' checked':''}> É uma viagem (abre o planejamento em Social › Viagens)</label>
     <label>Princípios (separados por vírgula)<input id="fp-pr" value="${esc((v('principles',[])||[]).join(', '))}" placeholder="Ex.: Bem-estar, Autoestima"></label>
     <label>Custo (do que abro mão)<input id="fp-c" value="${esc(v('custo'))}"></label>
-    <p class="pcap">O progresso é calculado sozinho pelas tarefas concluídas. Milestones e rotina a mudar são editados na página do projeto.</p>
+    <p class="pcap">O progresso é calculado sozinho pelas tarefas concluídas. Os marcos (milestones) ficam na meta; a rotina a mudar é editada na página do projeto.</p>
     ${coverField(p)}
     <div class="btns">${p?`<button type="button" class="ghost" data-delx="project|${p.id}">Excluir projeto</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${p?'Salvar':'Criar projeto'}</button></div></form>`;
 }
@@ -3785,8 +3836,8 @@ const MSMARK = {ok:'✓', cur:'●', '':'○'};
 const msRow = (q,t,c) => `<div class="msrow"><select name="ms-q" aria-label="Trimestre">${['Q1','Q2','Q3','Q4'].map(x=>opt(x,x,q||'Q1')).join('')}</select><input name="ms-t" value="${esc(t)}" placeholder="Marco / fase" aria-label="Marco">
   <select name="ms-c" aria-label="Situação">${opt('','Pendente',c)}${opt('cur','Em andamento',c)}${opt('ok','Concluído',c)}</select><button type="button" class="x" data-msdel="1" aria-label="Excluir marco">×</button></div>`;
 function msForm(id){
-  const p = PR(id), rows = (p.ms||[]).map(([q,t,c])=>[msQ(q)||'Q1',t,c]);
-  return `<h2 id="mtitle">Milestones</h2><form class="form" id="f-ms"><input type="hidden" id="fms-id" value="${id}">
+  const p = G(id)||PR(id), rows = (p.ms||[]).map(([q,t,c])=>[msQ(q)||'Q1',t,c]);
+  return `<h2 id="mtitle">Milestones · ${esc(p.n.trim())}</h2><form class="form" id="f-ms"><input type="hidden" id="fms-id" value="${id}">
     <p class="pcap" style="margin:0 0 10px">Um marco por linha. Pode ter mais de um no mesmo trimestre. Use × para excluir.</p>
     <div id="ms-rows">${(rows.length?rows:[['Q'+CUR_Q,'','']]).map(([q,t,c])=>msRow(q,t,c)).join('')}</div>
     <button type="button" class="add sm" data-msadd="1">+ Marco</button>
@@ -4122,7 +4173,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-aipaste'){ const od=odyData(); v('fai-t').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,8)
       .forEach(l=>{ const [t,why='']=l.split(/\s[—–-]\s|:\s/); od.tests.push({id:'m'+nid(),t:t.trim(),why:why.trim(),ai:true}); }); }
   if(f.id==='f-why'){ Object.assign(G(v('fy-id')),{why:v('fy-w').trim(),motivos:v('fy-m').trim(),feliz:v('fy-f').trim()}); }
-  if(f.id==='f-ms'){ const p=PR(v('fms-id')); const cl=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=cl('ms-q'), tt=cl('ms-t'), c=cl('ms-c');
+  if(f.id==='f-ms'){ const p=G(v('fms-id'))||PR(v('fms-id')); const cl=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=cl('ms-q'), tt=cl('ms-t'), c=cl('ms-c');
     p.ms = tt.map((t,i)=>[q[i]||'Q1',t,c[i]]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0])); }
   if(f.id==='f-loop'){ const p=PR(v('fl-id')); const l=[v('fl-a').trim(),v('fl-b').trim(),v('fl-c').trim()]; p.loop = l.some(Boolean) ? l : null; }
   if(f.id==='f-contact'){ const [aid,i]=v('fc-k').split(':'), a=A(aid), c=[v('fc-n').trim(),v('fc-t').trim(),v('fc-e').trim(),v('fc-a').trim()]; if(i==='new') a.contacts.push(c); else a.contacts[+i]=c; }
