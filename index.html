@@ -281,6 +281,12 @@ section{min-width:0}
 .msd.ok{opacity:.6}.msd.ok i{color:var(--good)}.msd.cur{border-color:var(--accent)}
 .rm-bar{position:relative;z-index:2;display:block;margin:0 3px;padding:6px 10px;border-radius:7px;font-size:12px;line-height:1.25;color:var(--fg);background:color-mix(in srgb,var(--cc) 28%,var(--bg));border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rm-bar:hover{background:color-mix(in srgb,var(--cc) 42%,var(--bg))}
+.rm-bar{cursor:grab;touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;padding-left:14px;padding-right:14px}
+.rm-hd{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:1}
+.rm-hd.l{left:0}.rm-hd.r{right:0}
+.rm-bar:hover .rm-hd::after{content:"";position:absolute;top:30%;bottom:30%;left:4px;width:2px;border-radius:1px;background:color-mix(in srgb,var(--cc) 80%,var(--fg))}
+.rm-bar.rbdrag{z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.16);background:color-mix(in srgb,var(--cc) 45%,var(--bg))}
+.rbtip{position:fixed;top:0;left:0;z-index:70;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:4px 9px;border-radius:6px;white-space:nowrap}
 .rm-bar.s-fut{background:transparent;border-style:dashed}
 .rm-bar.s-pause{opacity:.55}
 .rm-bar.s-done{opacity:.55;text-decoration:line-through}
@@ -1035,7 +1041,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v38 · 12/12/2026';
+const APP_VERSION = 'v39 · 12/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1609,7 +1615,7 @@ function roadmap(y){
       r++;
       const ps = goalProjects(g.id).filter(p=>vis(p.s) && inY(p)).sort((x,z)=>x.start.localeCompare(z.start)), lanes = [];
       ps.forEach(p=>{ const s=mi(p.start), e=mi(p.end); let li = lanes.findIndex(end=>end<s); if(li<0){ lanes.push(e); li=lanes.length-1; } else lanes[li]=e;
-        body += `<a class="rm-bar s-${p.s}" href="#projeto-${p.id}" style="grid-row:${r+li};grid-column:${2+s}/${3+e};--cc:${col(a.id)}" title="${esc(p.n.trim())} · ${fdate(p.start)} → ${fdate(p.end)} · ${STATUS[p.s]}">${p.s==='done'?'✓ ':''}${esc(p.n.trim())}</a>`; });
+        body += `<a class="rm-bar s-${p.s}" href="#projeto-${p.id}" data-pid="${p.id}" data-s="${s}" data-e="${e}" draggable="false" style="grid-row:${r+li};grid-column:${2+s}/${3+e};--cc:${col(a.id)}" title="${esc(p.n.trim())} · ${fdate(p.start)} → ${fdate(p.end)} · ${STATUS[p.s]}"><i class="rm-hd l" aria-hidden="true"></i>${p.s==='done'?'✓ ':''}${esc(p.n.trim())}<i class="rm-hd r" aria-hidden="true"></i></a>`; });
       for(let i=0;i<lanes.length;i++) body += `<div class="rm-l rm-pl" style="grid-row:${r+i}"></div>`;
       r += lanes.length;
     });
@@ -1618,8 +1624,8 @@ function roadmap(y){
   const head = `<div class="rm-l rm-h" style="grid-row:1/3"></div>${[1,2,3,4].map(q=>`<div class="rm-q" style="grid-row:1;grid-column:${2+(q-1)*3}/span 3">Q${q}</div>`).join('')}
     ${MES.map((m,i)=>`<div class="rm-m${i===nowM?' now':''}" style="grid-row:2;grid-column:${2+i}">${m.slice(0,3)}</div>`).join('')}
     ${nowM>=0?`<div class="rm-now" style="grid-row:2/${r};grid-column:${2+nowM}"></div>`:''}`;
-  return `<div class="rm"><div class="rmg">${head}${body}</div></div>
-    <p class="meta rm-leg"><span class="msd"><i>◆</i>marco da meta</span> · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir</p>`;
+  return `<div class="rm"><div class="rmg" data-y="${y}">${head}${body}</div></div>
+    <p class="meta rm-leg"><span class="msd"><i>◆</i>marco da meta</span> · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir · arraste a barra para mudar as datas (bordas mudam só o início ou o fim; no celular, segure antes)</p>`;
 }
 function qmsCard(p, q){
   const g = G(p.goal), a = g ? g.a : '', ms = (p.ms||[]).filter(m=>msQ(m[0])==='Q'+q);
@@ -4459,6 +4465,54 @@ function dndEnd(apply){
 }
 document.addEventListener('pointerup', ()=>dndEnd(true));
 document.addEventListener('pointercancel', ()=>dndEnd(false));
+
+/* ---------- roadmap: arrastar barra muda as datas do projeto (mês a mês) ---------- */
+let RB = null;
+const lastDay = (y,m) => new Date(y, m+1, 0).getDate();
+function addMonths(d, n){ const [y,m,dd] = d.split('-').map(Number), t = new Date(y, m-1+n, 1); return iso(new Date(t.getFullYear(), t.getMonth(), Math.min(dd, lastDay(t.getFullYear(), t.getMonth())))); }
+function rbMonth(x){ const c = RB.cols; for(let i=0;i<c.length;i++) if(x < c[i].right) return i; return c.length-1; }
+document.addEventListener('pointerdown', e=>{
+  if(e.button>0 || !e.target.closest) return;
+  const bar = e.target.closest('.rm-bar[data-pid]'); if(!bar) return;
+  const mode = e.target.closest('.rm-hd.l') ? 'l' : e.target.closest('.rm-hd.r') ? 'r' : 'm';
+  RB = {bar, pid:bar.dataset.pid, y:+bar.closest('.rmg').dataset.y, s0:+bar.dataset.s, e0:+bar.dataset.e, mode, x0:e.clientX, y0:e.clientY, active:false, touch:e.pointerType!=='mouse',
+    cols:[...document.querySelectorAll('.rmg .rm-m')].map(el=>el.getBoundingClientRect())};
+  RB.s = RB.s0; RB.e = RB.e0; RB.m0 = rbMonth(e.clientX);
+  if(RB.touch) RB.timer = setTimeout(()=>{ if(RB && !RB.active) rbStart(); }, 350);
+  if(!RB.touch) e.preventDefault();
+});
+function rbStart(){ RB.active = true; RB.bar.classList.add('rbdrag'); document.body.classList.add('dnd-on'); if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){}
+  RB.tip = document.createElement('div'); RB.tip.className = 'rbtip'; document.body.appendChild(RB.tip); }
+function rbMove(x, y){
+  const d = rbMonth(x) - RB.m0, len = RB.e0 - RB.s0; let s = RB.s0, en = RB.e0;
+  if(RB.mode==='m'){ s = Math.max(0, Math.min(11-len, RB.s0+d)); en = s+len; }
+  else if(RB.mode==='l') s = Math.max(0, Math.min(RB.e0, RB.s0+d));
+  else en = Math.min(11, Math.max(RB.s0, RB.e0+d));
+  RB.s = s; RB.e = en; RB.bar.style.gridColumn = (2+s)+'/'+(3+en);
+  const m3 = i => MES[i].charAt(0).toUpperCase()+MES[i].slice(1,3); RB.tip.textContent = m3(s)+(s===en?'':' → '+m3(en))+' '+RB.y; RB.tip.style.transform = `translate(${x+14}px,${y-34}px)`;
+}
+document.addEventListener('pointermove', e=>{
+  if(!RB) return;
+  if(!RB.active){ const d = Math.hypot(e.clientX-RB.x0, e.clientY-RB.y0);
+    if(RB.touch){ if(d>8){ clearTimeout(RB.timer); RB=null; } return; }
+    if(d>5) rbStart(); else return; }
+  e.preventDefault(); rbMove(e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e=>{ if(RB && RB.active) e.preventDefault(); }, {passive:false});
+function rbEnd(apply){
+  if(!RB) return; clearTimeout(RB.timer); const r = RB; RB = null; if(!r.active) return;
+  r.bar.classList.remove('rbdrag'); document.body.classList.remove('dnd-on'); if(r.tip) r.tip.remove();
+  DND_SUPPRESS = true; setTimeout(()=>{ DND_SUPPRESS=false; }, 60);
+  const p = PR(r.pid); if(!apply || !p || (r.s===r.s0 && r.e===r.e0)){ render(); return; }
+  const mm = i => String(i+1).padStart(2,'0');
+  if(r.mode==='m'){ const k = r.s - r.s0; p.start = addMonths(p.start, k); p.end = addMonths(p.end, k); }
+  if(r.mode==='l') p.start = r.y+'-'+mm(r.s)+'-01';
+  if(r.mode==='r') p.end = r.y+'-'+mm(r.e)+'-'+String(lastDay(r.y, r.e)).padStart(2,'0');
+  if(p.start > p.end) p.end = p.start;
+  save(); render(); toast(`${p.n.trim()}: ${fdate(p.start)} → ${fdate(p.end)}`);
+}
+document.addEventListener('pointerup', ()=>rbEnd(true));
+document.addEventListener('pointercancel', ()=>rbEnd(false));
 
 /* ---------- quadro de metas: arrastar entre colunas muda o status ---------- */
 let KD = null;
