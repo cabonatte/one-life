@@ -1041,7 +1041,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v40 · 12/12/2026';
+const APP_VERSION = 'v41 · 12/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1251,11 +1251,19 @@ const banner = (o,k) => { if(!o.cover) return ''; const key=k+'|'+o.id, rp=REPOS
 /* progresso automático: tarefas recorrentes (rotina) não contam */
 const isRoutine = t => !!(t.series || t.rec);
 const workTasks = list => list.filter(t=>!isRoutine(t) && t.status!=='cancel');
+/* hábito ligado ao projeto: feitos ÷ previstos no período do projeto (o % cresce até o fim do projeto) */
+function habProj(h, p){ let tot=0, done=0; const s=p.start||TODAY, e=p.end||s, hl=S.hlog||{};
+  for(let d=s; d<=e; d=addDays(d,1)){ if(!SCH(h,d)) continue; tot++; if(d<=TODAY && hl[h.id+'|'+d]) done++; }
+  return {h, done, tot}; }
 function projStats(p){
-  if(p.id==='p31'){ const n=lidos2026().length; return {done:Math.min(n,12),total:12,books:1}; }
-  const ts=workTasks(projTasks(p.id)); return {done:ts.filter(t=>t.status==='done').length,total:ts.length};
+  const habs = S.habits.filter(h=>h.p===p.id).map(h=>habProj(h,p)).filter(x=>x.tot);
+  if(p.id==='p31'){ const n=lidos2026().length; return {done:Math.min(n,12),total:12,books:1,habs}; }
+  const ts=workTasks(projTasks(p.id)); return {done:ts.filter(t=>t.status==='done').length,total:ts.length,habs};
 }
-function projPct(p){ if(p.s==='done') return 100; const s=projStats(p); return s.total?Math.round(s.done/s.total*100):0; }
+/* % do projeto = média entre as tarefas (se houver) e cada hábito ligado */
+function projPct(p){ if(p.s==='done') return 100; const s=projStats(p), u=[];
+  if(s.total) u.push(s.done/s.total*100); (s.habs||[]).forEach(x=>u.push(Math.min(100, x.done/x.tot*100)));
+  return u.length?Math.round(u.reduce((a,b)=>a+b,0)/u.length):0; }
 function goalParts(g){ return {ps:goalProjects(g.id).filter(p=>p.s!=='fut' && p.end>=(g.start||'0000')), dt:workTasks(S.tasks.filter(t=>t.link==='g:'+g.id))}; }
 function goalPct(g){ if(g.s==='done') return 100; const {ps,dt}=goalParts(g); const u=ps.map(projPct);
   if(dt.length) u.push(dt.filter(t=>t.status==='done').length/dt.length*100);
@@ -1927,7 +1935,7 @@ V.projeto = id => {
   <div class="cols">
     <div class="stack">
       <section>${pbar(p.p)}${(()=>{ const s=projStats(p);
-        return `<p class="pcap">${p.s==='done'?'Projeto concluído':s.books?`${s.done} de 12 livros lidos em ${YR}`:s.total?`${s.done} de ${s.total} tarefas concluídas · recorrentes não contam`:'Sem tarefas ainda · o % sobe conforme você conclui tarefas'}</p>`; })()}</section>
+        return `<p class="pcap">${p.s==='done'?'Projeto concluído':s.books?`${s.done} de 12 livros lidos em ${YR}`:[s.total?`${s.done} de ${s.total} tarefas concluídas (recorrentes não contam)`:'', ...(s.habs||[]).map(x=>`${x.h.em||''} ${esc(x.h.n)}: ${x.done} de ${x.tot} até ${fdate(p.end)}`)].filter(Boolean).join(' · ')||'Sem tarefas ainda · o % sobe conforme você conclui tarefas ou hábitos ligados'}${(s.habs||[]).length&&!s.books?'<br>O % é a média entre as tarefas e cada hábito ligado.':''}</p>`; })()}</section>
       <section><h2 class="label">Projeto</h2><dl class="facts">
         <dt>Meta</dt><dd><a href="#meta-${g.id}">${esc(g.n)}</a></dd>
         <dt>Área</dt><dd>${atag(g.a)}</dd>
@@ -1937,7 +1945,7 @@ V.projeto = id => {
         <dt>Princípios</dt><dd class="chips">${(p.principles||[]).map(v=>`<span class="chip">${esc(v)}</span>`).join('')}<button class="add sm" data-edit="project:${p.id}">${(p.principles||[]).length?'✎':'+ Princípios'}</button></dd>
       </dl></section>
       ${(()=>{ const hs=S.habits.filter(h=>h.p===id); const l28=[...Array(28)].map((_,i)=>addDays(TODAY,i-27));
-        return `<section><h2 class="label">Hábitos ligados <span class="r"><button class="add sm" data-xedit="habit|new::::${id}">+ Hábito</button></span></h2>
+        return `<section><h2 class="label">Hábitos ligados <small>contam no %</small> <span class="r"><button class="add sm" data-xedit="habit|new::::${id}">+ Hábito</button></span></h2>
         ${hs.length?`<ul class="rows">${hs.map(h=>{ let on=0,n=0; l28.forEach(d=>{ const x=hdone(h,d); if(x!==null){ n++; if(x) on++; } }); const pc=n?Math.round(on/n*100):0;
           return `<li class="row ed" data-xedit="habit|${h.id}" role="button" tabindex="0"><span class="em">${h.em||'✨'}</span><span class="txt">${esc(h.n)}<small class="meta"> · ${esc(h.f||'')} · ${hshow(hhmm(h.h))}h</small></span><span class="meta" style="color:${pc>=80?'var(--good)':pc>=50?'var(--fg)':'var(--warn)'}">${on}/${n} · ${pc}% em 4 semanas</span></li>`; }).join('')}</ul>`
         :'<p class="empty">Nenhum hábito ligado. Edite um item da rotina e escolha este projeto em "Projeto".</p>'}</section>`; })()}
