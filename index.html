@@ -262,6 +262,27 @@ section{min-width:0}
 .qms-none{margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qms-f{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
 .qms-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmtabs::before{display:none}.rmtabs .rmt{margin:0;border:0;gap:18px}.rmtabs .rmt button{font-size:11px;letter-spacing:.2em;font-weight:500}
+.qdv{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.qdc{background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.qdc.now{border-color:var(--accent)}
+.qdc header{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--c-self) 14%,var(--soft));padding:16px 16px 14px}
+.qdc header>b{font-size:34px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.qdc header>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.qth{font-size:14px;font-weight:500;line-height:1.2;text-align:left;color:var(--fg)}
+.qth span{font-weight:300;color:var(--muted);font-size:12.5px}
+.qth:hover{color:var(--accent)}
+.qdc header small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.qdb{padding:14px 16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.qda h4{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.qda ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.qda li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
+.qda li>button{flex:none;width:18px;color:var(--accent);font-size:12px;line-height:1.35;text-align:center}
+.qda li em{font-style:normal}.qda li.ok em{color:var(--muted);text-decoration:line-through}.qda li.ok>button{color:var(--good)}
+.qda li small{display:block;font-size:11px;color:var(--muted);text-decoration:none}
+.qda li small a:hover{color:var(--accent)}
+.qdc footer{padding:10px 16px 14px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+@media (max-width:640px){.qdv{grid-template-columns:repeat(4,minmax(78vw,1fr));scroll-snap-type:x mandatory}.qdc{scroll-snap-align:start}}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1041,7 +1062,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v41 · 12/12/2026';
+const APP_VERSION = 'v42 · 12/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1554,7 +1575,7 @@ V.mes = () => {
 
 V.metas = () => {
   const cols = ['plan','pilot','run','fut','pause','done'];
-  const qy = mqYear(); const rmap = roadmap(qy);
+  const qy = mqYear(); const rmap = MQV==='q' ? qDeliv(qy) : roadmap(qy);
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
     return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
   const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
@@ -1576,7 +1597,7 @@ V.metas = () => {
     <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
       ${byA}</section>
   </div>
-  <h2 class="label">Roadmap <span class="r"><small>projetos em paralelo por área da vida · marcos das metas</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
+  <h2 class="label rmtabs"><span class="cltabs rmt" role="group" aria-label="Visão"><button data-mqv="rm" aria-pressed="${MQV!=='q'}">Roadmap</button><button data-mqv="q" aria-pressed="${MQV==='q'}">Entregáveis por trimestre</button></span><span class="r"><small>${MQV==='q'?'marcos das metas por área da vida':'projetos em paralelo por área da vida'}</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
   ${rmap}
   <h2 class="label">Detalhamento de metas <span class="r"><small>por status · todas as metas, sem filtro</small></span></h2>
   <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
@@ -1618,8 +1639,6 @@ function roadmap(y){
     gs.forEach(g=>{
       body += `<a class="rm-l rm-goal" href="#meta-${g.id}" style="grid-row:${r}"><span>${gem(g)}</span><b>${esc(g.n)}</b></a>
         <div class="rm-gspan" style="grid-row:${r};grid-column:${2+mi(g.start)}/${3+mi(g.end)};--cc:${col(a.id)}"></div>`;
-      [1,2,3,4].forEach(q=>{ const ms=(g.ms||[]).filter(m=>msQ(m[0])==='Q'+q); if(!ms.length) return;
-        body += `<div class="rm-ms" style="grid-row:${r};grid-column:${2+(q-1)*3}/span 3">${ms.map(([,t,c])=>`<span class="msd ${c||''}" title="Q${q} · ${esc(t)}"><i>${c==='ok'?'✓':'◆'}</i>${esc(t)}</span>`).join('')}</div>`; });
       r++;
       const ps = goalProjects(g.id).filter(p=>vis(p.s) && inY(p)).sort((x,z)=>x.start.localeCompare(z.start)), lanes = [];
       ps.forEach(p=>{ const s=mi(p.start), e=mi(p.end); let li = lanes.findIndex(end=>end<s); if(li<0){ lanes.push(e); li=lanes.length-1; } else lanes[li]=e;
@@ -1633,8 +1652,24 @@ function roadmap(y){
     ${MES.map((m,i)=>`<div class="rm-m${i===nowM?' now':''}" style="grid-row:2;grid-column:${2+i}">${m.slice(0,3)}</div>`).join('')}
     ${nowM>=0?`<div class="rm-now" style="grid-row:2/${r};grid-column:${2+nowM}"></div>`:''}`;
   return `<div class="rm"><div class="rmg" data-y="${y}">${head}${body}</div></div>
-    <p class="meta rm-leg"><span class="msd"><i>◆</i>marco da meta</span> · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir · arraste a barra para mudar as datas (bordas mudam só o início ou o fim; no celular, segure antes)</p>`;
+    <p class="meta rm-leg">Linha fina = período da meta · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir · arraste a barra para mudar as datas (bordas mudam só o início ou o fim; no celular, segure antes)</p>`;
 }
+/* entregáveis por trimestre: marcos das metas, agrupados por área */
+let MQV = 'rm';
+function qDeliv(y){
+  const inY = o => o.start && o.end && o.start<=y+'-12-31' && o.end>=y+'-01-01', T = (S.qtheme||{});
+  return `<div class="qdv">${[1,2,3,4].map(q=>{ let n=0, ok=0;
+    const areas = S.areas.map(a=>{ const items=[]; areaGoals(a.id).filter(g=>vis(g.s) && inY(g)).forEach(g=>(g.ms||[]).forEach((m,i)=>{ if(msQ(m[0])==='Q'+q){ items.push([g,m,i]); n++; if(m[2]==='ok') ok++; } }));
+      return items.length ? `<div class="qda"><h4><span class="adot" style="background:${col(a.id)}"></span>${esc(a.n)}</h4><ul>${items.map(([g,[,t,c],i])=>`<li class="${c||''}"><button type="button" data-msq="${g.id}|${i}" aria-label="Mudar situação de ${esc(t)}: ${c==='ok'?'feito':c==='cur'?'em andamento':'pendente'}">${MSMARK[c||'']}</button><span><em>${esc(t)}</em><small><a href="#meta-${g.id}">${gem(g)} ${esc(g.n)}</a></small></span></li>`).join('')}</ul></div>` : ''; }).join('');
+    return `<section class="qdc${q===CUR_Q&&y===YR?' now':''}"><header><b>Q${q}</b><div><button type="button" class="qth" data-qtheme="${y}-Q${q}">${T[y+'-Q'+q]?esc(T[y+'-Q'+q]):'<span>+ Tema do trimestre</span>'}</button><small>${Q[q][2]}</small></div></header>
+      <div class="qdb">${areas || '<p class="empty">Sem marcos neste trimestre. Defina os marcos na página de cada meta.</p>'}</div>
+      ${n?`<footer>${ok} de ${n} entregue${n===1?'':'s'}${bar(ok/n*100)}</footer>`:''}</section>`; }).join('')}</div>
+    <p class="meta rm-leg">Toque no ○ para marcar: ○ pendente · ● em andamento · ✓ entregue. Os marcos são editados na página de cada meta.</p>`;
+}
+function qthemeForm(k){ const v=(S.qtheme||{})[k]||'';
+  return `<h2 id="mtitle">Tema do ${k.split('-')[1]} de ${k.split('-')[0]}</h2><form class="form" id="f-qtheme"><input type="hidden" id="fqt-k" value="${k}">
+    <label>Uma frase que resume o trimestre<input id="fqt-v" maxlength="60" value="${esc(v)}" placeholder="Ex.: Base sólida e testar ideias"></label>
+    <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`; }
 function qmsCard(p, q){
   const g = G(p.goal), a = g ? g.a : '', ms = (p.ms||[]).filter(m=>msQ(m[0])==='Q'+q);
   return `<div class="qms" data-href="#projeto-${p.id}" role="link" tabindex="0" style="--cc:${col(a)}">
@@ -4099,6 +4134,9 @@ document.addEventListener('click', e => {
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
+  const mqv = t.closest('[data-mqv]'); if(mqv){ MQV = mqv.dataset.mqv; render(); return; }
+  const msq = t.closest('[data-msq]'); if(msq){ const [gid,i]=msq.dataset.msq.split('|'), g=G(gid), m=g&&g.ms&&g.ms[+i]; if(m){ m[2] = m[2]==='ok' ? '' : m[2]==='cur' ? 'ok' : 'cur'; save(); render(); } return; }
+  const qth = t.closest('[data-qtheme]'); if(qth){ openModal(qthemeForm(qth.dataset.qtheme)); return; }
   const qyb = t.closest('[data-qy]'); if(qyb){ MQY = mqYear() + (+qyb.dataset.qy); render(); return; }
   const drw = t.closest('[data-drawer]'); if(drw){ const a=drw.dataset.drawer; if(a==='open'){ openDrawer(); return; } if(a==='close'){ e.preventDefault(); closeDrawer(true); return; } if(a==='go'){ closeDrawer(); if(drw.getAttribute('href')===location.hash){ e.preventDefault(); render(); } window.scrollTo(0,0); return; } }
   const gtb = t.closest('[data-gdtab]'); if(gtb){ GD.tab=gtb.dataset.gdtab; render(); return; }
@@ -4159,6 +4197,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-gd'){ gdSubmit(f); return; }
   if(f.id==='f-gdc'){ gdConnectSubmit(); return; }
   if(f.id==='f-gdt'){ gdThemesSubmit(); return; }
+  if(f.id==='f-qtheme'){ S.qtheme=S.qtheme||{}; const k=v('fqt-k'), t=v('fqt-v').trim(); if(t) S.qtheme[k]=t; else delete S.qtheme[k]; save(); closeModal(); render(); return; }
   if(f.id==='f-gdai'){ gdAISubmit(f); return; }
   if(f.id==='f-gda'){ const n=GN(v('gda-id')); if(n){ n.aplic={d:v('gda-d')||TODAY, txt:v('gda-t').trim()}; const tk=n.task&&S.tasks.find(x=>x.id===n.task); if(tk && tk.status!=='done') tk.status='done'; save(); closeModal(); render(); toast('Aplicado · virou 🌳 árvore'); } return; }
   if(f.id==='f-wish'){ const t=v('wf-t').trim(); if(!t) return; wishes().push({id:'w'+nid(), t, cat:v('wf-cat'), preco:v('wf-p').trim()?parseMoney(v('wf-p')):null, link:v('wf-l').trim(), added:TODAY}); save(); closeModal(); render(); toast('Em espera por '+WISHDAYS+' dias'); return; }
