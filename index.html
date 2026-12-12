@@ -262,7 +262,7 @@ section{min-width:0}
 .qms-none{margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qms-f{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
 .qms-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rmtabs::before{display:none}.rmtabs .rmt{margin:0;border:0;gap:18px}.rmtabs .rmt button{font-size:11px;letter-spacing:.2em;font-weight:500}
+.rmtabs::before{display:none}.rmtabs .rmt{margin:0;border:0;gap:18px}.rmtabs .rmt button{font-size:11px;letter-spacing:.2em;font-weight:500;white-space:nowrap}.rmtabs{flex-wrap:wrap;row-gap:6px}.rmtabs .rmt{flex-wrap:wrap;row-gap:4px}
 .qdv{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
 .qdc{background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .qdc.now{border-color:var(--accent)}
@@ -1062,7 +1062,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v42 · 12/12/2026';
+const APP_VERSION = 'v43 · 12/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1575,7 +1575,11 @@ V.mes = () => {
 
 V.metas = () => {
   const cols = ['plan','pilot','run','fut','pause','done'];
-  const qy = mqYear(); const rmap = MQV==='q' ? qDeliv(qy) : roadmap(qy);
+  const qy = mqYear();
+  const kanban = `<div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
+    return `<div class="kcol" data-kst="${s}"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}${gs.length?'':'<p class="kempty">Arraste uma meta para cá</p>'}</div>`}).join('')}</div></div>
+  <p class="meta khint">Arraste os cartões entre as colunas para mudar o status (no celular, segure o cartão por um instante antes de arrastar). Mostra todas as metas, sem o filtro de status.</p>`;
+  const rmap = MQV==='q' ? qDeliv(qy) : MQV==='k' ? kanban : roadmap(qy);
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
     return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
   const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
@@ -1597,12 +1601,9 @@ V.metas = () => {
     <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
       ${byA}</section>
   </div>
-  <h2 class="label rmtabs"><span class="cltabs rmt" role="group" aria-label="Visão"><button data-mqv="rm" aria-pressed="${MQV!=='q'}">Roadmap</button><button data-mqv="q" aria-pressed="${MQV==='q'}">Entregáveis por trimestre</button></span><span class="r"><small>${MQV==='q'?'marcos das metas por área da vida':'projetos em paralelo por área da vida'}</small><span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span></span></h2>
+  <h2 class="label rmtabs"><span class="cltabs rmt" role="group" aria-label="Visão"><button data-mqv="rm" aria-pressed="${MQV==='rm'}">Roadmap</button><button data-mqv="q" aria-pressed="${MQV==='q'}">Entregáveis por trimestre</button><button data-mqv="k" aria-pressed="${MQV==='k'}">Detalhamento de metas</button></span><span class="r"><small>${MQV==='q'?'marcos das metas por área da vida':MQV==='k'?'metas por status':'projetos em paralelo por área da vida'}</small>${MQV==='k'?'':`<span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span>`}</span></h2>
   ${rmap}
-  <h2 class="label">Detalhamento de metas <span class="r"><small>por status · todas as metas, sem filtro</small></span></h2>
-  <div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
-    return `<div class="kcol" data-kst="${s}"><h3>${STATUS[s]} <span>${gs.length}</span></h3>${gs.map(goalCard).join('')}${gs.length?'':'<p class="kempty">Arraste uma meta para cá</p>'}</div>`}).join('')}</div></div>
-  <p class="meta khint">Arraste os cartões entre as colunas para mudar o status (no celular, segure o cartão por um instante antes de arrastar).</p>`;
+`;
 };
 
 /* excluir área / meta / projeto (com tudo o que depende deles) */
