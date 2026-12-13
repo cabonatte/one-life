@@ -931,6 +931,21 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dafs li{font-size:12.5px;padding-left:20px;position:relative}
 .dafs li::before{content:"♥";position:absolute;left:0;color:var(--accent);font-size:11px;top:1px}
 .dash .w2{grid-column:span 2}
+.dmvrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:stretch}
+.dmvrow .dmot{height:150px;padding:12px 14px}.dmvrow .dmot q{font-size:13.5px;line-height:1.35}
+.dmvrow .dafs li{font-size:12px}
+.dmvrow .vbc .vbfill{flex:1;min-height:220px}
+@media (max-width:640px){.dmvrow{grid-template-columns:minmax(0,1fr)}}
+.vbwrap.solo{grid-template-columns:minmax(0,1fr)}
+.cprojs{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:5px}
+.cprojs{gap:9px}
+.cprojs li{display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.3;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.cprojs li:last-child{border-bottom:0;padding-bottom:0}
+.cprojs .cpn{text-wrap:pretty}
+.cprojs .cpm{display:flex;align-items:center;gap:8px}
+.cpb{flex:1;height:3px;border-radius:2px;background:var(--track);overflow:hidden}.cpb>i{display:block;height:100%;background:var(--accent)}
+.cprojs .pill{font-size:8.5px;padding:1px 6px;letter-spacing:.08em}
+.cprojs b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:1000px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.dash{grid-template-columns:minmax(0,1fr)}.dash .w2{grid-column:auto}}
 .dcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;min-width:0}
@@ -1103,7 +1118,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v47 · 13/12/2026';
+const APP_VERSION = 'v48 · 13/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1222,7 +1237,7 @@ function goalCard(g){
     <div class="cbody" style="padding-top:16px">
       <h3>${esc(g.n)}</h3>
       <p>${fdate(g.start)} → ${fdate(g.end)} · ${'★'.repeat(g.stars)}${'☆'.repeat(5-g.stars)}</p>
-      <div>${qchips(g.start,g.end)}</div>
+      ${ps.length?`<ul class="cprojs">${ps.slice().sort(byDateStatus).map(p=>`<li><span class="cpn">${esc(p.n.trim())}</span><span class="cpm">${pill(p.s)}<i class="cpb"><i style="width:${p.p}%"></i></i><b>${p.p}%</b></span></li>`).join('')}</ul>`:'<p class="meta" style="margin:6px 0 0">Sem projetos</p>'}
       <div class="cfoot">${pill(g.s)}<span>${g.p}%</span>${ring(g.p)}<span class="meta">· ${ps.length} projeto${ps.length===1?'':'s'}</span></div>
     </div></div>`;
 }
@@ -1645,11 +1660,7 @@ V.metas = () => {
     <div class="actions">${filterBar()}${addBtn('goal','','Meta')}${addBtn('project','','Projeto')}</div>
   </div>
   ${metasTabs('')}
-  <div class="vbwrap">
-    <section class="vbcol"><h2 class="label">Vision board <span class="r">${S.vision?`<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label><button class="add sm" data-vision-rm="1">Remover</button>`:''}</span></h2>
-      ${S.vision?`<img class="vbimg" src="${S.vision}" alt="Meu vision board">`
-        :`<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b><small>Uma imagem (foto ou colagem). Ela fica salva na sua conta e aparece em todos os aparelhos.</small></label>`}
-    </section>
+  <div class="vbwrap solo">
     <section class="gcarsec"><h2 class="label">Por área da vida <span class="r"><small>metas por ★ e data</small><span class="gcar-nav"><button type="button" data-gcar="-1" aria-label="Meta anterior">‹</button><button type="button" data-gcar="1" aria-label="Próxima meta">›</button></span></span></h2>
       ${byA}</section>
   </div>
@@ -2653,7 +2664,7 @@ V.painel = () => {
   const MO = S.motiv||{}, afs = (MO.afirm||[]).filter(Boolean);
   const motC = `<button class="dmot${MO.img?' img':''}" data-xedit="motiv|" aria-label="Editar motivação"${MO.img?` style="background-image:url(${MO.img})"`:''}><q>${esc(MO.frase||'Escolha uma frase que te lembre por que você começou.')}</q></button>
     ${afs.length?`<ul class="dafs">${afs.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="meta" style="white-space:normal;margin-top:10px">Toque na imagem para escrever sua frase, suas afirmações e escolher uma foto.</p>'}`;
-  const vbC = S.vision ? `<a class="vbfill" href="#metas" role="img" aria-label="Meu vision board" style="background-image:url(${S.vision})"></a>`
+  const vbC = S.vision ? `<div class="vbfill" role="img" aria-label="Meu vision board" style="background-image:url(${S.vision})"></div>`
     : `<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b></label>`;
 
   return `
@@ -2677,8 +2688,8 @@ V.painel = () => {
     ${dcard('Saúde', '<a class="add sm" href="#area-health-evolucao">Detalhes</a>', healthMini())}
     ${dcard('Bem-estar & saúde', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
     ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
-    ${dcard('Motivação', '<button class="add sm" data-xedit="motiv|">Editar</button>', motC, 'motc')}
-    ${dcard('Vision board', S.vision?'<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label>':'', vbC, 'w2 vbc')}
+    <div class="dmvrow">${dcard('Motivação', '<button class="add sm" data-xedit="motiv|">Editar</button>', motC, 'motc')}
+    ${dcard('Vision board', S.vision?'<label class="add sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" data-vision="1" hidden></label>':'', vbC, 'vbc')}</div>
   </div>`;
 };
 
