@@ -283,6 +283,13 @@ section{min-width:0}
 .qda li small a:hover{color:var(--accent)}
 .qdc footer{padding:10px 16px 14px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
 @media (max-width:640px){.qdv{grid-template-columns:repeat(4,minmax(78vw,1fr));scroll-snap-type:x mandatory}.qdc{scroll-snap-align:start}}
+.nocover{display:flex;justify-content:flex-start;margin:-6px 0 8px}
+.nocover button{font-size:12px;color:var(--muted);padding:4px 10px;border-radius:6px}.nocover button:hover{background:var(--soft);color:var(--fg)}
+.cltab2{position:relative}.cltab2 .clrm{margin-left:auto;color:var(--muted)}
+.cl-link{display:flex;flex-direction:column;gap:10px}
+.cl-link input{width:100%;border:1.5px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--soft);font-size:14px}
+.cl-prev img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+#cl-msg.err{color:var(--accent)}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1063,7 +1070,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v44 · 13/12/2026';
+const APP_VERSION = 'v45 · 13/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1263,13 +1270,27 @@ function readVision(inp){
       const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.8)); };
     img.onerror=()=>res(null); img.src=fr.result; }; fr.onerror=()=>res(null); fr.readAsDataURL(f); });
 }
-const coverField = o => `<label>Foto de capa<input type="file" id="fx-cover" accept="image/*"></label>${o&&o.cover?'<label class="inl"><input type="checkbox" id="fx-rm"> Remover a foto atual</label>':''}`;
+const coverField = o => `<label>Foto de capa<input type="file" id="fx-cover" accept="image/*"></label><label>ou link da imagem<input type="url" id="fx-coverurl" inputmode="url" placeholder="https://…" value="${o&&o.cover&&/^https?:/.test(o.cover)?esc(o.cover):''}"></label>${o&&o.cover?'<label class="inl"><input type="checkbox" id="fx-rm"> Remover a foto atual</label>':''}`;
 let REPOS = null, DRAG = null;
 const OBJ = (k,id) => k==='goal' ? G(id) : PR(id);
-const banner = (o,k) => { if(!o.cover) return ''; const key=k+'|'+o.id, rp=REPOS&&REPOS.key===key;
+const banner = (o,k) => { if(!o.cover) return (k==='goal'||k==='proj') ? `<div class="nocover"><button type="button" data-cover="link|${k}|${o.id}">＋ Adicionar capa</button></div>` : ''; const key=k+'|'+o.id, rp=REPOS&&REPOS.key===key;
   return `<div class="banner${rp?' repos':''}"${rp?' tabindex="0" aria-label="Foto de capa: use as setas ou arraste para reposicionar"':' role="img" aria-label="Foto de capa"'} style="background-image:url(${o.cover});background-position:center ${rp?REPOS.y:(o.coverY??50)}%">
     ${rp?`<span class="bhint">Arraste a imagem para reposicionar</span><div class="bctl"><button data-cover="save|${key}">Salvar posição</button><button data-cover="cancel|${key}">Cancelar</button></div>`
-      :`<div class="bctl"><label>Trocar<input type="file" accept="image/*" data-coverset="${key}" hidden></label><button data-cover="repos|${key}">Reposicionar</button><button data-cover="rm|${key}" aria-label="Remover foto de capa">✕</button></div>`}</div>`; };
+      :`<div class="bctl"><button data-cover="link|${key}">Trocar</button><button data-cover="repos|${key}">Reposicionar</button><button data-cover="rm|${key}" aria-label="Remover foto de capa">✕</button></div>`}</div>`; };
+/* capa por link (sem upload) ou por arquivo */
+function coverLinkForm(k, id){ const o = OBJ(k,id)||{}, cur = o.cover && /^https?:/.test(o.cover) ? o.cover : '';
+  return `<h2 id="mtitle">Foto de capa</h2><div class="cltabs cltab2" role="group" aria-label="Origem"><button type="button" data-cltab2="link" aria-pressed="true">Link</button><button type="button" data-cltab2="up" aria-pressed="false">Upload</button>${o.cover?`<button type="button" class="clrm" data-cover="rm|${k}|${id}" data-close>Remover</button>`:''}</div>
+    <form class="form" id="f-coverlink"><input type="hidden" id="cl-k" value="${k}|${id}">
+      <div class="cl-link"><input id="cl-url" type="url" inputmode="url" placeholder="Cole o link de uma imagem…" value="${esc(cur)}" autocomplete="off">
+        <div class="cl-prev" id="cl-prev">${cur?`<img src="${esc(cur)}" alt="Prévia">`:''}</div><p class="pcap" id="cl-msg">Funciona com qualquer imagem da web (Pinterest, Unsplash, Google Imagens: use "copiar endereço da imagem").</p>
+        <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary" id="cl-go">Usar esta imagem</button></div></div>
+      <div class="cl-up" hidden><label class="add" style="cursor:pointer;display:inline-flex">Escolher arquivo<input type="file" accept="image/*" data-coverset="${k}|${id}" data-close hidden></label><p class="pcap">A foto é reduzida e guardada na sua conta.</p></div>
+    </form>`; }
+let CLPT;
+function coverPreview(){ const u=($('#cl-url')||{}).value||'', box=$('#cl-prev'), msg=$('#cl-msg'); if(!box) return; clearTimeout(CLPT);
+  if(!/^https?:\/\/\S+$/i.test(u.trim())){ box.innerHTML=''; return; }
+  CLPT=setTimeout(()=>{ const im=new Image(); im.alt='Prévia'; im.onload=()=>{ box.innerHTML=''; box.appendChild(im); msg.textContent='Imagem encontrada'; msg.classList.remove('err'); };
+    im.onerror=()=>{ box.innerHTML=''; msg.textContent='Esse link não abriu como imagem. Copie o endereço da própria imagem (botão direito › copiar endereço da imagem).'; msg.classList.add('err'); }; im.referrerPolicy='no-referrer'; im.src=u.trim(); }, 250); }
 /* progresso automático: tarefas recorrentes (rotina) não contam */
 const isRoutine = t => !!(t.series || t.rec);
 const workTasks = list => list.filter(t=>!isRoutine(t) && t.status!=='cancel');
@@ -4132,6 +4153,7 @@ document.addEventListener('click', e => {
   if(bkp){ const blob=new Blob([JSON.stringify(S)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='one-life-backup-'+TODAY+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); return; }
   const cv = t.closest('[data-cover]');
   if(cv){ const [act,k,id]=cv.dataset.cover.split('|'); const o=OBJ(k,id);
+    if(act==='link'){ openModal(coverLinkForm(k,id)); setTimeout(()=>{ const i=document.getElementById('cl-url'); i&&i.focus(); },30); return; }
     if(act==='repos'){ REPOS={key:k+'|'+id,y:o.coverY??50,img:new Image()}; REPOS.img.src=o.cover; }
     if(act==='save' && REPOS){ o.coverY=Math.round(REPOS.y); REPOS=null; save(); }
     if(act==='cancel') REPOS=null;
@@ -4141,6 +4163,7 @@ document.addEventListener('click', e => {
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
+  const c2 = t.closest('[data-cltab2]'); if(c2){ const up=c2.dataset.cltab2==='up'; document.querySelectorAll('[data-cltab2]').forEach(b=>b.setAttribute('aria-pressed', String(b===c2))); $('.cl-link').hidden=up; $('.cl-up').hidden=!up; return; }
   const mqv = t.closest('[data-mqv]'); if(mqv){ MQV = mqv.dataset.mqv; render(); return; }
   const msq = t.closest('[data-msq]'); if(msq){ const [gid,i]=msq.dataset.msq.split('|'), g=G(gid), m=g&&g.ms&&g.ms[+i]; if(m){ m[2] = m[2]==='ok' ? '' : m[2]==='cur' ? 'ok' : 'cur'; save(); render(); } return; }
   const qth = t.closest('[data-qtheme]'); if(qth){ openModal(qthemeForm(qth.dataset.qtheme)); return; }
@@ -4204,6 +4227,8 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-gd'){ gdSubmit(f); return; }
   if(f.id==='f-gdc'){ gdConnectSubmit(); return; }
   if(f.id==='f-gdt'){ gdThemesSubmit(); return; }
+  if(f.id==='f-coverlink'){ const [k,oid]=v('cl-k').split('|'), o=OBJ(k,oid), u=v('cl-url').trim(); if(!/^https?:\/\//i.test(u)){ toast('Cole um link começando com https://'); return; }
+    if(o){ o.cover=u; o.coverY=50; save(); } closeModal(); render(); toast('Capa atualizada'); return; }
   if(f.id==='f-qtheme'){ S.qtheme=S.qtheme||{}; const k=v('fqt-k'), t=v('fqt-v').trim(); if(t) S.qtheme[k]=t; else delete S.qtheme[k]; save(); closeModal(); render(); return; }
   if(f.id==='f-gdai'){ gdAISubmit(f); return; }
   if(f.id==='f-gda'){ const n=GN(v('gda-id')); if(n){ n.aplic={d:v('gda-d')||TODAY, txt:v('gda-t').trim()}; const tk=n.task&&S.tasks.find(x=>x.id===n.task); if(tk && tk.status!=='done') tk.status='done'; save(); closeModal(); render(); toast('Aplicado · virou 🌳 árvore'); } return; }
@@ -4256,6 +4281,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-serie'){ const i=v('fs-i'); const s={t:v('fs-t'),onde:v('fs-o'),status:v('fs-s'),nota:+v('fs-n')||0}; if(i==='') S.series.push(s); else S.series[+i]=s; }
   const cover = (f.id==='f-goal'||f.id==='f-proj') ? await readCover(document.getElementById('fx-cover')) : null;
   const rmCover = (document.getElementById('fx-rm')||{}).checked;
+  const curl = ((document.getElementById('fx-coverurl')||{}).value||'').trim(), coverU = cover || (/^https?:\/\//i.test(curl) ? curl : null);
   if(f.id==='f-ev2task'){ const e=S.gevents.find(x=>x.id===v('fe-id')); S.tasks.push({id:nid(),t:e.t,link:v('fe-link'),date:e.date,time:e.time,slot:'',rec:'',status:'todo'}); S.gevents=S.gevents.filter(x=>x!==e); toast('Tarefa criada a partir do evento'); }
   if(f.id==='f-affirm'){ S.affirm = S.affirm||{}; const k=v('fa-wk'), a=v('fa-txt').trim(); if(a) S.affirm[k]=a; else delete S.affirm[k]; }
   if(f.id==='f-task'){
@@ -4289,7 +4315,7 @@ document.addEventListener('submit', async e => {
     let start=v('fg-start'), end=v('fg-end'); if(end<start) [start,end]=[end,start];
     Object.assign(g,{n:v('fg-n'),a:v('fg-a'),s:v('fg-st'),start,end,meta:v('fg-meta'),stars:+v('fg-stars')||3,em:v('fg-em').trim()||'🎯',
       smart:[['S',v('fg-s')],['M',v('fg-m')],['A',v('fg-at')],['R',v('fg-r')]].filter(x=>x[1]).concat([['T',fdate(end)]])});
-    if(cover){ g.cover=cover; g.coverY=50; } else if(rmCover) delete g.cover;
+    if(coverU && coverU!==g.cover){ g.cover=coverU; g.coverY=50; } else if(rmCover) delete g.cover;
     closeModal(); save(); go('#meta-'+g.id); return; }
   if(f.id==='f-proj'){
     let p = PR(v('fp-id'));
@@ -4299,7 +4325,7 @@ document.addEventListener('submit', async e => {
     Object.assign(p,{goal:g.id,n:v('fp-n'),short:p.short&&p.n===v('fp-n')?p.short:v('fp-n').slice(0,28),s:v('fp-st'),start,end,deliv:v('fp-d'),custo:v('fp-c'),em:v('fp-em').trim()||undefined,principles:v('fp-pr').split(',').map(x=>x.trim()).filter(Boolean)});
     p.travel = g.a==='social' && !!(document.getElementById('fp-travel')||{}).checked;
     if(p.travel) tripOf(p);
-    if(cover){ p.cover=cover; p.coverY=50; } else if(rmCover) delete p.cover;
+    if(coverU && coverU!==p.cover){ p.cover=coverU; p.coverY=50; } else if(rmCover) delete p.cover;
     if(v('fp-ody')){ const m=odyMvp(v('fp-ody')); if(m) m.projId=p.id; }
     closeModal(); save(); go(p.travel && !v('fp-id') ? '#area-social-viagens-'+p.id : '#projeto-'+p.id); return; }
   if(f.id==='f-wo' && v('fw-i')!==''){ Object.assign(S.sessions[+v('fw-i')],{d:v('fw-d'),f:v('fw-f'),min:+v('fw-min')||0,feel:+v('fw-feel')||2}); S.sessions.sort((a,b)=>b.d.localeCompare(a.d)); }
@@ -4366,6 +4392,7 @@ const onFormChange = e => {
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
+  if(id==='cl-url'){ coverPreview(); return; }
   if(e.target.dataset && e.target.dataset.gdq){ GD.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('gdq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.gdcq){ const q=nrm(e.target.value.trim()); document.querySelectorAll('[data-gdcpick]').forEach(li=>{ li.hidden = !!q && !li.dataset.hay.includes(q); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdtipo){ GD.tipo=e.target.value; render(); return; }
@@ -4391,7 +4418,7 @@ const onFormChange = e => {
   if(e.type==='change' && e.target.dataset && e.target.dataset.vision){
     readVision(e.target).then(u=>{ if(!u){ toast('Não consegui ler a imagem'); return; } S.vision=u; try{ save(); }catch(_){ toast('Imagem grande demais'); } render(); toast('Vision board salvo'); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.coverset){ const [k,oid]=e.target.dataset.coverset.split('|'); const o=OBJ(k,oid);
-    readCover(e.target).then(u=>{ if(!u) return; o.cover=u; o.coverY=50; try{ save(); }catch(_){ toast('Foto grande demais para salvar'); } render(); }); return; }
+    readCover(e.target).then(u=>{ if(!u) return; o.cover=u; o.coverY=50; try{ save(); }catch(_){ toast('Foto grande demais para salvar'); } if(!$('#modal').hidden) closeModal(); render(); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gset){ S.gcal[e.target.dataset.gset]=e.target.value; save(); render(); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gcal){ const c=e.target.dataset.gcal; S.gcal.cals = e.target.checked ? [...new Set(S.gcal.cals.concat(c))] : S.gcal.cals.filter(x=>x!==c); save(); render(); return; }
   if(e.target.closest && e.target.closest('#f-task')) updRec();
