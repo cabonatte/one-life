@@ -290,6 +290,39 @@ section{min-width:0}
 .cl-link input{width:100%;border:1.5px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--soft);font-size:14px}
 .cl-prev img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 #cl-msg.err{color:var(--accent)}
+.gcarsec{min-width:0}
+.gcar-nav{display:inline-flex;gap:6px;margin-left:10px}
+.gcar-nav button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:16px;line-height:1}
+.gcar-nav button:hover{color:var(--accent);border-color:var(--accent)}
+.gcar-wrap{position:relative;min-width:0}
+.gcar-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 130px) 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+.gcar-track::-webkit-scrollbar{display:none}
+.gcar{position:relative;flex:0 0 260px;height:340px;border-radius:16px;overflow:hidden;scroll-snap-align:center;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--cc) 75%,#2a2522),color-mix(in srgb,var(--cc) 30%,#14110f));background-size:cover;box-shadow:0 10px 28px rgba(0,0,0,.18);
+  transform:scale(.9);opacity:.72;transition:transform .35s ease,opacity .35s ease,box-shadow .35s ease}
+.gcar.img{background-color:color-mix(in srgb,var(--cc) 55%,#1c1917)}
+.gcar.on{transform:scale(1);opacity:1;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.gcar:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.gcar-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.gcar-em{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:64px;opacity:.9;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+.gcar-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 0;gap:8px}
+.gcar-st{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 8px;border-radius:5px}
+.gcar-stars{font-size:10px;color:#f4c96b;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.gcar-b{position:relative;display:flex;flex-direction:column;gap:5px;padding:0 16px 16px}
+.gcar-a{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--cc) 55%,#fff);font-weight:600}
+.gcar-b b{font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.gcar-sub{font-size:12px;line-height:1.35;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gcar-p{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11px}
+.gcar-p>i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}.gcar-p>i>i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.gcar-p em{font-style:normal;color:rgba(255,255,255,.85)}
+.gcar-add{background:var(--soft);color:var(--muted);border:1.5px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;gap:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.gcar-add span{font-size:34px;font-weight:300}
+.gcar-add:hover{color:var(--accent);border-color:var(--accent)}
+.gcar-dots{display:flex;justify-content:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+.gcar-dots button{width:18px;height:4px;border-radius:2px;background:var(--line);transition:width .25s,background .25s}
+.gcar-dots button.on{width:28px;background:var(--accent)}
+@media (max-width:640px){.gcar{flex-basis:72vw;height:360px}.gcar-track{padding:10px 14vw 14px}}
+@media (prefers-reduced-motion:reduce){.gcar{transition:none}}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1070,7 +1103,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v45 · 13/12/2026';
+const APP_VERSION = 'v46 · 13/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1596,6 +1629,7 @@ V.mes = () => {
 };
 
 V.metas = () => {
+  setTimeout(()=>gcarSync(), 0);
   const cols = ['plan','pilot','run','fut','pause','done'];
   const qy = mqYear();
   const kanban = `<div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
@@ -1604,11 +1638,7 @@ V.metas = () => {
   const rmap = MQV==='q' ? qDeliv(qy) : MQV==='k' ? kanban : roadmap(qy);
   const tri = `<div class="quarters">${[1,2,3,4].map(q=>{const all=S.projects.filter(p=>overlapsY(p,q,qy)), ps=all.filter(p=>vis(p.s));
     return `<div class="qcol"><div class="qh${q===CUR_Q&&qy===YR?' now':''}"><b>Q${q}</b><span>${Q[q][2]}</span></div>${ps.map(p=>qmsCard(p,q)).join('')||'<p class="empty">Sem projetos neste filtro</p>'}${hiddenNote(all.length-ps.length)}</div>`}).join('')}</div>`;
-  const byA = `<div class="byarea">${S.areas.map(a=>{const all=areaGoals(a.id), gs=all.filter(g=>vis(g.s));
-    return `<section class="abox"><h2 class="label"><span class="adot" style="background:${col(a.id)}"></span><a href="#area-${a.id}">${esc(a.n)}</a><span class="r"><span class="dots">${dots(a.r)}</span></span></h2>
-     <div>${gs.map(g=>`<div class="grow" data-href="#meta-${g.id}" role="link" tabindex="0"><span class="em">${gem(g)}</span>
-        <span class="gn"><span>${esc(g.n)}</span>${qchips(g.start,g.end)}</span>${ring(g.p)}<span class="meta">${g.p}%</span></div>`).join('')||'<p class="empty">Sem metas neste filtro</p>'}${hiddenNote(all.length-gs.length)}</div>
-     <div>${addBtn('goal','area:'+a.id,'Meta',1)}</div></section>`}).join('')}</div>`;
+  const byA = goalCarousel();
   return `
   <div class="head">
     <div><h1>Painel de metas</h1><div class="sub">${YR} · ${S.goals.length} metas · ${S.projects.length} projetos</div></div>
@@ -1620,7 +1650,7 @@ V.metas = () => {
       ${S.vision?`<img class="vbimg" src="${S.vision}" alt="Meu vision board">`
         :`<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b><small>Uma imagem (foto ou colagem). Ela fica salva na sua conta e aparece em todos os aparelhos.</small></label>`}
     </section>
-    <section><h2 class="label">Por área da vida <span class="r"><small>metas e trimestres em que acontecem</small></span></h2>
+    <section class="gcarsec"><h2 class="label">Por área da vida <span class="r"><small>metas por ★ e data</small><span class="gcar-nav"><button type="button" data-gcar="-1" aria-label="Meta anterior">‹</button><button type="button" data-gcar="1" aria-label="Próxima meta">›</button></span></span></h2>
       ${byA}</section>
   </div>
   <h2 class="label rmtabs"><span class="cltabs rmt" role="group" aria-label="Visão"><button data-mqv="rm" aria-pressed="${MQV==='rm'}">Roadmap</button><button data-mqv="q" aria-pressed="${MQV==='q'}">Entregáveis por trimestre</button><button data-mqv="k" aria-pressed="${MQV==='k'}">Detalhamento de metas</button></span><span class="r"><small>${MQV==='q'?'marcos das metas por área da vida':MQV==='k'?'metas por status':'projetos em paralelo por área da vida'}</small>${MQV==='k'?'':`<span class="qyr"><button data-qy="-1" aria-label="Ano anterior">‹</button><b>${qy}</b><button data-qy="1" aria-label="Próximo ano">›</button></span>`}</span></h2>
@@ -1657,6 +1687,27 @@ const STO = {run:0,pilot:1,plan:2,fut:3,pause:4,done:5}, MSO = {cur:0,'':1,ok:2}
 const byStars = (a,b) => (b.stars||0)-(a.stars||0) || (a.start||'').localeCompare(b.start||'') || String(a.no||'').localeCompare(String(b.no||''),undefined,{numeric:true});
 function areasRanked(goalFilter){ return S.areas.map(a=>({a, gs:areaGoals(a.id).filter(goalFilter).sort(byStars)})).filter(x=>x.gs.length).sort((x,y)=>byStars(x.gs[0],y.gs[0])); }
 const byDateStatus = (x,z) => (x.start||'').localeCompare(z.start||'') || (STO[x.s]??9)-(STO[z.s]??9) || (x.end||'').localeCompare(z.end||'');
+/* carrossel de metas com capa (segue o filtro de status) */
+function gcarNext(g){ const ms=g.ms||[]; if(!ms.length) return ''; const yr=+String(g.start||TODAY).slice(0,4), q = yr===YR ? 'Q'+CUR_Q : 'Q1';
+  const m = ms.find(x=>msQ(x[0])===q && x[2]!=='ok') || ms.find(x=>x[2]!=='ok' && msQ(x[0])>=q) || ms.find(x=>x[2]!=='ok'); return m ? msQ(m[0])+' · '+m[1] : ''; }
+function goalCarousel(){
+  const all = S.goals.slice().sort(byStars), gs = all.filter(g=>vis(g.s));
+  const card = (g,i) => { const a=A(g.a)||{}, sub = gcarNext(g) || g.meta || '';
+    return `<a class="gcar${g.cover?' img':''}" href="#meta-${g.id}" data-gi="${i}" style="--cc:${col(g.a)};${g.cover?`background-image:url(${g.cover});background-position:center ${g.coverY??50}%`:''}" aria-label="${esc(g.n)}, ${g.p}%">
+      ${g.cover?'':`<span class="gcar-em" aria-hidden="true">${gem(g)}</span>`}<span class="gcar-sh" aria-hidden="true"></span>
+      <span class="gcar-top"><span class="gcar-st">${STATUS[g.s]}</span>${g.stars?`<span class="gcar-stars">${'★'.repeat(g.stars)}</span>`:''}</span>
+      <span class="gcar-b"><small class="gcar-a">${esc(a.n||'')}</small><b>${esc(g.n)}</b>${sub?`<span class="gcar-sub">${esc(sub)}</span>`:''}
+        <span class="gcar-p"><i><i style="width:${g.p}%"></i></i><em>${g.p}%</em></span></span></a>`; };
+  return `<div class="gcar-wrap"><div class="gcar-track" tabindex="0" aria-label="Metas">${gs.map(card).join('')}<button type="button" class="gcar gcar-add" data-add="goal" data-ctx=""><span>＋</span>Nova meta</button></div>
+    <div class="gcar-dots">${gs.map((g,i)=>`<button type="button" data-gcard="${i}" aria-label="${esc(g.n)}"></button>`).join('')}</div>
+    ${gs.length?'':'<p class="empty">Sem metas neste filtro</p>'}${hiddenNote(all.length-gs.length)}</div>`;
+}
+function gcarSync(tr){ tr = tr || document.querySelector('.gcar-track'); if(!tr) return; const mid = tr.scrollLeft + tr.clientWidth/2; let best=null, bd=1e9;
+  tr.querySelectorAll('.gcar').forEach(c=>{ const d=Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if(d<bd){ bd=d; best=c; } });
+  tr.querySelectorAll('.gcar').forEach(c=>c.classList.toggle('on', c===best));
+  const i = best && best.dataset.gi!=null ? +best.dataset.gi : -1; document.querySelectorAll('.gcar-dots button').forEach((b,j)=>b.classList.toggle('on', j===i)); }
+document.addEventListener('scroll', e=>{ if(e.target.classList && e.target.classList.contains('gcar-track')){ cancelAnimationFrame(e.target._raf); e.target._raf=requestAnimationFrame(()=>gcarSync(e.target)); } }, true);
+function gcarGo(i){ const tr=document.querySelector('.gcar-track'), c=tr&&tr.querySelector(`.gcar[data-gi="${i}"]`); if(c) tr.scrollTo({left:c.offsetLeft - (tr.clientWidth-c.offsetWidth)/2, behavior:'smooth'}); }
 /* roadmap do ano: área › meta (marcos por trimestre) › projetos (barras por mês, empacotadas em faixas) */
 function roadmap(y){
   const ys=y+'-01-01', ye=y+'-12-31', mi = d => d<ys ? 0 : d>ye ? 11 : +d.slice(5,7)-1, inY = o => o.start && o.end && o.start<=ye && o.end>=ys;
@@ -4164,6 +4215,8 @@ document.addEventListener('click', e => {
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
   const c2 = t.closest('[data-cltab2]'); if(c2){ const up=c2.dataset.cltab2==='up'; document.querySelectorAll('[data-cltab2]').forEach(b=>b.setAttribute('aria-pressed', String(b===c2))); $('.cl-link').hidden=up; $('.cl-up').hidden=!up; return; }
+  const gcb = t.closest('[data-gcar]'); if(gcb){ const tr=document.querySelector('.gcar-track'); if(tr){ const on=tr.querySelector('.gcar.on'), i=on&&on.dataset.gi!=null?+on.dataset.gi:0, n=tr.querySelectorAll('.gcar[data-gi]').length; gcarGo(Math.max(0,Math.min(n-1,i + +gcb.dataset.gcar))); } return; }
+  const gcd = t.closest('[data-gcard]'); if(gcd){ gcarGo(+gcd.dataset.gcard); return; }
   const mqv = t.closest('[data-mqv]'); if(mqv){ MQV = mqv.dataset.mqv; render(); return; }
   const msq = t.closest('[data-msq]'); if(msq){ const [gid,i]=msq.dataset.msq.split('|'), g=G(gid), m=g&&g.ms&&g.ms[+i]; if(m){ m[2] = m[2]==='ok' ? '' : m[2]==='cur' ? 'ok' : 'cur'; save(); render(); } return; }
   const qth = t.closest('[data-qtheme]'); if(qth){ openModal(qthemeForm(qth.dataset.qtheme)); return; }
