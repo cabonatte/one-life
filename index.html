@@ -1103,7 +1103,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v46 · 13/12/2026';
+const APP_VERSION = 'v47 · 13/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1629,7 +1629,7 @@ V.mes = () => {
 };
 
 V.metas = () => {
-  setTimeout(()=>gcarSync(), 0);
+  setTimeout(gcarInit, 0);
   const cols = ['plan','pilot','run','fut','pause','done'];
   const qy = mqYear();
   const kanban = `<div class="kanban-wrap"><div class="kanban">${cols.map(s=>{const gs=S.goals.filter(g=>g.s===s);
@@ -1692,22 +1692,29 @@ function gcarNext(g){ const ms=g.ms||[]; if(!ms.length) return ''; const yr=+Str
   const m = ms.find(x=>msQ(x[0])===q && x[2]!=='ok') || ms.find(x=>x[2]!=='ok' && msQ(x[0])>=q) || ms.find(x=>x[2]!=='ok'); return m ? msQ(m[0])+' · '+m[1] : ''; }
 function goalCarousel(){
   const all = S.goals.slice().sort(byStars), gs = all.filter(g=>vis(g.s));
-  const card = (g,i) => { const a=A(g.a)||{}, sub = gcarNext(g) || g.meta || '';
-    return `<a class="gcar${g.cover?' img':''}" href="#meta-${g.id}" data-gi="${i}" style="--cc:${col(g.a)};${g.cover?`background-image:url(${g.cover});background-position:center ${g.coverY??50}%`:''}" aria-label="${esc(g.n)}, ${g.p}%">
+  const loop = gs.length>1, card = (g,i,set) => { const a=A(g.a)||{}, sub = gcarNext(g) || g.meta || '';
+    return `<a class="gcar${g.cover?' img':''}" href="#meta-${g.id}" data-gi="${i}" data-set="${set}"${set!==1?' aria-hidden="true" tabindex="-1"':''} style="--cc:${col(g.a)};${g.cover?`background-image:url(${g.cover});background-position:center ${g.coverY??50}%`:''}" aria-label="${esc(g.n)}, ${g.p}%">
       ${g.cover?'':`<span class="gcar-em" aria-hidden="true">${gem(g)}</span>`}<span class="gcar-sh" aria-hidden="true"></span>
       <span class="gcar-top"><span class="gcar-st">${STATUS[g.s]}</span>${g.stars?`<span class="gcar-stars">${'★'.repeat(g.stars)}</span>`:''}</span>
       <span class="gcar-b"><small class="gcar-a">${esc(a.n||'')}</small><b>${esc(g.n)}</b>${sub?`<span class="gcar-sub">${esc(sub)}</span>`:''}
         <span class="gcar-p"><i><i style="width:${g.p}%"></i></i><em>${g.p}%</em></span></span></a>`; };
-  return `<div class="gcar-wrap"><div class="gcar-track" tabindex="0" aria-label="Metas">${gs.map(card).join('')}<button type="button" class="gcar gcar-add" data-add="goal" data-ctx=""><span>＋</span>Nova meta</button></div>
+  return `<div class="gcar-wrap"><div class="gcar-track" tabindex="0" aria-label="Metas">${(loop?[0,1,2]:[1]).map(set=>gs.map((g,i)=>card(g,i,set)).join('')).join('')}</div>
     <div class="gcar-dots">${gs.map((g,i)=>`<button type="button" data-gcard="${i}" aria-label="${esc(g.n)}"></button>`).join('')}</div>
     ${gs.length?'':'<p class="empty">Sem metas neste filtro</p>'}${hiddenNote(all.length-gs.length)}</div>`;
 }
+let GCI = 0, GCT;
 function gcarSync(tr){ tr = tr || document.querySelector('.gcar-track'); if(!tr) return; const mid = tr.scrollLeft + tr.clientWidth/2; let best=null, bd=1e9;
-  tr.querySelectorAll('.gcar').forEach(c=>{ const d=Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if(d<bd){ bd=d; best=c; } });
+  tr.querySelectorAll('.gcar[data-gi]').forEach(c=>{ const d=Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if(d<bd){ bd=d; best=c; } });
   tr.querySelectorAll('.gcar').forEach(c=>c.classList.toggle('on', c===best));
-  const i = best && best.dataset.gi!=null ? +best.dataset.gi : -1; document.querySelectorAll('.gcar-dots button').forEach((b,j)=>b.classList.toggle('on', j===i)); }
+  const i = best && best.dataset.gi!=null ? +best.dataset.gi : -1; if(i>=0) GCI = i; document.querySelectorAll('.gcar-dots button').forEach((b,j)=>b.classList.toggle('on', j===i));
+  clearTimeout(GCT); if(best && best.dataset.set && best.dataset.set!=='1') GCT = setTimeout(()=>gcarJump(tr, i), 140); }
+/* volta ao conjunto do meio sem animação: parece infinito */
+function gcarJump(tr, i){ const c = tr.querySelector(`.gcar[data-gi="${i}"][data-set="1"]`); if(!c) return; const sb = tr.style.scrollBehavior, ss = tr.style.scrollSnapType;
+  tr.style.scrollBehavior='auto'; tr.style.scrollSnapType='none'; tr.scrollLeft = c.offsetLeft - (tr.clientWidth-c.offsetWidth)/2; tr.offsetWidth; tr.style.scrollSnapType=ss; tr.style.scrollBehavior=sb;
+  tr.querySelectorAll('.gcar').forEach(x=>x.classList.toggle('on', x===c)); }
+function gcarInit(){ const tr=document.querySelector('.gcar-track'); if(!tr) return; const n=tr.querySelectorAll('.gcar[data-set="1"]').length; gcarJump(tr, Math.min(GCI, Math.max(0,n-1))); gcarSync(tr); }
 document.addEventListener('scroll', e=>{ if(e.target.classList && e.target.classList.contains('gcar-track')){ cancelAnimationFrame(e.target._raf); e.target._raf=requestAnimationFrame(()=>gcarSync(e.target)); } }, true);
-function gcarGo(i){ const tr=document.querySelector('.gcar-track'), c=tr&&tr.querySelector(`.gcar[data-gi="${i}"]`); if(c) tr.scrollTo({left:c.offsetLeft - (tr.clientWidth-c.offsetWidth)/2, behavior:'smooth'}); }
+function gcarGo(i){ const tr=document.querySelector('.gcar-track'), c=tr&&(tr.querySelector(`.gcar[data-gi="${i}"][data-set="1"]`)||tr.querySelector(`.gcar[data-gi="${i}"]`)); if(c) tr.scrollTo({left:c.offsetLeft - (tr.clientWidth-c.offsetWidth)/2, behavior:'smooth'}); }
 /* roadmap do ano: área › meta (marcos por trimestre) › projetos (barras por mês, empacotadas em faixas) */
 function roadmap(y){
   const ys=y+'-01-01', ye=y+'-12-31', mi = d => d<ys ? 0 : d>ye ? 11 : +d.slice(5,7)-1, inY = o => o.start && o.end && o.start<=ye && o.end>=ys;
@@ -4215,7 +4222,8 @@ document.addEventListener('click', e => {
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
   const c2 = t.closest('[data-cltab2]'); if(c2){ const up=c2.dataset.cltab2==='up'; document.querySelectorAll('[data-cltab2]').forEach(b=>b.setAttribute('aria-pressed', String(b===c2))); $('.cl-link').hidden=up; $('.cl-up').hidden=!up; return; }
-  const gcb = t.closest('[data-gcar]'); if(gcb){ const tr=document.querySelector('.gcar-track'); if(tr){ const on=tr.querySelector('.gcar.on'), i=on&&on.dataset.gi!=null?+on.dataset.gi:0, n=tr.querySelectorAll('.gcar[data-gi]').length; gcarGo(Math.max(0,Math.min(n-1,i + +gcb.dataset.gcar))); } return; }
+  const gcb = t.closest('[data-gcar]'); if(gcb){ const tr=document.querySelector('.gcar-track'); if(tr){ const on=tr.querySelector('.gcar.on')||tr.querySelector('.gcar[data-set="1"]'), nx = on && (+gcb.dataset.gcar>0 ? on.nextElementSibling : on.previousElementSibling);
+    if(nx) tr.scrollTo({left:nx.offsetLeft - (tr.clientWidth-nx.offsetWidth)/2, behavior:'smooth'}); } return; }
   const gcd = t.closest('[data-gcard]'); if(gcd){ gcarGo(+gcd.dataset.gcard); return; }
   const mqv = t.closest('[data-mqv]'); if(mqv){ MQV = mqv.dataset.mqv; render(); return; }
   const msq = t.closest('[data-msq]'); if(msq){ const [gid,i]=msq.dataset.msq.split('|'), g=G(gid), m=g&&g.ms&&g.ms[+i]; if(m){ m[2] = m[2]==='ok' ? '' : m[2]==='cur' ? 'ok' : 'cur'; save(); render(); } return; }
