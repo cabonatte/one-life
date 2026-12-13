@@ -295,6 +295,7 @@ section{min-width:0}
 .rm-goal{display:flex;align-items:center;gap:6px;font-size:13px;min-height:30px}
 .rm-goal b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-goal:hover b{color:var(--accent)}
+.rm-st{flex:none;font-size:9px;letter-spacing:0;color:var(--warn);margin-left:auto;padding-left:4px}
 .rm-gspan{align-self:center;height:2px;background:var(--cc);opacity:.35;margin:0 4px;z-index:1}
 .rm-ms{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;z-index:2;padding:0 4px;min-width:0}
 .msd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -1062,7 +1063,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v43 · 12/12/2026';
+const APP_VERSION = 'v44 · 13/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1630,18 +1631,22 @@ function confirmDelete(kind, id){
 }
 
 /* card do trimestre: o marco do trimestre em destaque, o projeto discreto */
+/* ordem: metas por estrelas e data; áreas pela melhor meta; projetos por data e status; entregas por estrelas e status */
+const STO = {run:0,pilot:1,plan:2,fut:3,pause:4,done:5}, MSO = {cur:0,'':1,ok:2};
+const byStars = (a,b) => (b.stars||0)-(a.stars||0) || (a.start||'').localeCompare(b.start||'') || String(a.no||'').localeCompare(String(b.no||''),undefined,{numeric:true});
+function areasRanked(goalFilter){ return S.areas.map(a=>({a, gs:areaGoals(a.id).filter(goalFilter).sort(byStars)})).filter(x=>x.gs.length).sort((x,y)=>byStars(x.gs[0],y.gs[0])); }
+const byDateStatus = (x,z) => (x.start||'').localeCompare(z.start||'') || (STO[x.s]??9)-(STO[z.s]??9) || (x.end||'').localeCompare(z.end||'');
 /* roadmap do ano: área › meta (marcos por trimestre) › projetos (barras por mês, empacotadas em faixas) */
 function roadmap(y){
   const ys=y+'-01-01', ye=y+'-12-31', mi = d => d<ys ? 0 : d>ye ? 11 : +d.slice(5,7)-1, inY = o => o.start && o.end && o.start<=ye && o.end>=ys;
   const nowM = y===YR ? +TODAY.slice(5,7)-1 : -1; let r = 3, body = '';
-  S.areas.forEach(a=>{
-    const gs = areaGoals(a.id).filter(g=>vis(g.s) && inY(g)); if(!gs.length) return;
+  areasRanked(g=>vis(g.s) && inY(g)).forEach(({a, gs})=>{
     body += `<div class="rm-area" style="grid-row:${r};--cc:${col(a.id)}"><span class="adot" style="background:${col(a.id)}"></span>${esc(a.n)}</div>`; r++;
     gs.forEach(g=>{
-      body += `<a class="rm-l rm-goal" href="#meta-${g.id}" style="grid-row:${r}"><span>${gem(g)}</span><b>${esc(g.n)}</b></a>
+      body += `<a class="rm-l rm-goal" href="#meta-${g.id}" style="grid-row:${r}"><span>${gem(g)}</span><b>${esc(g.n)}</b>${g.stars?`<small class="rm-st" title="${g.stars} estrela${g.stars>1?'s':''}">${'★'.repeat(g.stars)}</small>`:''}</a>
         <div class="rm-gspan" style="grid-row:${r};grid-column:${2+mi(g.start)}/${3+mi(g.end)};--cc:${col(a.id)}"></div>`;
       r++;
-      const ps = goalProjects(g.id).filter(p=>vis(p.s) && inY(p)).sort((x,z)=>x.start.localeCompare(z.start)), lanes = [];
+      const ps = goalProjects(g.id).filter(p=>vis(p.s) && inY(p)).sort(byDateStatus), lanes = [];
       ps.forEach(p=>{ const s=mi(p.start), e=mi(p.end); let li = lanes.findIndex(end=>end<s); if(li<0){ lanes.push(e); li=lanes.length-1; } else lanes[li]=e;
         body += `<a class="rm-bar s-${p.s}" href="#projeto-${p.id}" data-pid="${p.id}" data-s="${s}" data-e="${e}" draggable="false" style="grid-row:${r+li};grid-column:${2+s}/${3+e};--cc:${col(a.id)}" title="${esc(p.n.trim())} · ${fdate(p.start)} → ${fdate(p.end)} · ${STATUS[p.s]}"><i class="rm-hd l" aria-hidden="true"></i>${p.s==='done'?'✓ ':''}${esc(p.n.trim())}<i class="rm-hd r" aria-hidden="true"></i></a>`; });
       for(let i=0;i<lanes.length;i++) body += `<div class="rm-l rm-pl" style="grid-row:${r+i}"></div>`;
@@ -1653,19 +1658,20 @@ function roadmap(y){
     ${MES.map((m,i)=>`<div class="rm-m${i===nowM?' now':''}" style="grid-row:2;grid-column:${2+i}">${m.slice(0,3)}</div>`).join('')}
     ${nowM>=0?`<div class="rm-now" style="grid-row:2/${r};grid-column:${2+nowM}"></div>`:''}`;
   return `<div class="rm"><div class="rmg" data-y="${y}">${head}${body}</div></div>
-    <p class="meta rm-leg">Linha fina = período da meta · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir · arraste a barra para mudar as datas (bordas mudam só o início ou o fim; no celular, segure antes)</p>`;
+    <p class="meta rm-leg">Ordem: áreas e metas por ★ e data · projetos por data e status · linha fina = período da meta · barra = projeto (início ao fim) · tracejado = futuro (ideia) · ✓ concluído · toque para abrir · arraste a barra para mudar as datas (bordas mudam só o início ou o fim; no celular, segure antes)</p>`;
 }
 /* entregáveis por trimestre: marcos das metas, agrupados por área */
 let MQV = 'rm';
 function qDeliv(y){
   const inY = o => o.start && o.end && o.start<=y+'-12-31' && o.end>=y+'-01-01', T = (S.qtheme||{});
   return `<div class="qdv">${[1,2,3,4].map(q=>{ let n=0, ok=0;
-    const areas = S.areas.map(a=>{ const items=[]; areaGoals(a.id).filter(g=>vis(g.s) && inY(g)).forEach(g=>(g.ms||[]).forEach((m,i)=>{ if(msQ(m[0])==='Q'+q){ items.push([g,m,i]); n++; if(m[2]==='ok') ok++; } }));
+    const areas = areasRanked(g=>vis(g.s) && inY(g)).map(({a, gs})=>{ const items=[]; gs.forEach(g=>(g.ms||[]).forEach((m,i)=>{ if(msQ(m[0])==='Q'+q){ items.push([g,m,i]); n++; if(m[2]==='ok') ok++; } }));
+      items.sort((x,z)=>byStars(x[0],z[0]) || (MSO[x[1][2]||'']??1)-(MSO[z[1][2]||'']??1));
       return items.length ? `<div class="qda"><h4><span class="adot" style="background:${col(a.id)}"></span>${esc(a.n)}</h4><ul>${items.map(([g,[,t,c],i])=>`<li class="${c||''}"><button type="button" data-msq="${g.id}|${i}" aria-label="Mudar situação de ${esc(t)}: ${c==='ok'?'feito':c==='cur'?'em andamento':'pendente'}">${MSMARK[c||'']}</button><span><em>${esc(t)}</em><small><a href="#meta-${g.id}">${gem(g)} ${esc(g.n)}</a></small></span></li>`).join('')}</ul></div>` : ''; }).join('');
     return `<section class="qdc${q===CUR_Q&&y===YR?' now':''}"><header><b>Q${q}</b><div><button type="button" class="qth" data-qtheme="${y}-Q${q}">${T[y+'-Q'+q]?esc(T[y+'-Q'+q]):'<span>+ Tema do trimestre</span>'}</button><small>${Q[q][2]}</small></div></header>
       <div class="qdb">${areas || '<p class="empty">Sem marcos neste trimestre. Defina os marcos na página de cada meta.</p>'}</div>
       ${n?`<footer>${ok} de ${n} entregue${n===1?'':'s'}${bar(ok/n*100)}</footer>`:''}</section>`; }).join('')}</div>
-    <p class="meta rm-leg">Toque no ○ para marcar: ○ pendente · ● em andamento · ✓ entregue. Os marcos são editados na página de cada meta.</p>`;
+    <p class="meta rm-leg">Ordem: áreas e metas por ★, entregas em andamento primeiro. Toque no ○ para marcar: ○ pendente · ● em andamento · ✓ entregue. Os marcos são editados na página de cada meta.</p>`;
 }
 function qthemeForm(k){ const v=(S.qtheme||{})[k]||'';
   return `<h2 id="mtitle">Tema do ${k.split('-')[1]} de ${k.split('-')[0]}</h2><form class="form" id="f-qtheme"><input type="hidden" id="fqt-k" value="${k}">
