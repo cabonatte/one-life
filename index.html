@@ -328,6 +328,12 @@ section{min-width:0}
 .adrlist li{padding:9px 10px;font-size:13px;color:var(--fg);border-radius:7px;cursor:pointer;line-height:1.35}
 .adrlist li:hover{background:var(--soft)}.adrlist li.none{color:var(--muted);cursor:default}
 #adr-msg.vok,.vok{color:var(--good)}
+.gdotc{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;margin-right:6px;vertical-align:middle}
+.row.gev .gdotc{align-self:center}
+.gch4{margin:6px 0 6px;font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.gcals .row{cursor:pointer;gap:10px}
+.gcbox{width:16px;height:16px;border-radius:4px;border:2px solid var(--gc);flex:none;display:grid;place-items:center}
+.gcbox.on{background:var(--gc)}.gcbox.on::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-2px}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1123,7 +1129,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v49 · 14/12/2026';
+const APP_VERSION = 'v50 · 14/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1420,17 +1426,48 @@ function healthToday(){
 
 /* Google Agenda (simulated in the prototype) */
 const GC = () => S.gcal;
-const dayEvents = d => GC().connected && GC().dir!=='out' ? S.gevents.filter(e=>e.date===d && GC().cals.includes(e.cal)) : [];
-const syncsOut = t => GC().connected && GC().dir!=='in' && t.date && (GC().what==='dated' || t.time);
-const evRow = e => `<li class="row gev"><span class="gicon" aria-hidden="true">G</span><button class="txt" data-gev="${e.id}">${esc(e.t)}</button><span class="meta">${e.time||'dia todo'}</span><span class="ltag">${esc(e.cal)}</span></li>`;
+/* Google Agenda real: o servidor grava "gcalstat" (conexão e agendas) e "gevents"; o app só escolhe quais agendas mostrar */
+const GS = () => S.gcalstat || {};
+const gcalCal = id => (GS().calendars||[]).find(c=>c.id===id) || {name:'Google', color:'#8a8a8a'};
+function gcalOn(id){ const sel = (S.gcal||{}).sel; if(Array.isArray(sel)) return sel.includes(id); const c=(GS().calendars||[]).find(x=>x.id===id); return c ? c.def : true; }
+const dayEvents = d => GS().connected ? (S.gevents||[]).filter(e=>e.date===d && gcalOn(e.cal) && !((S.gcal||{}).hidden||[]).includes(e.id)) : [];
+const syncsOut = t => false; /* Fase 3: só tarefas com pessoas vão para o Google */
+const evTime = e => e.time ? e.time+(e.end?'–'+e.end:'') : 'dia todo';
+const evRow = e => { const c=gcalCal(e.cal); return `<li class="row gev"><span class="gdotc" style="background:${c.color}" aria-hidden="true"></span><button class="txt" data-gev="${esc(e.id)}">${esc(e.t)}${e.loc?' <span class="meta">📍</span>':''}</button><span class="meta">${evTime(e)}</span><span class="ltag">${esc(c.name)}</span></li>`; };
 function evDetail(id){
-  const e = S.gevents.find(x=>x.id===id); if(!e) return;
-  openModal(`<div class="crumbs"><span>Google Agenda · ${esc(e.cal)}</span></div><h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(e.t)}</h2>
-    <dl class="facts"><dt>Data</dt><dd>${longDate(e.date)}${e.time?' · '+e.time:''}</dd><dt>Origem</dt><dd>Evento do Google Agenda. Editar lá atualiza aqui.</dd></dl>
+  const e = S.gevents.find(x=>x.id===id); if(!e) return; const c=gcalCal(e.cal);
+  openModal(`<div class="crumbs"><span><i class="gdotc" style="background:${c.color}"></i> Google Agenda · ${esc(c.name)}</span></div><h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(e.t)}</h2>
+    <dl class="facts"><dt>Data</dt><dd>${longDate(e.date)} · ${evTime(e)}</dd>${e.loc?`<dt>Local</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.loc)}" target="_blank" rel="noopener">📍 ${esc(e.loc)}</a> · <a href="https://waze.com/ul?q=${encodeURIComponent(e.loc)}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a></dd>`:''}<dt>Origem</dt><dd>Google Agenda · editar lá atualiza aqui em até 15 min${e.link?` · <a href="${esc(e.link)}" target="_blank" rel="noopener">abrir no Google</a>`:''}</dd></dl>
     <form class="form" id="f-ev2task" style="margin-top:12px"><input type="hidden" id="fe-id" value="${e.id}">
       <label>Transformar em tarefa ligada a<select id="fe-link">${linkOptions('a:self')}</select></label>
       <div class="btns"><button type="button" class="ghost" data-close>Fechar</button><button class="primary">Criar tarefa</button></div></form>`);
 }
+async function gcalCall(action){ if(!SB || !SESSION) throw new Error('Entre na sua conta do One Life');
+  const {data, error} = await SB.functions.invoke('gcal', {body:{action}});
+  if(error){ let m=error.message; try{ const j=await error.context.json(); if(j&&j.error) m=j.error; }catch(_){} throw new Error(m); }
+  return data; }
+async function gcalAction(a, btn){
+  if(a==='disconnect' && !confirm('Desconectar o Google Agenda? Os eventos do Google somem do One Life (nada é apagado no Google).')) return;
+  if(btn){ btn.disabled=true; btn.dataset.t=btn.textContent; btn.textContent = a==='auth'?'Abrindo o Google…':a==='sync'?'Sincronizando…':'Desconectando…'; }
+  try { const d = await gcalCall(a);
+    if(a==='auth' && d.url){ location.href = d.url; return; }
+    if(a==='sync'){ await pull(); toast(d.ok ? `Google Agenda sincronizado · ${d.n} eventos` : 'O Google não respondeu. Tente de novo.'); }
+    if(a==='disconnect'){ await pull(); toast('Google Agenda desconectado'); }
+  } catch(e){ toast(e.message||'Não consegui falar com o Google'); }
+  if(btn){ btn.disabled=false; btn.textContent=btn.dataset.t||btn.textContent; } render(); }
+let GCAL_AUTO = 0;
+function gcalAuto(){ const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
+function gcalSection(){ const g=GS(), cals=g.calendars||[], ago = g.last ? new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
+  if(!g.connected) return `<section><h2 class="label">Google Agenda</h2>
+    <p class="meta" style="white-space:normal;margin:0 0 10px">Traz os eventos das suas agendas do Google para o Dia, a Semana e o Mês. Atualiza a cada 15 minutos.</p>
+    ${g.error?`<div class="alert"><span>${esc(g.error)}</span></div>`:''}
+    <button class="add" data-gcalact="auth">Conectar Google Agenda</button>
+    <p class="pcap">O Google vai pedir autorização. Como o app é só seu, aparece "app não verificado": toque em Avançado › Ir para One Life.</p></section>`;
+  return `<section><h2 class="label">Google Agenda <span class="r"><button class="add sm" data-gcalact="sync">Sincronizar agora</button></span></h2>
+    <p class="meta" style="white-space:normal;margin:0 0 10px">Conectado${g.email?' como <b>'+esc(g.email)+'</b>':''} · última sincronização ${ago}${g.n!=null?' · '+g.n+' eventos':''}</p>
+    <h4 class="gch4">Agendas que aparecem no One Life</h4>
+    <ul class="rows gcals">${cals.map(c=>`<li class="row" data-gcalsel="${esc(c.id)}" role="checkbox" aria-checked="${gcalOn(c.id)}" tabindex="0"><span class="gcbox${gcalOn(c.id)?' on':''}" style="--gc:${c.color}"></span><span class="txt">${esc(c.name)}${c.primary?' <span class="meta">· principal</span>':''}</span></li>`).join('')}</ul>
+    <div class="btns" style="justify-content:flex-start;margin-top:10px"><button class="add sm" data-gcalact="disconnect">Desconectar</button></div></section>`; }
 const ajustesView = () => {
   const on = !!(SB && SESSION);
   const st = {ok:'Sincronizado',busy:'Sincronizando…',err:'Com problema · tentando de novo',off:'Desligada'}[syncState]||'—';
@@ -1481,10 +1518,11 @@ const ajustesView = () => {
         <h2 class="label">Versão do app</h2>
         <p class="meta" style="margin:0 0 18px">${APP_VERSION} · se algo novo não aparecer, feche o app por completo e abra de novo</p>
       </section>
+      ${gcalSection()}
       <section>
         <h2 class="label">Próximas integrações</h2>
         <ul class="rows">
-          <li class="row"><span class="txt">Google Agenda (duas vias)</span><span class="meta">próxima etapa</span></li>
+          <li class="row"><span class="txt">Google Agenda: tarefas com pessoas → Google</span><span class="meta">fase 3</span></li>
           <li class="row"><span class="txt">Calendário da Apple</span><span class="meta">via conta Google</span></li>
           <li class="row"><span class="txt">Lembretes da Apple</span><span class="meta">via app Atalhos</span></li>
         </ul>
@@ -4148,6 +4186,9 @@ function render(){
     const s=get('s')||get('u')||get('x'); history.replaceState(null,'',location.pathname+location.search+'#jardim'); h='jardim'; GD.tab='notas';
     if(s.trim()){ gdQueue(s, get('t')); if(SYNC_READY) setTimeout(gdFlush,0); else setTimeout(()=>toast('Guardando no Jardim assim que sincronizar…'),60); } }
   if(/^jardim-/.test(h) || h==='area-self-jardim'){ GD.tab = h==='area-self-jardim' ? 'notas' : h.slice(7); history.replaceState(null,'',location.pathname+location.search+'#jardim'); h='jardim'; }
+  if(/^ajustes\?gcal=/.test(h)){ const st=decodeURIComponent(h.split('gcal=')[1]||''); history.replaceState(null,'',location.pathname+location.search+'#ajustes'); h='ajustes';
+    setTimeout(()=>toast({ok:'Google Agenda conectado · buscando seus eventos', cancelado:'Conexão cancelada', expirado:'O link expirou. Tente conectar de novo.', 'sem-refresh':'O Google não liberou acesso contínuo. Remova o One Life em myaccount.google.com/permissions e conecte de novo.'}[st]||'Não consegui conectar ao Google. Tente de novo.'), 80);
+    if(st==='ok') setTimeout(()=>{ if(typeof pull==='function') pull(); }, 1500); }
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
@@ -4174,9 +4215,8 @@ document.addEventListener('click', e => {
   const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
   const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
-  if(t.closest('[data-gconn]')){ Object.assign(S.gcal,{connected:true,last:new Date().toTimeString().slice(0,5)}); save(); render(); toast('Google Agenda conectado · eventos de exemplo importados'); return; }
-  if(t.closest('[data-gdisc]')){ S.gcal.connected=false; save(); render(); return; }
-  if(t.closest('[data-gsync]')){ S.gcal.last=new Date().toTimeString().slice(0,5); save(); render(); toast('Sincronizado com o Google Agenda'); return; }
+  const gca = t.closest('[data-gcalact]'); if(gca){ gcalAction(gca.dataset.gcalact, gca); return; }
+  const gcs = t.closest('[data-gcalsel]'); if(gcs){ const id=gcs.dataset.gcalsel; S.gcal=S.gcal||{}; const cur=(GS().calendars||[]).filter(c=>gcalOn(c.id)).map(c=>c.id); S.gcal.sel = cur.includes(id) ? cur.filter(x=>x!==id) : cur.concat(id); save(); render(); return; }
   const gv = t.closest('[data-gev]'); if(gv){ evDetail(gv.dataset.gev); return; }
   const af = t.closest('[data-affirm]'); if(af){ openModal(affirmForm(af.dataset.affirm)); return; }
   const et = t.closest('[data-edittask]'); if(et){ openModal(taskForm('edit:'+et.dataset.edittask)); return; }
@@ -4386,7 +4426,7 @@ document.addEventListener('submit', async e => {
   const cover = (f.id==='f-goal'||f.id==='f-proj') ? await readCover(document.getElementById('fx-cover')) : null;
   const rmCover = (document.getElementById('fx-rm')||{}).checked;
   const curl = ((document.getElementById('fx-coverurl')||{}).value||'').trim(), coverU = cover || (/^https?:\/\//i.test(curl) ? curl : null);
-  if(f.id==='f-ev2task'){ const e=S.gevents.find(x=>x.id===v('fe-id')); S.tasks.push({id:nid(),t:e.t,link:v('fe-link'),date:e.date,time:e.time,slot:'',rec:'',status:'todo'}); S.gevents=S.gevents.filter(x=>x!==e); toast('Tarefa criada a partir do evento'); }
+  if(f.id==='f-ev2task'){ const e=S.gevents.find(x=>x.id===v('fe-id')); S.tasks.push({id:nid(),t:e.t,link:v('fe-link'),date:e.date,time:e.time,slot:'',rec:'',status:'todo'}); S.gcal=S.gcal||{}; S.gcal.hidden=(S.gcal.hidden||[]).concat(e.id).slice(-300); toast('Tarefa criada a partir do evento'); }
   if(f.id==='f-affirm'){ S.affirm = S.affirm||{}; const k=v('fa-wk'), a=v('fa-txt').trim(); if(a) S.affirm[k]=a; else delete S.affirm[k]; }
   if(f.id==='f-task'){
     const r = readRule(), ex = S.tasks.find(x=>x.id===v('ft-id'));
@@ -4890,6 +4930,7 @@ async function startSession(session){
   try {
     if(SY.uid!==session.user.id) await initialSync();
     else { await pull(); ensureFuture(); if(SY.dirty.length) push(); }
+    setTimeout(gcalAuto, 2000);
     subscribe();
   } catch(e){ console.warn(e); setSync('err','Sem conexão · usando os dados do aparelho'); }
   SYNC_READY = true; gdFlush();
@@ -4925,7 +4966,7 @@ async function boot(){
   await startSession(session);
 }
 let SWREG = null;
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ tick(); pull(); push(); if(SWREG) SWREG.update().catch(()=>{}); } });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ tick(); pull(); push(); setTimeout(gcalAuto, 1500); if(SWREG) SWREG.update().catch(()=>{}); } });
 addEventListener('online', ()=>{ pull(); push(); });
 setInterval(()=>{ if(document.visibilityState==='visible'){ tick(); pull(); } }, 60000);
 boot();
