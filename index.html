@@ -323,6 +323,11 @@ section{min-width:0}
 .gcar-dots button.on{width:28px;background:var(--accent)}
 @media (max-width:640px){.gcar{flex-basis:72vw;height:360px}.gcar-track{padding:10px 14vw 14px}}
 @media (prefers-reduced-motion:reduce){.gcar{transition:none}}
+.adrwrap{position:relative;display:block}
+.adrlist{position:absolute;left:0;right:0;top:100%;z-index:5;list-style:none;margin:4px 0 0;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.14);text-transform:none;letter-spacing:0}
+.adrlist li{padding:9px 10px;font-size:13px;color:var(--fg);border-radius:7px;cursor:pointer;line-height:1.35}
+.adrlist li:hover{background:var(--soft)}.adrlist li.none{color:var(--muted);cursor:default}
+#adr-msg.vok,.vok{color:var(--good)}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1118,7 +1123,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v48 · 13/12/2026';
+const APP_VERSION = 'v49 · 14/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2010,8 +2015,8 @@ V.areaBody = id => {
       ${hs.length?`<section><h2 class="label">Rotina da área</h2><ul class="tl">${hs.map(h=>habBlock(h)).join('')}</ul></section>`:''}
       <section><h2 class="label">Tarefas da área</h2>${tlist(byO(direct),'link:a:'+id,{date:1,link:false})}</section>
       <section><h2 class="label">Contatos importantes <span class="r"><button class="add sm" data-xedit="contact|${id}:new">+ Contato</button></span></h2>
-        <ul class="rows">${a.contacts.map(([n,tel,mail,addr],i)=>`<li class="row ctc"><div class="txt"><b>${esc(n)}</b>
-          <span class="clinks">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">📞 ${esc(tel)}</a>`:''}${mail?`<a href="mailto:${esc(mail)}">✉️ ${esc(mail)}</a>`:''}${addr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>`:''}</span></div>
+        <ul class="rows">${a.contacts.map(([n,tel,mail,addr,geo],i)=>`<li class="row ctc"><div class="txt"><b>${esc(n)}</b>
+          <span class="clinks">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">📞 ${esc(tel)}</a>`:''}${mail?`<a href="mailto:${esc(mail)}">✉️ ${esc(mail)}</a>`:''}${addr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}${geo&&geo.pid?'&query_place_id='+encodeURIComponent(geo.pid):''}" target="_blank" rel="noopener">📍 ${esc(addr)}${geo?' <span class="vok" title="Validado pelo Google Maps">✓</span>':''}</a><a href="${geo?`https://waze.com/ul?ll=${geo.lat},${geo.lng}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(addr)}&navigate=yes`}" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span></div>
           <button class="hedit" data-xedit="contact|${id}:${i}" aria-label="Editar contato ${esc(n)}">✎</button></li>`).join('')||`<li class="empty clk" data-xedit="contact|${id}:new" role="button" tabindex="0">Nenhum contato ainda · toque para adicionar</li>`}</ul></section>
     </div>
   </div>${id==='fin'?fwishView():''}`;
@@ -4011,10 +4016,36 @@ function contactForm(key){
     <label>Nome<input id="fc-n" required value="${esc(c[0]||'')}" placeholder="Ex.: Dra. Ana · nutricionista"></label>
     <div class="two"><label>Telefone<input id="fc-t" type="tel" value="${esc(c[1]||'')}" placeholder="(19) 99999-9999"></label>
       <label>E-mail<input id="fc-e" type="email" value="${esc(c[2]||'')}" placeholder="nome@email.com"></label></div>
-    <label>Endereço<input id="fc-a" value="${esc(c[3]||'')}" placeholder="Rua, número, bairro, cidade"></label>
-    <p class="pcap">O endereço abre no Google Maps. Com o sync do Google Agenda, ele vai como local do evento.</p>
+    <label>Endereço<span class="adrwrap"><input id="fc-a" value="${esc(c[3]||'')}" placeholder="Comece a digitar: rua, número, cidade" autocomplete="off"><ul id="adr-list" class="adrlist" role="listbox" hidden></ul></span></label>
+    <input type="hidden" id="fc-geo" value="${esc(c[4]?JSON.stringify(c[4]):'')}">
+    <p class="pcap" id="adr-msg">${c[4]?'✓ Endereço validado pelo Google Maps':'Escolha uma das sugestões para validar o endereço pelo Google Maps.'}</p>
     <div class="btns">${i!=='new'?`<button type="button" class="ghost" data-xdel="contact|${key}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
+/* endereço: sugestões do Google Maps (Places API New). Carrega só quando o formulário de contato é usado. */
+let GMAPS = null; const ADR = {tok:null, t:null, sugs:[], seq:0};
+function gmapsLoad(){ if(GMAPS) return GMAPS; const k = CFG.mapsKey; if(!k) return Promise.reject(new Error('Chave do Google Maps não configurada'));
+  GMAPS = new Promise((res,rej)=>{ window.__gmapsReady = ()=>res(); const s=document.createElement('script');
+    s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&v=weekly&loading=async&language=pt-BR&region=BR&callback=__gmapsReady'; s.async=true;
+    s.onerror=()=>{ GMAPS=null; rej(new Error('O Google Maps não carregou')); }; document.head.appendChild(s); });
+  return GMAPS; }
+function adrMsg(t, ok){ const m=$('#adr-msg'); if(m){ m.textContent=t; m.classList.toggle('vok', !!ok); } }
+function adrInput(inp){
+  const geo=$('#fc-geo'); if(geo && geo.value){ try{ if(JSON.parse(geo.value).fmt!==inp.value.trim()){ geo.value=''; adrMsg('Escolha uma das sugestões para validar o endereço pelo Google Maps.'); } }catch(_){ geo.value=''; } }
+  clearTimeout(ADR.t); const q=inp.value.trim(), list=$('#adr-list'); if(q.length<4){ if(list) list.hidden=true; return; }
+  ADR.t = setTimeout(async()=>{ const my=++ADR.seq;
+    try { await gmapsLoad(); const {AutocompleteSuggestion, AutocompleteSessionToken} = await google.maps.importLibrary('places');
+      ADR.tok = ADR.tok || new AutocompleteSessionToken();
+      const {suggestions} = await AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q, sessionToken:ADR.tok, includedRegionCodes:['br'], language:'pt-BR'});
+      if(my!==ADR.seq) return; ADR.sugs = (suggestions||[]).filter(s=>s.placePrediction).slice(0,5); const l=$('#adr-list'); if(!l) return;
+      l.innerHTML = ADR.sugs.map((s,i)=>`<li role="option" data-adr="${i}" tabindex="-1">📍 ${esc(s.placePrediction.text.toString())}</li>`).join('') || '<li class="none">Nenhum endereço encontrado</li>'; l.hidden=false;
+    } catch(e){ adrMsg((e&&e.message)||'Não consegui buscar o endereço agora. Você pode salvar como texto.'); } }, 350);
+}
+async function adrPick(i){ const s=ADR.sugs[+i]; if(!s) return; const l=$('#adr-list'); if(l) l.hidden=true;
+  try { const place = s.placePrediction.toPlace(); await place.fetchFields({fields:['formattedAddress','location']});
+    const fmt = (place.formattedAddress||s.placePrediction.text.toString()).replace(/, Brasil$/,''), inp=$('#fc-a'); if(inp) inp.value=fmt;
+    $('#fc-geo').value = JSON.stringify({fmt, lat:+place.location.lat().toFixed(6), lng:+place.location.lng().toFixed(6), pid:place.id});
+    ADR.tok = null; adrMsg('✓ Endereço validado pelo Google Maps', true);
+  } catch(e){ adrMsg('Não consegui validar este endereço. Tente outra sugestão.'); } }
 function fichaForm(i){
   const f = i==='new' ? {n:'',days:[],ex:[]} : S.fichas[+i];
   return `<h2 id="mtitle">${i==='new'?'Nova ficha':'Editar ficha'}</h2><form class="form" id="f-ficha"><input type="hidden" id="ff-i" value="${i}">
@@ -4232,6 +4263,7 @@ document.addEventListener('click', e => {
   const bpd = t.closest('[data-bodypdf]'); if(bpd){ openBodyPdf(bpd.dataset.bodypdf); return; }
   const fwp = t.closest('[data-fwp]'); if(fwp){ const [id,k]=fwp.dataset.fwp.split('|'); if(id==='new'){ toast('Escreva o item primeiro'); return; } const x=fwData().items.find(y=>y.id===id); if(x){ x.prio = x.prio===k?'':k; save(); render(); } return; }
   const fwd = t.closest('[data-fwdel]'); if(fwd){ const f=fwData(), x=f.items.find(y=>y.id===fwd.dataset.fwdel); if(x && confirm('Excluir "'+x.t+'" da wishlist?')){ f.items=f.items.filter(y=>y!==x); save(); render(); } return; }
+  const adp = t.closest('[data-adr]'); if(adp){ adrPick(adp.dataset.adr); return; }
   const c2 = t.closest('[data-cltab2]'); if(c2){ const up=c2.dataset.cltab2==='up'; document.querySelectorAll('[data-cltab2]').forEach(b=>b.setAttribute('aria-pressed', String(b===c2))); $('.cl-link').hidden=up; $('.cl-up').hidden=!up; return; }
   const gcb = t.closest('[data-gcar]'); if(gcb){ const tr=document.querySelector('.gcar-track'); if(tr){ const on=tr.querySelector('.gcar.on')||tr.querySelector('.gcar[data-set="1"]'), nx = on && (+gcb.dataset.gcar>0 ? on.nextElementSibling : on.previousElementSibling);
     if(nx) tr.scrollTo({left:nx.offsetLeft - (tr.clientWidth-nx.offsetWidth)/2, behavior:'smooth'}); } return; }
@@ -4340,7 +4372,7 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-ms'){ const p=G(v('fms-id'))||PR(v('fms-id')); const cl=n=>[...f.querySelectorAll(`[name="${n}"]`)].map(x=>x.value.trim()); const q=cl('ms-q'), tt=cl('ms-t'), c=cl('ms-c');
     p.ms = tt.map((t,i)=>[q[i]||'Q1',t,c[i]]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0])); }
   if(f.id==='f-loop'){ const p=PR(v('fl-id')); const l=[v('fl-a').trim(),v('fl-b').trim(),v('fl-c').trim()]; p.loop = l.some(Boolean) ? l : null; }
-  if(f.id==='f-contact'){ const [aid,i]=v('fc-k').split(':'), a=A(aid), c=[v('fc-n').trim(),v('fc-t').trim(),v('fc-e').trim(),v('fc-a').trim()]; if(i==='new') a.contacts.push(c); else a.contacts[+i]=c; }
+  if(f.id==='f-contact'){ const [aid,i]=v('fc-k').split(':'), a=A(aid), c=[v('fc-n').trim(),v('fc-t').trim(),v('fc-e').trim(),v('fc-a').trim()]; try{ const g=JSON.parse(v('fc-geo')||'null'); if(g && g.fmt===c[3]) c.push(g); }catch(_){} if(i==='new') a.contacts.push(c); else a.contacts[+i]=c; }
   if(f.id==='f-note'){ const [k,key]=v('fn-k').split('|'); const st=k==='w'?S.wnotes:S.mnotes; const t=v('fn-t').trim(); if(t) st[key]=t; else delete st[key]; }
   if(f.id==='f-wprio'){ S.weekPrio[v('fw-k')] = [0,1,2].map(i=>v('fwp-'+i).trim()).filter(Boolean); }
   if(f.id==='f-record'){ const r=[v('fr2-n'),v('fr2-v')]; if(v('fr2-i')==='new') S.records.push(r); else S.records[+v('fr2-i')]=r; }
@@ -4465,6 +4497,7 @@ const onFormChange = e => {
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
   if(id==='cl-url'){ coverPreview(); return; }
+  if(id==='fc-a' && e.type==='input'){ adrInput(e.target); return; }
   if(e.target.dataset && e.target.dataset.gdq){ GD.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('gdq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.gdcq){ const q=nrm(e.target.value.trim()); document.querySelectorAll('[data-gdcpick]').forEach(li=>{ li.hidden = !!q && !li.dataset.hay.includes(q); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdtipo){ GD.tipo=e.target.value; render(); return; }
