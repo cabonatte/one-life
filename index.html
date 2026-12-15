@@ -334,6 +334,10 @@ section{min-width:0}
 .gcals .row{cursor:pointer;gap:10px}
 .gcbox{width:16px;height:16px;border-radius:4px;border:2px solid var(--gc);flex:none;display:grid;place-items:center}
 .gcbox.on{background:var(--gc)}.gcbox.on::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-2px}
+.wsel{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:2px 0}
+.wsel summary{cursor:pointer;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--fg)}
+.wsel .wlist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:220px;overflow:auto}
+.wsel .wlist .inl{font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg)}
 .rm{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .rmg{display:grid;grid-template-columns:minmax(150px,210px) repeat(12,minmax(62px,1fr));min-width:920px;row-gap:5px;padding:0 10px 12px 0;position:relative}
 .rm-l{position:sticky;left:0;z-index:3;background:var(--bg);grid-column:1;padding:0 10px 0 12px;min-width:0}
@@ -1129,7 +1133,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v50 · 14/12/2026';
+const APP_VERSION = 'v51 · 15/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1202,8 +1206,18 @@ function crumbs(c){
   if(c.p) parts.push(`<a href="#projeto-${c.p.id}">${esc(c.p.short)}</a>`);
   return `<div class="crumbs">${parts.join('<span>›</span>')}</div>`;
 }
+/* pessoas: contatos das áreas (campo Com:) — tarefas com alguém vão para o Google Agenda */
+const allContacts = () => S.areas.flatMap(a=>(a.contacts||[]).map(c=>({n:c[0], a:a.id, an:a.n}))).filter(c=>c.n);
+const withNames = t => (t.with||[]).map(p=>p.n).join(', ');
+function withField(ed){ const sel=(ed&&ed.with)||[], cs=allContacts(), has=c=>sel.some(p=>p.n===c.n && (p.a||'')===c.a), custom=sel.filter(p=>!p.a).map(p=>p.n).join(', ');
+  return `<details class="wsel"${sel.length?' open':''}><summary>👥 Com: <b>${sel.length?esc(withNames({with:sel})):'ninguém'}</b> <small class="meta">· com alguém, vai para o seu Google Agenda</small></summary>
+    <div class="wlist">${cs.map(c=>`<label class="inl"><input type="checkbox" name="ft-with" value="${esc(c.a+'|'+c.n)}"${has(c)?' checked':''}> ${esc(c.n)} <span class="meta">· ${esc(c.an)}</span></label>`).join('')||'<p class="meta" style="white-space:normal">Cadastre contatos importantes nas áreas para escolher aqui.</p>'}
+    <label>Outras pessoas (separe por vírgula)<input id="ft-wother" value="${esc(custom)}" placeholder="Ex.: amigas do pilates"></label></div></details>`; }
+function readWith(f){ const a=[...f.querySelectorAll('input[name="ft-with"]:checked')].map(x=>{ const i=x.value.indexOf('|'); return {a:x.value.slice(0,i), n:x.value.slice(i+1)}; });
+  ((document.getElementById('ft-wother')||{}).value||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(n=>a.push({n})); return a.length ? a : undefined; }
+let GPUSH; function gcalSoon(){ if(!GS().connected) return; clearTimeout(GPUSH); GPUSH = setTimeout(()=>gcalCall('sync').then(()=>pull()).catch(()=>{}), 6000); }
 function trow(t,o={}){
-  const when = [o.date&&t.date?fmt(t.date):'', t.time].filter(Boolean).join(' · ');
+  const when = [o.date&&t.date?fmt(t.date):'', t.time, t.with&&t.with.length?'👥 '+withNames(t):''].filter(Boolean).join(' · ');
   const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : '';
   return `<li class="row st-${t.status} sl-${t.slot||'bonus'}" data-tid="${t.id}"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
     ${href?`<a class="txt" href="${href}">${esc(t.t)} <span class="pill run">Abrir</span></a>`:`<span class="txt" data-tedit="${t.id}" role="button" tabindex="0" title="Toque para editar · dois toques para detalhes">${(t.prio||t.wprio)&&!o.noStar?`<span class="star" title="${t.wprio?'Prioridade da semana':'Prioridade do mês'}">★</span> `:''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}${t.ody?' <span class="pill plan" title="Veio do Odyssey Planning">odyssey</span>':''}</span>`}
@@ -1431,7 +1445,7 @@ const GS = () => S.gcalstat || {};
 const gcalCal = id => (GS().calendars||[]).find(c=>c.id===id) || {name:'Google', color:'#8a8a8a'};
 function gcalOn(id){ const sel = (S.gcal||{}).sel; if(Array.isArray(sel)) return sel.includes(id); const c=(GS().calendars||[]).find(x=>x.id===id); return c ? c.def : true; }
 const dayEvents = d => GS().connected ? (S.gevents||[]).filter(e=>e.date===d && gcalOn(e.cal) && !((S.gcal||{}).hidden||[]).includes(e.id)) : [];
-const syncsOut = t => false; /* Fase 3: só tarefas com pessoas vão para o Google */
+const syncsOut = t => !!(GS().connected && t.with && t.with.length && t.date && t.status!=='cancel'); /* só tarefas com pessoas vão para o Google */
 const evTime = e => e.time ? e.time+(e.end?'–'+e.end:'') : 'dia todo';
 const evRow = e => { const c=gcalCal(e.cal); return `<li class="row gev"><span class="gdotc" style="background:${c.color}" aria-hidden="true"></span><button class="txt" data-gev="${esc(e.id)}">${esc(e.t)}${e.loc?' <span class="meta">📍</span>':''}</button><span class="meta">${evTime(e)}</span><span class="ltag">${esc(c.name)}</span></li>`; };
 function evDetail(id){
@@ -3966,6 +3980,7 @@ function taskForm(ctx){
     <div class="two"><label>Data (início)<input id="ft-date" type="date" value="${date}"></label><label>Horário<input id="ft-time" value="${esc(ed?ed.time:'')}" placeholder="Ex.: 7h30"></label></div>
     <label>Parte do dia<select id="ft-slot"><option value="">Bônus</option>${Object.entries(SLOTS).filter(([k])=>k!=='bonus').map(([k,l])=>opt(k,l,slot)).join('')}</select></label>
     ${ed?subsBlock(ed):''}
+    ${withField(ed)}
     ${recurBlock(r)}
     ${ed&&ed.series?`<div class="scope"><label class="inl"><input type="radio" name="ft-scope" value="one" checked> Só esta ocorrência</label><label class="inl"><input type="radio" name="ft-scope" value="future"> Esta e as próximas</label><label class="inl"><input type="radio" name="ft-scope" value="all"> Todas (anteriores também)</label></div>`:''}
     <div class="btns">${ed?`<button type="button" class="ghost" data-delask="${ed.id}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">${ed?'Salvar':'Adicionar'}</button></div></form>`;
@@ -4171,7 +4186,7 @@ function taskDetail(id){
   openModal(`${crumbs(c)}<h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(t.t)}</h2>
     <dl class="facts"><dt>Data</dt><dd>${t.date?fmt(t.date)+'/'+t.date.slice(0,4):'Sem data'}${t.time?' · '+esc(t.time):''}</dd>
     ${t.rec?`<dt>Repete</dt><dd>${esc(t.rec)}</dd>`:''}${t.slot?`<dt>Parte do dia</dt><dd>${SLOTS[t.slot]}</dd>`:''}
-    ${syncsOut(t)?`<dt>Google</dt><dd><span class="gicon">G</span> No Google Agenda · calendário “${esc(GC().cal)}”</dd>`:''}</dl>
+    ${t.with&&t.with.length?`<dt>Com</dt><dd>👥 ${esc(withNames(t))}</dd>`:''}${syncsOut(t)?`<dt>Google</dt><dd><span class="gicon">G</span> Na sua agenda principal · só bloqueia o horário, sem convite</dd>`:''}</dl>
     <div class="statusbar" role="group" aria-label="Status">${Object.entries(TSTATUS).map(([k,l])=>`<button data-setst="${k}" data-id="${t.id}" aria-pressed="${t.status===k}">${l}</button>`).join('')}</div>
     ${subsBlock(t)}
     <div class="btns"><button class="ghost" data-delask="${t.id}">Excluir</button><button class="ghost" data-edittask="${t.id}">Editar</button><button class="primary" data-close>Fechar</button></div>`);
@@ -4433,13 +4448,14 @@ document.addEventListener('submit', async e => {
     const pchk = (document.getElementById('ft-prio')||{}).checked;
     const pmonth = v('ft-date') ? v('ft-date').slice(0,7) : v('ft-pmv');
     const wchk = (document.getElementById('ft-wprio')||{}).checked;
-    const base = {t:v('ft-t'),link:v('ft-link'),time:v('ft-time'),slot:v('ft-slot'),prio:pchk?pmonth:undefined,wprio:wchk?(v('ft-date')?wkKey(v('ft-date')):v('ft-wkv')):undefined};
+    const base = {t:v('ft-t'),link:v('ft-link'),time:v('ft-time'),slot:v('ft-slot'),prio:pchk?pmonth:undefined,wprio:wchk?(v('ft-date')?wkKey(v('ft-date')):v('ft-wkv')):undefined,with:readWith(f)};
+    if(base.with || (ex && ex.with)) gcalSoon();
     const scope = (document.querySelector('input[name="ft-scope"]:checked')||{}).value || 'one';
     const date = v('ft-date') || null;
     if(ex && ex.series && scope==='all'){
       const ser = ex.series, ruleChanged = JSON.stringify(r)!==JSON.stringify(ex.recur);
-      S.tasks.filter(x=>x.series===ser).forEach(x=>Object.assign(x,{t:base.t,link:base.link,time:base.time,slot:base.slot}));
-      if(ruleChanged){ S.tasks = S.tasks.filter(x=>!(x.series===ser && (x.date||'')>=TODAY && x.status!=='done')); if(r.freq!=='none') genSeries(r, TODAY, {t:base.t,link:base.link,time:base.time,slot:base.slot}, {series:ser}); }
+      S.tasks.filter(x=>x.series===ser).forEach(x=>Object.assign(x,{t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with}));
+      if(ruleChanged){ S.tasks = S.tasks.filter(x=>!(x.series===ser && (x.date||'')>=TODAY && x.status!=='done')); if(r.freq!=='none') genSeries(r, TODAY, {t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with}, {series:ser}); }
     } else if(ex && ex.series && scope==='future'){
       const from = ex.date || TODAY;
       S.tasks = S.tasks.filter(x=>!(x.series===ex.series && (x.date||'')>=from && x.status!=='done'));
