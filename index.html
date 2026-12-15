@@ -1133,7 +1133,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v51 · 15/12/2026';
+const APP_VERSION = 'v52 · 15/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1212,7 +1212,14 @@ const withNames = t => (t.with||[]).map(p=>p.n).join(', ');
 function withField(ed){ const sel=(ed&&ed.with)||[], cs=allContacts(), has=c=>sel.some(p=>p.n===c.n && (p.a||'')===c.a), custom=sel.filter(p=>!p.a).map(p=>p.n).join(', ');
   return `<details class="wsel"${sel.length?' open':''}><summary>👥 Com: <b>${sel.length?esc(withNames({with:sel})):'ninguém'}</b> <small class="meta">· com alguém, vai para o seu Google Agenda</small></summary>
     <div class="wlist">${cs.map(c=>`<label class="inl"><input type="checkbox" name="ft-with" value="${esc(c.a+'|'+c.n)}"${has(c)?' checked':''}> ${esc(c.n)} <span class="meta">· ${esc(c.an)}</span></label>`).join('')||'<p class="meta" style="white-space:normal">Cadastre contatos importantes nas áreas para escolher aqui.</p>'}
-    <label>Outras pessoas (separe por vírgula)<input id="ft-wother" value="${esc(custom)}" placeholder="Ex.: amigas do pilates"></label></div></details>`; }
+    <label>Outras pessoas (separe por vírgula)<input id="ft-wother" value="${esc(custom)}" placeholder="Ex.: amigas do pilates"></label>
+    <label>Local (opcional)<span class="adrwrap"><input id="ft-loc" data-adrin="1" data-geo="ft-locgeo" data-msg="ft-locmsg" value="${esc((ed&&ed.loc)||'')}" placeholder="Restaurante, endereço…" autocomplete="off"><ul class="adrlist" role="listbox" hidden></ul></span></label>
+    <input type="hidden" id="ft-locgeo" value="${esc(ed&&ed.locGeo?JSON.stringify(ed.locGeo):'')}">
+    <p class="pcap" id="ft-locmsg">${ed&&ed.locGeo?'✓ Endereço validado pelo Google Maps':'Se ficar vazio, usa o endereço da pessoa (se ela tiver). Vai como local do evento no Google.'}</p></div></details>`; }
+function readLoc(){ const loc=((document.getElementById('ft-loc')||{}).value||'').trim(); let geo; try{ const g=JSON.parse((document.getElementById('ft-locgeo')||{}).value||'null'); if(g && g.fmt===loc) geo=g; }catch(_){} return {loc:loc||undefined, locGeo:geo}; }
+const contactOf = p => { const a=A(p.a); const c=a&&(a.contacts||[]).find(c=>c[0]===p.n); return c ? {addr:c[3]||'', geo:c[4]} : null; };
+const taskLoc = t => t.loc ? {addr:t.loc, geo:t.locGeo} : ((t.with||[]).map(contactOf).find(c=>c&&c.addr) || null);
+const mapsBtns = (addr, geo) => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}${geo&&geo.pid?'&query_place_id='+encodeURIComponent(geo.pid):''}" target="_blank" rel="noopener">📍 ${esc(addr)}</a> · <a href="${geo?`https://waze.com/ul?ll=${geo.lat},${geo.lng}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(addr)}&navigate=yes`}" target="_blank" rel="noopener">🚗 Waze</a>`;
 function readWith(f){ const a=[...f.querySelectorAll('input[name="ft-with"]:checked')].map(x=>{ const i=x.value.indexOf('|'); return {a:x.value.slice(0,i), n:x.value.slice(i+1)}; });
   ((document.getElementById('ft-wother')||{}).value||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(n=>a.push({n})); return a.length ? a : undefined; }
 let GPUSH; function gcalSoon(){ if(!GS().connected) return; clearTimeout(GPUSH); GPUSH = setTimeout(()=>gcalCall('sync').then(()=>pull()).catch(()=>{}), 6000); }
@@ -4069,7 +4076,7 @@ function contactForm(key){
     <label>Nome<input id="fc-n" required value="${esc(c[0]||'')}" placeholder="Ex.: Dra. Ana · nutricionista"></label>
     <div class="two"><label>Telefone<input id="fc-t" type="tel" value="${esc(c[1]||'')}" placeholder="(19) 99999-9999"></label>
       <label>E-mail<input id="fc-e" type="email" value="${esc(c[2]||'')}" placeholder="nome@email.com"></label></div>
-    <label>Endereço<span class="adrwrap"><input id="fc-a" value="${esc(c[3]||'')}" placeholder="Comece a digitar: rua, número, cidade" autocomplete="off"><ul id="adr-list" class="adrlist" role="listbox" hidden></ul></span></label>
+    <label>Endereço<span class="adrwrap"><input id="fc-a" data-adrin="1" data-geo="fc-geo" data-msg="adr-msg" value="${esc(c[3]||'')}" placeholder="Comece a digitar: rua, número, cidade" autocomplete="off"><ul class="adrlist" role="listbox" hidden></ul></span></label>
     <input type="hidden" id="fc-geo" value="${esc(c[4]?JSON.stringify(c[4]):'')}">
     <p class="pcap" id="adr-msg">${c[4]?'✓ Endereço validado pelo Google Maps':'Escolha uma das sugestões para validar o endereço pelo Google Maps.'}</p>
     <div class="btns">${i!=='new'?`<button type="button" class="ghost" data-xdel="contact|${key}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
@@ -4081,22 +4088,22 @@ function gmapsLoad(){ if(GMAPS) return GMAPS; const k = CFG.mapsKey; if(!k) retu
     s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&v=weekly&loading=async&language=pt-BR&region=BR&callback=__gmapsReady'; s.async=true;
     s.onerror=()=>{ GMAPS=null; rej(new Error('O Google Maps não carregou')); }; document.head.appendChild(s); });
   return GMAPS; }
-function adrMsg(t, ok){ const m=$('#adr-msg'); if(m){ m.textContent=t; m.classList.toggle('vok', !!ok); } }
+function adrMsg(t, ok){ const m=ADR.inp && document.getElementById(ADR.inp.dataset.msg); if(m){ m.textContent=t; m.classList.toggle('vok', !!ok); } }
 function adrInput(inp){
-  const geo=$('#fc-geo'); if(geo && geo.value){ try{ if(JSON.parse(geo.value).fmt!==inp.value.trim()){ geo.value=''; adrMsg('Escolha uma das sugestões para validar o endereço pelo Google Maps.'); } }catch(_){ geo.value=''; } }
-  clearTimeout(ADR.t); const q=inp.value.trim(), list=$('#adr-list'); if(q.length<4){ if(list) list.hidden=true; return; }
+  ADR.inp = inp; const geo=document.getElementById(inp.dataset.geo); if(geo && geo.value){ try{ if(JSON.parse(geo.value).fmt!==inp.value.trim()){ geo.value=''; adrMsg('Escolha uma das sugestões para validar o endereço pelo Google Maps.'); } }catch(_){ geo.value=''; } }
+  clearTimeout(ADR.t); const q=inp.value.trim(), list=inp.parentElement.querySelector('.adrlist'); if(q.length<4){ if(list) list.hidden=true; return; }
   ADR.t = setTimeout(async()=>{ const my=++ADR.seq;
     try { await gmapsLoad(); const {AutocompleteSuggestion, AutocompleteSessionToken} = await google.maps.importLibrary('places');
       ADR.tok = ADR.tok || new AutocompleteSessionToken();
       const {suggestions} = await AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q, sessionToken:ADR.tok, includedRegionCodes:['br'], language:'pt-BR'});
-      if(my!==ADR.seq) return; ADR.sugs = (suggestions||[]).filter(s=>s.placePrediction).slice(0,5); const l=$('#adr-list'); if(!l) return;
+      if(my!==ADR.seq) return; ADR.sugs = (suggestions||[]).filter(s=>s.placePrediction).slice(0,5); const l=inp.parentElement.querySelector('.adrlist'); if(!l) return;
       l.innerHTML = ADR.sugs.map((s,i)=>`<li role="option" data-adr="${i}" tabindex="-1">📍 ${esc(s.placePrediction.text.toString())}</li>`).join('') || '<li class="none">Nenhum endereço encontrado</li>'; l.hidden=false;
     } catch(e){ adrMsg((e&&e.message)||'Não consegui buscar o endereço agora. Você pode salvar como texto.'); } }, 350);
 }
-async function adrPick(i){ const s=ADR.sugs[+i]; if(!s) return; const l=$('#adr-list'); if(l) l.hidden=true;
+async function adrPick(i){ const s=ADR.sugs[+i], inp=ADR.inp; if(!s || !inp) return; const l=inp.parentElement.querySelector('.adrlist'); if(l) l.hidden=true;
   try { const place = s.placePrediction.toPlace(); await place.fetchFields({fields:['formattedAddress','location']});
-    const fmt = (place.formattedAddress||s.placePrediction.text.toString()).replace(/, Brasil$/,''), inp=$('#fc-a'); if(inp) inp.value=fmt;
-    $('#fc-geo').value = JSON.stringify({fmt, lat:+place.location.lat().toFixed(6), lng:+place.location.lng().toFixed(6), pid:place.id});
+    const fmt = (place.formattedAddress||s.placePrediction.text.toString()).replace(/, Brasil$/,''); inp.value=fmt;
+    document.getElementById(inp.dataset.geo).value = JSON.stringify({fmt, lat:+place.location.lat().toFixed(6), lng:+place.location.lng().toFixed(6), pid:place.id});
     ADR.tok = null; adrMsg('✓ Endereço validado pelo Google Maps', true);
   } catch(e){ adrMsg('Não consegui validar este endereço. Tente outra sugestão.'); } }
 function fichaForm(i){
@@ -4186,7 +4193,7 @@ function taskDetail(id){
   openModal(`${crumbs(c)}<h2 id="mtitle" style="text-transform:none;letter-spacing:0;font-size:17px;font-weight:400">${esc(t.t)}</h2>
     <dl class="facts"><dt>Data</dt><dd>${t.date?fmt(t.date)+'/'+t.date.slice(0,4):'Sem data'}${t.time?' · '+esc(t.time):''}</dd>
     ${t.rec?`<dt>Repete</dt><dd>${esc(t.rec)}</dd>`:''}${t.slot?`<dt>Parte do dia</dt><dd>${SLOTS[t.slot]}</dd>`:''}
-    ${t.with&&t.with.length?`<dt>Com</dt><dd>👥 ${esc(withNames(t))}</dd>`:''}${syncsOut(t)?`<dt>Google</dt><dd><span class="gicon">G</span> Na sua agenda principal · só bloqueia o horário, sem convite</dd>`:''}</dl>
+    ${t.with&&t.with.length?`<dt>Com</dt><dd>👥 ${esc(withNames(t))}</dd>`:''}${(l=>l?`<dt>Local</dt><dd>${mapsBtns(l.addr,l.geo)}</dd>`:'')(taskLoc(t))}${syncsOut(t)?`<dt>Google</dt><dd><span class="gicon">G</span> Na sua agenda principal · só bloqueia o horário, sem convite</dd>`:''}</dl>
     <div class="statusbar" role="group" aria-label="Status">${Object.entries(TSTATUS).map(([k,l])=>`<button data-setst="${k}" data-id="${t.id}" aria-pressed="${t.status===k}">${l}</button>`).join('')}</div>
     ${subsBlock(t)}
     <div class="btns"><button class="ghost" data-delask="${t.id}">Excluir</button><button class="ghost" data-edittask="${t.id}">Editar</button><button class="primary" data-close>Fechar</button></div>`);
@@ -4448,14 +4455,15 @@ document.addEventListener('submit', async e => {
     const pchk = (document.getElementById('ft-prio')||{}).checked;
     const pmonth = v('ft-date') ? v('ft-date').slice(0,7) : v('ft-pmv');
     const wchk = (document.getElementById('ft-wprio')||{}).checked;
-    const base = {t:v('ft-t'),link:v('ft-link'),time:v('ft-time'),slot:v('ft-slot'),prio:pchk?pmonth:undefined,wprio:wchk?(v('ft-date')?wkKey(v('ft-date')):v('ft-wkv')):undefined,with:readWith(f)};
+    const base = {t:v('ft-t'),link:v('ft-link'),time:v('ft-time'),slot:v('ft-slot'),prio:pchk?pmonth:undefined,wprio:wchk?(v('ft-date')?wkKey(v('ft-date')):v('ft-wkv')):undefined,with:readWith(f),...readLoc()};
+    if(!base.with){ base.loc=undefined; base.locGeo=undefined; }
     if(base.with || (ex && ex.with)) gcalSoon();
     const scope = (document.querySelector('input[name="ft-scope"]:checked')||{}).value || 'one';
     const date = v('ft-date') || null;
     if(ex && ex.series && scope==='all'){
       const ser = ex.series, ruleChanged = JSON.stringify(r)!==JSON.stringify(ex.recur);
-      S.tasks.filter(x=>x.series===ser).forEach(x=>Object.assign(x,{t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with}));
-      if(ruleChanged){ S.tasks = S.tasks.filter(x=>!(x.series===ser && (x.date||'')>=TODAY && x.status!=='done')); if(r.freq!=='none') genSeries(r, TODAY, {t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with}, {series:ser}); }
+      S.tasks.filter(x=>x.series===ser).forEach(x=>Object.assign(x,{t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with,loc:base.loc,locGeo:base.locGeo}));
+      if(ruleChanged){ S.tasks = S.tasks.filter(x=>!(x.series===ser && (x.date||'')>=TODAY && x.status!=='done')); if(r.freq!=='none') genSeries(r, TODAY, {t:base.t,link:base.link,time:base.time,slot:base.slot,with:base.with,loc:base.loc,locGeo:base.locGeo}, {series:ser}); }
     } else if(ex && ex.series && scope==='future'){
       const from = ex.date || TODAY;
       S.tasks = S.tasks.filter(x=>!(x.series===ex.series && (x.date||'')>=from && x.status!=='done'));
@@ -4553,7 +4561,7 @@ const onFormChange = e => {
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
   if(id==='cl-url'){ coverPreview(); return; }
-  if(id==='fc-a' && e.type==='input'){ adrInput(e.target); return; }
+  if(e.type==='input' && e.target.dataset && e.target.dataset.adrin){ adrInput(e.target); return; }
   if(e.target.dataset && e.target.dataset.gdq){ GD.q=e.target.value; const pos=e.target.selectionStart; render(); const el=document.getElementById('gdq'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(_){} } return; }
   if(e.target.dataset && e.target.dataset.gdcq){ const q=nrm(e.target.value.trim()); document.querySelectorAll('[data-gdcpick]').forEach(li=>{ li.hidden = !!q && !li.dataset.hay.includes(q); }); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdtipo){ GD.tipo=e.target.value; render(); return; }
