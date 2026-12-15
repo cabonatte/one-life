@@ -194,7 +194,8 @@ section{min-width:0}
 .arow .n{font-size:13px}
 .arow small{grid-column:2/-1;font-size:11px;color:var(--muted)}
 .arow:hover .n{color:var(--accent)}
-.astrip{display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 18px;padding:2px 0;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tabs+.astrip{margin-top:-12px}
+.astrip{display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:0 0 22px;padding:2px 0;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .astrip::-webkit-scrollbar{display:none}
 .astrip a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;flex:none}
 .astrip a i{width:6px;height:6px;border-radius:50%;background:var(--cc)}
@@ -1145,7 +1146,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v55 · 15/12/2026';
+const APP_VERSION = 'v56 · 15/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1752,8 +1753,8 @@ V.metas = () => {
     <div><h1>Metas &amp; Áreas</h1><div class="sub">${YR} · ${S.goals.length} metas · ${S.projects.length} projetos</div></div>
     <div class="actions">${filterBar()}${addBtn('goal','','Meta')}${addBtn('project','','Projeto')}</div>
   </div>
-  ${areaStrip()}
   ${metasTabs('')}
+  ${areaStrip()}
   <div class="vbwrap solo">
     <section class="gcarsec"><h2 class="label">Por área da vida <span class="r"><small>metas por ★ e data</small><span class="gcar-nav"><button type="button" data-gcar="-1" aria-label="Meta anterior">‹</button><button type="button" data-gcar="1" aria-label="Próxima meta">›</button></span></span></h2>
       ${byA}</section>
