@@ -194,18 +194,13 @@ section{min-width:0}
 .arow .n{font-size:13px}
 .arow small{grid-column:2/-1;font-size:11px;color:var(--muted)}
 .arow:hover .n{color:var(--accent)}
-.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:6px}
-.acard{position:relative;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px 20px;background:var(--bg);overflow:hidden;transition:border-color .2s,box-shadow .2s}
-.acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
-.acard:hover{border-color:var(--cc);box-shadow:0 6px 20px -14px var(--cc)}
-.acard .ah{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.acard .ah b{font-size:15px;font-weight:600}
-.acard .dots{font-size:10px;letter-spacing:1px;color:var(--cc)}
-.acard .meta{font-size:11px}
-.acard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
-.acard li{display:flex;justify-content:space-between;gap:10px;font-size:12px}
-.acard li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acard li em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.astrip{display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 18px;padding:2px 0;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.astrip::-webkit-scrollbar{display:none}
+.astrip a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;flex:none}
+.astrip a i{width:6px;height:6px;border-radius:50%;background:var(--cc)}
+.astrip a em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.7}
+.astrip a:hover,.astrip a:focus-visible{color:var(--fg)}
+.astrip a:hover em{opacity:1}
 
 /* goals */
 .seg{display:flex;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
@@ -1117,7 +1112,7 @@ code.url{display:block;margin-top:4px;padding:6px 8px;background:var(--soft);bor
   <main id="view"></main>
 </div>
 <div id="drawer" class="drawer" hidden><div class="dshade" data-drawer="close"></div><div class="dpanel" role="navigation" aria-label="Menu"><div class="dhead"><span class="brand">ONE LIFE</span><button class="x" data-drawer="close" aria-label="Fechar menu">×</button></div>
-    <ul class="dlist"><li><a href="#painel" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a></li><li><a href="#areas" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8"/></svg><span>Áreas da vida</span></a></li><li><a href="#metas" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Metas</span></a></li><li><a href="#habitos" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Hábitos</span></a></li><li><a href="#area-health" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Health</span></a></li><li><a href="#jardim" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z"/></svg><span>Jardim digital</span></a></li><li><a href="#closet" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.5L3.5 15a1.5 1.5 0 0 0 1 2.7h15a1.5 1.5 0 0 0 1-2.7L12 8.5"/></svg><span>Closet</span></a></li><li><a href="#area-self-leitura" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Livros & séries</span></a></li><li class="dsep" aria-hidden="true"></li><li><a href="#ajustes" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Ajustes</span></a></li></ul></div></div>
+    <ul class="dlist"><li><a href="#painel" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a></li><li><a href="#metas" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Metas &amp; Áreas</span></a></li><li><a href="#habitos" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Hábitos</span></a></li><li><a href="#area-health" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Health</span></a></li><li><a href="#jardim" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z"/></svg><span>Jardim digital</span></a></li><li><a href="#closet" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.5L3.5 15a1.5 1.5 0 0 0 1 2.7h15a1.5 1.5 0 0 0 1-2.7L12 8.5"/></svg><span>Closet</span></a></li><li><a href="#area-self-leitura" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Livros & séries</span></a></li><li class="dsep" aria-hidden="true"></li><li><a href="#ajustes" data-drawer="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Ajustes</span></a></li></ul></div></div>
 <div id="login" class="login" hidden></div>
 <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div id="mbody"></div></div></div>
 
@@ -1145,7 +1140,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v53 · 15/12/2026';
+const APP_VERSION = 'v54 · 15/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1732,9 +1727,10 @@ V.metas = () => {
   const byA = goalCarousel();
   return `
   <div class="head">
-    <div><h1>Painel de metas</h1><div class="sub">${YR} · ${S.goals.length} metas · ${S.projects.length} projetos</div></div>
+    <div><h1>Metas &amp; Áreas</h1><div class="sub">${YR} · ${S.goals.length} metas · ${S.projects.length} projetos</div></div>
     <div class="actions">${filterBar()}${addBtn('goal','','Meta')}${addBtn('project','','Projeto')}</div>
   </div>
+  ${areaStrip()}
   ${metasTabs('')}
   <div class="vbwrap solo">
     <section class="gcarsec"><h2 class="label">Por área da vida <span class="r"><small>metas por ★ e data</small><span class="gcar-nav"><button type="button" data-gcar="-1" aria-label="Meta anterior">‹</button><button type="button" data-gcar="1" aria-label="Próxima meta">›</button></span></span></h2>
@@ -1777,6 +1773,8 @@ const byDateStatus = (x,z) => (x.start||'').localeCompare(z.start||'') || (STO[x
 /* carrossel de metas com capa (segue o filtro de status) */
 function gcarNext(g){ const ms=g.ms||[]; if(!ms.length) return ''; const yr=+String(g.start||TODAY).slice(0,4), q = yr===YR ? 'Q'+CUR_Q : 'Q1';
   const m = ms.find(x=>msQ(x[0])===q && x[2]!=='ok') || ms.find(x=>x[2]!=='ok' && msQ(x[0])>=q) || ms.find(x=>x[2]!=='ok'); return m ? msQ(m[0])+' · '+m[1] : ''; }
+const areaStrip = () => `<nav class="astrip" aria-label="Áreas da vida">${S.areas.map(a=>{ const act=areaGoals(a.id).filter(g=>g.s!=='done'), p=act.length?Math.round(act.reduce((s,g)=>s+g.p,0)/act.length):0;
+  return `<a href="#area-${a.id}" style="--cc:${col(a.id)}" title="Abrir ${esc(a.n)}"><i></i>${esc(a.n)} <em>${p}%</em></a>`; }).join('')}</nav>`;
 function goalCarousel(){
   const all = S.goals.slice().sort(byStars), gs = all.filter(g=>vis(g.s));
   const loop = gs.length>1, card = (g,i,set) => { const a=A(g.a)||{}, sub = gcarNext(g) || g.meta || '';
@@ -1910,7 +1908,7 @@ V['metas-roda'] = () => {
   const ranked = S.areas.slice().sort((x,y)=>(w.scores[x.id]||0)-(w.scores[y.id]||0));
   const task = S.tasks.find(t=>t.wheel===qk);
   return `
-  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Roda da vida · revisão no início de cada trimestre</div></div>
+  <div class="head"><div><h1>Metas &amp; Áreas</h1><div class="sub">Roda da vida · revisão no início de cada trimestre</div></div>
     <div class="actions"><select data-wsel="1" aria-label="Trimestre">${qs.map(q=>opt(q,qLabel(q)+(q===cur?' (atual)':''),qk)).join('')}</select></div></div>
   ${metasTabs('roda')}
   <div class="wheelwrap">
@@ -1967,7 +1965,7 @@ V['metas-odyssey'] = () => {
   const od = odyData(), empty = !od.plans.some(p=>p.title);
   const dn = od.tests.filter(mvpDone).length, all = od.tests.length, canAI = !all || dn===all;
   return `
-  <div class="head"><div><h1>Painel de metas</h1><div class="sub">Odyssey Planning</div></div>
+  <div class="head"><div><h1>Metas &amp; Áreas</h1><div class="sub">Odyssey Planning</div></div>
     <div class="actions"><button class="add" data-ody="meta">Editar análise</button></div></div>
   ${metasTabs('odyssey')}
   ${empty?`<div class="alert" style="margin-bottom:18px"><span>Já fez o exercício? Importe o arquivo da sua análise (<b>.json</b>) para ver tudo aqui sem refazer.</span><label class="add" style="cursor:pointer;flex:none">Importar análise<input type="file" accept="application/json,.json" data-restore="1" hidden></label></div>`:''}
@@ -2060,7 +2058,7 @@ V.area = full => {
   const tabs = AREA_TABS[id] ? `<div class="tabs">${AREA_TABS[id].map(([k,l])=>`<a href="#area-${id}${k?'-'+k:''}"${k===tab?' aria-current="page"':''}>${l}</a>`).join('')}</div>` : '';
   const act = {treinos:addBtn('workout','','Registrar treino'),evolucao:addBtn('body','','Registrar medidas'),cardapio:addBtn('recipe','','Receita'),
     viagens:addBtn('project','goal:7|travel:1','Viagem'),leitura:addBtn('book','','Livro')+addBtn('serie','','Série/filme')}[tab];
-  const headA = `<div class="crumbs"><a href="#areas">Áreas da vida</a></div>
+  const headA = `<div class="crumbs"><a href="#metas">Metas &amp; Áreas</a></div>
   <div class="head">
     <div><div class="titlerow"><span class="adot" style="background:${col(id)};width:10px;height:10px"></span><h1>${esc(a.n)}</h1></div>
       <div class="sub">Nota da última revisão · <span class="dots">${dots(a.r)}</span> · <button class="add sm" data-xedit="area|${id}">Editar área</button></div></div>
@@ -2179,19 +2177,6 @@ V.projeto = id => {
   </div>`;
 };
 
-V.areas = () => {
-  const card = a => { const gs=areaGoals(a.id), act=gs.filter(g=>g.s!=='done'), p=act.length?Math.round(act.reduce((s,g)=>s+g.p,0)/act.length):0;
-    const np=gs.reduce((s,g)=>s+goalProjects(g.id).filter(x=>x.s!=='done').length,0);
-    const top=[...act].sort(byStars).slice(0,3);
-    return `<a class="acard" href="#area-${a.id}" style="--cc:${col(a.id)}">
-      <div class="ah"><b>${esc(a.n)}</b><span class="dots" title="Roda da vida: ${a.r||0}/5">${dots(a.r||0)}</span></div>
-      ${pbar(p)}
-      <span class="meta">${act.length} meta${act.length===1?'':'s'} ativa${act.length===1?'':'s'} · ${np} projeto${np===1?'':'s'}${gs.length>act.length?` · ${gs.length-act.length} concluída${gs.length-act.length===1?'':'s'}`:''}</span>
-      ${top.length?`<ul>${top.map(g=>`<li><span>${esc(g.n)}</span><em>${g.p}%</em></li>`).join('')}</ul>`:'<span class="meta">Nenhuma meta ativa</span>'}
-    </a>`; };
-  return `<div class="head"><div><h1>Áreas da vida</h1><div class="sub">Roda da vida · metas · projetos</div></div></div>
-  <div class="agrid">${S.areas.map(card).join('')}</div>`;
-};
 V.habitos = () => {
   const hours = []; for(let i=5;i<=24;i++) hours.push(String(i).padStart(2,'0'));
   const wd = S.hday ?? pd(TODAY).getDay(), dayDate = addDays(monday(TODAY), (wd+6)%7);
@@ -4237,9 +4222,10 @@ function render(){
     setTimeout(()=>toast({ok:'Google Agenda conectado · buscando seus eventos', cancelado:'Conexão cancelada', expirado:'O link expirou. Tente conectar de novo.', 'sem-refresh':'O Google não liberou acesso contínuo. Remova o One Life em myaccount.google.com/permissions e conecte de novo.'}[st]||'Não consegui conectar ao Google. Tente de novo.'), 80);
     if(st==='ok') setTimeout(()=>{ if(typeof pull==='function') pull(); }, 1500); }
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
+  if(h==='areas'){ history.replaceState(null,'',location.pathname+location.search+'#metas'); h='metas'; }
   let html, tab = h;
   const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
-  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):m[1]==='area'&&m[2].split('-')[0]==='health'?'area-health':m[1]==='area'?'areas':m[1]==='revisao'?'mes':'metas'; }
+  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):m[1]==='area'&&m[2].split('-')[0]==='health'?'area-health':m[1]==='revisao'?'mes':'metas'; }
   else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; if(h.startsWith('metas')) tab='metas'; }
   $('#view').innerHTML = html;
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
