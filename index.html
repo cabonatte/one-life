@@ -838,6 +838,14 @@ button.subtog i{font-style:normal;font-size:9px;display:inline-block;transition:
 button.subtog.on i{transform:rotate(180deg)}button.subtog:hover,button.subtog.on{color:var(--fg);background:var(--line)}
 .subdrop{flex-basis:100%;list-style:none;margin:2px 0 4px;padding:0 0 0 34px}
 .subdrop li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+.subdrop .txt{flex:1;min-width:0;cursor:text;text-transform:none;letter-spacing:0}
+.subdrop .sinline{flex:1;min-width:0;font-size:13px;padding:2px 0}
+.subdrop .sub-q{flex:1;min-width:0;padding:2px 0;border:0;background:transparent;color:var(--fg);outline:none;font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+.subdrop .sub-q::placeholder{color:var(--muted);opacity:.7}
+.subdrop .snew .check.ghost{transform:scale(.8);border-style:dashed;opacity:.6}
+button.subtog.sub0{opacity:0;transition:opacity .15s}
+.row:hover button.subtog.sub0,.row:focus-within button.subtog.sub0,button.subtog.sub0.on{opacity:1}
+@media (hover:none){button.subtog.sub0{opacity:.45}}
 .subdrop .check{transform:scale(.8)}.row.st-done .subdrop li:not(.st-done) .check{background:none;border-color:var(--muted)}.row.st-done .subdrop li:not(.st-done) .check::after{transform:rotate(-45deg) scale(0)}.subdrop .st-done span{text-decoration:line-through;color:var(--muted)}
 .subs .rows>.row:first-child{border-top:0}
 .row.sub{min-height:34px;padding:4px 0;font-size:13px}
@@ -1146,7 +1154,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v56 · 15/12/2026';
+const APP_VERSION = 'v57 · 22/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1257,13 +1265,13 @@ function trow(t,o={}){
   const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : '';
   return `<li class="row st-${t.status} sl-${t.slot||'bonus'}" data-tid="${t.id}"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
     ${href?`<a class="txt" href="${href}">${esc(t.t)} <span class="pill run">Abrir</span></a>`:`<span class="txt" data-tedit="${t.id}" role="button" tabindex="0" title="Toque para editar · dois toques para detalhes">${(t.prio||t.wprio)&&!o.noStar?`<span class="star" title="${t.wprio?'Prioridade da semana':'Prioridade do mês'}">★</span> `:''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}${t.ody?' <span class="pill plan" title="Veio do Odyssey Planning">odyssey</span>':''}</span>`}
-    ${t.subs&&t.subs.length?`<button type="button" class="meta subtog${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Ver subtarefas">☑ ${t.subs.filter(s=>s.done).length}/${t.subs.length} <i>▾</i></button>`:''}${when?`<span class="meta">${when}</span>`:''}${o.link===false?'':ltag(t.link)}${subDrop(t)}</li>`;
+    ${t.subs&&t.subs.length?`<button type="button" class="meta subtog${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Ver subtarefas">☑ ${t.subs.filter(s=>s.done).length}/${t.subs.length} <i>▾</i></button>`:href?'':`<button type="button" class="meta subtog sub0${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Adicionar subtarefas" aria-label="Adicionar subtarefas">☑ +</button>`}${when?`<span class="meta">${when}</span>`:''}${o.link===false?'':ltag(t.link)}${subDrop(t)}</li>`;
 }
 /* subtarefas em dropdown direto na lista (toque no ☑ n/n) */
 const SUBOPEN = new Set();
 function subDrop(t){
-  if(!SUBOPEN.has(t.id) || !t.subs || !t.subs.length) return '';
-  return `<ul class="subdrop">${t.subs.map((s,i)=>`<li class="${s.done?'st-done':''}"><button type="button" class="check" data-subchk="${t.id}|${i}" aria-label="Marcar ${esc(s.t)}"></button><span>${esc(s.t)}</span></li>`).join('')}</ul>`;
+  if(!SUBOPEN.has(t.id)) return '';
+  return `<ul class="subdrop">${(t.subs||[]).map((s,i)=>`<li class="${s.done?'st-done':''}"><button type="button" class="check" data-subchk="${t.id}|${i}" aria-label="Marcar ${esc(s.t)}"></button><span class="txt" data-sedit="${t.id}|${i}" role="button" tabindex="0" title="Toque para editar">${esc(s.t)}</span></li>`).join('')}<li class="snew"><span class="check ghost" aria-hidden="true"></span><input class="sub-q" data-tid="${t.id}" placeholder="Nova subtarefa" aria-label="Nova subtarefa" enterkeyhint="next" autocomplete="off"></li></ul>`;
 }
 /* lista de tarefas: arrastar para ordenar + linha vazia no fim para escrever uma nova */
 const byO = ts => ts.slice().sort((a,b)=>(a.o??1e9)-(b.o??1e9));
@@ -1593,6 +1601,13 @@ function affirmForm(k){
 }
 
 /* subtasks: simple checklist, shown only when opening/editing a task */
+let SUBNEXT=null;
+function subFocus(){ const n=SUBNEXT; SUBNEXT=null; if(!n) return; const t=S.tasks.find(x=>x.id===n.tid); if(!t) return;
+  const sp=document.querySelector(`.subdrop [data-sedit="${n.tid}|${n.i}"]`);
+  if(sp && n.i < (t.subs||[]).length){ startSubInline(sp); return; }
+  const q=document.querySelector(`.subdrop .sub-q[data-tid="${n.tid}"]`); if(q) q.focus(); }
+function addSubQ(inp){ const v=inp.value.trim(), tid=inp.dataset.tid; if(!v) return false; const t=S.tasks.find(x=>x.id===tid); if(!t) return false;
+  (t.subs=t.subs||[]).push({t:v,done:false}); inp.value=''; SUBNEXT={tid, i:t.subs.length}; save(); render(); subFocus(); return true; }
 function subsBlock(t){
   const subs = t.subs||[]; const d = subs.filter(s=>s.done).length;
   return `<div class="subs" id="subs-${t.id}"><div class="slot" style="margin-top:0"><span>Subtarefas${subs.length?` · ${d}/${subs.length}`:''}</span></div>
@@ -4267,7 +4282,7 @@ document.addEventListener('click', e => {
   const fs = t.closest('[data-filtset]');
   if(fs){ FOPEN=[...document.querySelectorAll('.fdrop')].indexOf(fs.closest('.fdrop')); S.filter = fs.dataset.filtset==='all'?Object.keys(STATUS):['plan','pilot','run']; save(); render(); return; }
   const wdb = t.closest('[data-wd]'); if(wdb){ wdb.setAttribute('aria-pressed', wdb.getAttribute('aria-pressed')==='true'?'false':'true'); updRec(); return; }
-  const stg = t.closest('[data-subtog]'); if(stg){ const id=stg.dataset.subtog; SUBOPEN.has(id)?SUBOPEN.delete(id):SUBOPEN.add(id); render(); return; }
+  const stg = t.closest('[data-subtog]'); if(stg){ const id=stg.dataset.subtog; SUBOPEN.has(id)?SUBOPEN.delete(id):SUBOPEN.add(id); render(); if(SUBOPEN.has(id)){ const tk=S.tasks.find(x=>x.id===id); if(tk&&!(tk.subs||[]).length){ SUBNEXT={tid:id,i:0}; subFocus(); } } return; }
   const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
   const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
@@ -4316,7 +4331,7 @@ document.addEventListener('click', e => {
   const ad = t.closest('[data-add]');
   const ep = t.closest('[data-empick]'); if(ep){ const [id,e]=ep.dataset.empick.split('|'); const i=document.getElementById(id); if(i){ i.value=e; i.focus(); } return; }
   const trw = t.closest('li[data-tid]');
-  if(trw && !t.closest('.check,a,.tmore')){ const now=Date.now();
+  if(trw && !t.closest('.check,a,.tmore,.subdrop,.subtog')){ const now=Date.now();
     if(LASTTAP.id===trw.dataset.tid && now-LASTTAP.t<450){ LASTTAP={}; taskDetail(trw.dataset.tid); return; }
     LASTTAP={id:trw.dataset.tid,t:now}; }
   const ted = t.closest('[data-tedit]'); if(ted){ startInline(ted); return; }
@@ -4577,9 +4592,12 @@ document.addEventListener('keydown', e => {
     if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); quickAdd(e.target); return; }
     if(e.key==='Escape'){ e.target.value=''; e.target.blur(); return; } }
   if(e.target.classList && (e.target.classList.contains('tinline') || e.target.classList.contains('sinline'))){
-    if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); e.target.classList.contains('tinline') ? commitInline(e.target) : commitSubInline(e.target); return; }
+    if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); e.target.classList.contains('tinline') ? commitInline(e.target) : commitSubInline(e.target, true); return; }
     if(e.key==='Escape'){ e.target.dataset.done='1'; render(); return; } }
   if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tedit],[data-sedit]')){ e.preventDefault(); e.target.click(); return; }
+  if(e.target.classList && e.target.classList.contains('sub-q')){
+    if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); if(!addSubQ(e.target)) e.target.blur(); return; }
+    if(e.key==='Escape'){ e.target.value=''; e.target.blur(); return; } }
   if(e.key==='Enter' && e.target.classList && e.target.classList.contains('sub-new')){ e.preventDefault(); addSub(e.target.dataset.tid); return; }
   if(e.key==='Escape' && $('#drawer') && !$('#drawer').hidden){ closeDrawer(true); return; }
   if(e.key==='Escape' && !$('#modal').hidden) closeModal();
@@ -4679,10 +4697,12 @@ function startSubInline(span){
   const inp = document.createElement('input'); inp.className='sinline'; inp.value=t.subs[+i].t; inp.dataset.sk=span.dataset.sedit; inp.setAttribute('aria-label','Editar subtarefa'); inp.setAttribute('enterkeyhint','done');
   span.replaceWith(inp); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
 }
-function commitSubInline(inp){
+function commitSubInline(inp, next){
   if(!inp || inp.dataset.done) return; inp.dataset.done='1';
   const [tid,i] = inp.dataset.sk.split('|'), t = S.tasks.find(x=>x.id===tid), v = inp.value.trim();
+  const inList = !!inp.closest('.subdrop');
   if(t && t.subs && t.subs[+i]){ if(v) t.subs[+i].t=v; else t.subs.splice(+i,1); }
+  if(inList){ save(); render(); if(next){ SUBNEXT={tid, i: v ? +i+1 : +i}; subFocus(); } return; }
   refreshSubs(tid);
 }
 function commitAllInline(rerender){ document.querySelectorAll('.tinline').forEach(x=>commitInline(x, rerender)); }
@@ -4690,6 +4710,7 @@ document.addEventListener('focusout', e=>{
   const x = e.target;
   if(x.classList && x.classList.contains('tinline')) setTimeout(()=>{ if(!x.dataset.done && document.activeElement!==x) commitInline(x); }, 180);
   if(x.classList && x.classList.contains('sinline')) setTimeout(()=>{ if(!x.dataset.done && document.activeElement!==x) commitSubInline(x); }, 180);
+  if(x.classList && x.classList.contains('sub-q')) setTimeout(()=>{ if(x.isConnected && document.activeElement!==x && x.value.trim()){ const t=S.tasks.find(y=>y.id===x.dataset.tid); if(t){ (t.subs=t.subs||[]).push({t:x.value.trim(),done:false}); x.value=''; save(); render(); } } }, 180);
 });
 /* arrastar: mouse arrasta direto; no toque, segure ~0,35 s e arraste */
 document.addEventListener('pointerdown', e=>{
