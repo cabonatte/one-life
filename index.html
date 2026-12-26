@@ -1167,7 +1167,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v60 · 26/12/2026';
+const APP_VERSION = 'v61 · 26/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1548,7 +1548,7 @@ async function gcalAction(a, btn){
   if(btn){ btn.disabled=false; btn.textContent=btn.dataset.t||btn.textContent; } render(); }
 let GCAL_AUTO = 0;
 /* Billbot: o servidor lê o app de finanças e grava "billbot" (gasto e budget por categoria) */
-const BB_PT = {beauty:'Beleza',clothing:'Roupas',education:'Educação',gifts:'Presentes',groceries:'Mercado',health:'Saúde',housing:'Casa',insurance:'Seguros',leisure:'Lazer',lazer:'Lazer',loan:'Empréstimo',transportation:'Transporte',travel:'Viagem',food:'Alimentação',restaurants:'Restaurantes',pets:'Pets',subscriptions:'Assinaturas',other:'Outros'};
+const BB_PT = {beauty:'Beleza',clothing:'Roupas',education:'Educação',gifts:'Presentes',groceries:'Mercado',health:'Saúde',housing:'Casa','household bills':'Contas da casa','housing expenses':'Despesas da casa',insurance:'Seguros',leisure:'Lazer',lazer:'Lazer',loan:'Empréstimo',transportation:'Transporte',travel:'Viagem',food:'Alimentação',restaurants:'Restaurantes',pets:'Pets',subscriptions:'Assinaturas',other:'Outros'};
 const bbName = n => BB_PT[String(n).toLowerCase()] || n;
 function bbMonth(mo){ const m=((S.billbot||{}).months||{})[mo]; if(!m) return null; const by={};
   m.cats.forEach(c=>{ const k=bbName(c.n), x=by[k]||(by[k]={n:k,used:0,budget:null}); x.used+=c.used; if(c.budget!=null) x.budget=(x.budget||0)+c.budget; });
@@ -1633,9 +1633,9 @@ const ajustesView = () => {
       </section>
       ${gcalSection()}
       <section><h2 class="label">Widget no iPhone</h2>
-        <p class="meta" style="white-space:normal;margin:0 0 10px">Mostra as tarefas ou a rotina do dia na tela de início e na tela bloqueada, usando o app gratuito <b>Scriptable</b>.</p>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Mostra as tarefas do dia, a rotina ou o resumo dos gastos na tela de início e na tela bloqueada, usando o app gratuito <b>Scriptable</b>.</p>
         <ol class="wsteps"><li>Instale o <b>Scriptable</b> na App Store.</li><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life</b> e toque em <b>Done</b>.</li>
-        <li>Segure a tela de início › <b>+</b> › Scriptable › escolha o tamanho › <b>Adicionar</b>.</li><li>Segure o widget › <b>Editar widget</b> › Script: <b>One Life</b> › Parameter: <b>tarefas</b> ou <b>rotina</b>. Repita para ter os dois.</li>
+        <li>Segure a tela de início › <b>+</b> › Scriptable › escolha o tamanho › <b>Adicionar</b>.</li><li>Segure o widget › <b>Editar widget</b> › Script: <b>One Life</b> › Parameter: <b>tarefas</b>, <b>rotina</b> ou <b>gastos</b>. Repita para ter mais de um.</li>
         <li>Tela bloqueada: segure › Personalizar › Tela bloqueada › adicione o Scriptable e faça o mesmo.</li></ol>
         <div class="btnrow"><button class="add" data-wdg="copy">Copiar script</button><button class="add sm" data-wdg="rotate">Gerar nova chave</button></div>
         <p class="pcap">O script leva uma chave só de leitura. Se alguém tiver acesso a ela, gere uma nova (o widget antigo para de funcionar e você copia o script de novo).</p></section>
