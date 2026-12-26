@@ -1049,6 +1049,8 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .bbnob+.bbnext{margin-top:4px}
 .bbfoot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 0;font-size:10.5px;opacity:.8}
 .bbfoot .bberr{color:var(--accent)}
+.wsteps{margin:0 0 12px;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--fg)}.wsteps li{margin-bottom:3px}
+.btnrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bbsync{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:50%}.bbsync:hover{color:var(--accent);background:var(--track)}
 .dhealth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 @media (max-width:760px){.dhealth{grid-template-columns:minmax(0,1fr)}}
@@ -1165,7 +1167,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v59 · 26/12/2026';
+const APP_VERSION = 'v60 · 26/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1191,7 +1193,15 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch(e){ S = seed(); }
 let saveHook = null;
 const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Armazenamento do aparelho cheio'); } };
-const save = () => { saveLocal(); if(saveHook) saveHook(); };
+let WSNAP='';
+function wSnap(){ try{
+  const days={}; for(let i=0;i<3;i++){ const D=addDays(TODAY,i);
+    const ts=dayTasks(D).filter(t=>t.status!=='cancel'), tasks=[];
+    Object.keys(SLOTS).forEach(k=>byO(ts.filter(t=>(t.slot||'bonus')===k)).forEach(t=>tasks.push({t:t.t,time:/^\d{1,2}$/.test(String(t.time||'').trim())?String(t.time).trim()+'h':(t.time||''),done:t.status==='done',star:!!(t.prio||t.wprio)})));
+    const rot=S.habits.filter(h=>SCH(h,D)&&!isWater(h)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>({t:h.n,time:htime(h,D),done:!!(S.hlog||{})[h.id+'|'+D]}));
+    days[D]={tasks,rot,water:[waterDay(D),waterGoal()]}; }
+  const s=JSON.stringify(days); if(s!==WSNAP){ WSNAP=s; S.widget={v:1,days}; return true; } }catch(e){} return false; }
+const save = () => { wSnap(); saveLocal(); if(saveHook) saveHook(); };
 
 /* ---------- lookups ---------- */
 const $ = s => document.querySelector(s);
@@ -1548,7 +1558,18 @@ async function bbSync(manual){ if(!SB || !SESSION || BB_BUSY) return; BB_BUSY=tr
   try{ const {data,error}=await SB.functions.invoke('billbot',{body:{action:'sync'}}); if(error) throw error; if(data&&data.error) throw new Error(data.error); await pull(); if(manual) toast('Finanças atualizadas'); }
   catch(e){ if(manual) toast('Não consegui atualizar: '+String(e.message||e).slice(0,80)); } finally{ BB_BUSY=false; } }
 function bbAuto(){ const b=S.billbot; if(!b || !SESSION || Date.now()-BB_AUTO<10*60e3) return; if(b.last && Date.now()-Date.parse(b.last)<60*60e3) return; BB_AUTO=Date.now(); bbSync(false); }
-function gcalAuto(){ setTimeout(bbAuto, 800); const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
+async function wdgScript(rotate){
+  if(!SB || !SESSION){ toast('Entre na sua conta do One Life'); return; }
+  if(rotate && !confirm('Gerar uma nova chave? O widget atual para de funcionar até você colar o script novo.')) return;
+  toast('Preparando o script…');
+  try{ const {data,error}=await SB.functions.invoke('widget',{body:{action:'key',rotate:!!rotate}}); if(error) throw error; if(!data||!data.key) throw new Error((data&&data.error)||'sem chave');
+    const tpl=await (await fetch('widget.js?'+Date.now(),{cache:'no-store'})).text();
+    const code=tpl.replace('__KEY__',data.key).replace('__API__',CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/widget');
+    openModal(`<h2 id="mtitle">Script do widget</h2><p class="meta" style="white-space:normal">Copie e cole num script novo do Scriptable.</p>
+      <textarea id="wdg-code" readonly rows="8" style="width:100%;font:11px ui-monospace,monospace">${esc(code)}</textarea>
+      <div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-wdgcopy>Copiar</button></div>`);
+  }catch(e){ toast('Não consegui gerar o script: '+String(e.message||e).slice(0,80)); } }
+function gcalAuto(){ setTimeout(bbAuto, 800); { const old=JSON.stringify((S.widget||{}).days||null); WSNAP=''; wSnap(); if(S.widget && JSON.stringify(S.widget.days)!==old) save(); } const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
 function gcalSection(){ const g=GS(), cals=g.calendars||[], ago = g.last ? new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
   if(!g.connected) return `<section><h2 class="label">Google Agenda</h2>
     <p class="meta" style="white-space:normal;margin:0 0 10px">Traz os eventos das suas agendas do Google para o Dia, a Semana e o Mês. Atualiza a cada 15 minutos.</p>
@@ -1611,6 +1632,13 @@ const ajustesView = () => {
         <p class="meta" style="margin:0 0 18px">${APP_VERSION} · se algo novo não aparecer, feche o app por completo e abra de novo</p>
       </section>
       ${gcalSection()}
+      <section><h2 class="label">Widget no iPhone</h2>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Mostra as tarefas ou a rotina do dia na tela de início e na tela bloqueada, usando o app gratuito <b>Scriptable</b>.</p>
+        <ol class="wsteps"><li>Instale o <b>Scriptable</b> na App Store.</li><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life</b> e toque em <b>Done</b>.</li>
+        <li>Segure a tela de início › <b>+</b> › Scriptable › escolha o tamanho › <b>Adicionar</b>.</li><li>Segure o widget › <b>Editar widget</b> › Script: <b>One Life</b> › Parameter: <b>tarefas</b> ou <b>rotina</b>. Repita para ter os dois.</li>
+        <li>Tela bloqueada: segure › Personalizar › Tela bloqueada › adicione o Scriptable e faça o mesmo.</li></ol>
+        <div class="btnrow"><button class="add" data-wdg="copy">Copiar script</button><button class="add sm" data-wdg="rotate">Gerar nova chave</button></div>
+        <p class="pcap">O script leva uma chave só de leitura. Se alguém tiver acesso a ela, gere uma nova (o widget antigo para de funcionar e você copia o script de novo).</p></section>
       <section>
         <h2 class="label">Próximas integrações</h2>
         <ul class="rows">
@@ -4320,6 +4348,9 @@ document.addEventListener('click', e => {
   const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
   const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
+  const wdg = t.closest('[data-wdg]'); if(wdg){ wdgScript(wdg.dataset.wdg==='rotate'); return; }
+  if(t.closest('[data-wdgcopy]')){ const ta=document.getElementById('wdg-code'); const done=()=>{ toast('Script copiado · cole no Scriptable'); closeModal(); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done).catch(()=>{ ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } return; }
   const gca = t.closest('[data-gcalact]'); if(gca){ gcalAction(gca.dataset.gcalact, gca); return; }
   const gcs = t.closest('[data-gcalsel]'); if(gcs){ const id=gcs.dataset.gcalsel; S.gcal=S.gcal||{}; const cur=(GS().calendars||[]).filter(c=>gcalOn(c.id)).map(c=>c.id); S.gcal.sel = cur.includes(id) ? cur.filter(x=>x!==id) : cur.concat(id); save(); render(); return; }
   const gv = t.closest('[data-gev]'); if(gv){ evDetail(gv.dataset.gev); return; }
