@@ -1,12 +1,12 @@
 // One Life · widget para o app Scriptable (iPhone)
-// No widget: segure › Editar widget › Script: One Life › Parameter: tarefas  ou  rotina
+// No widget: segure › Editar widget › Script: One Life › Parameter: tarefas, rotina ou gastos
 // Funciona nos tamanhos pequeno, médio, grande e na tela bloqueada.
 const KEY = "__KEY__";
 const API = "__API__";
 const APP = "https://cabonatte.github.io/one-life/#hoje";
 
 const param = String(args.widgetParameter || "tarefas").trim().toLowerCase();
-const VIEW = param.startsWith("r") ? "rotina" : "tarefas";
+const VIEW = param.startsWith("r") ? "rotina" : param.startsWith("g") || param.startsWith("f") ? "gastos" : "tarefas";
 const FAM = config.widgetFamily || "large";
 
 const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
@@ -19,6 +19,7 @@ const C = {
   accent: dyn("#b8706b", "#d48f89"),
   good: dyn("#7f9a86", "#98b39f"),
   water: dyn("#6b93ad", "#86aec6"),
+  warn: dyn("#c0904f", "#d6aa6c"),
 };
 
 async function load() {
@@ -34,7 +35,7 @@ async function load() {
   }
 }
 
-const TITLE = VIEW === "rotina" ? "Rotina" : "Tarefas";
+const TITLE = VIEW === "rotina" ? "Rotina" : VIEW === "gastos" ? "Gastos" : "Tarefas";
 const ordered = (d) => (d.items || []).filter((x) => !x.done).concat((d.items || []).filter((x) => x.done));
 
 function ring(done, total, size) {
@@ -82,9 +83,73 @@ function empty(w, d) {
   const t = w.addText(msg); t.font = Font.systemFont(13); t.textColor = C.muted;
 }
 
+// ---------- gastos (Billbot) ----------
+const brl = (v) => "R$ " + Math.round(v || 0).toLocaleString("pt-BR");
+const pcol = (p) => (p > 100 ? C.accent : p >= 85 ? C.warn : C.good);
+function gastos(w, d) {
+  const bp = d.bTotal ? Math.round((d.bUsed / d.bTotal) * 100) : 0, over = (d.cats || []).filter((c) => c.p > 100);
+  const mon = (d.label || "").slice(0, 3).toLowerCase();
+  if (FAM === "accessoryInline") { w.addText(d.error && !d.used ? "One Life" : brl(d.used) + (d.bTotal ? " · " + bp + "% do budget" : "")); return w; }
+  if (FAM === "accessoryCircular") {
+    w.addAccessoryWidgetBackground = true; w.backgroundImage = ring(d.bUsed || 0, d.bTotal || 0, 64);
+    const v = w.addStack(); v.layoutVertically(); v.centerAlignContent();
+    const n = v.addText(bp + "%"); n.font = Font.semiboldRoundedSystemFont(14); n.centerAlignText();
+    const l = v.addText("budget"); l.font = Font.systemFont(8); l.centerAlignText(); return w;
+  }
+  if (FAM === "accessoryRectangular") {
+    const h = w.addText("Gastos " + mon + " · " + brl(d.used)); h.font = Font.semiboldSystemFont(13); h.lineLimit = 1;
+    if (d.bTotal) { const b = w.addText("Budget " + bp + "%" + (over.length ? " · " + over.length + " estourou" : "")); b.font = Font.systemFont(12); }
+    const top = over[0] || (d.cats || [])[0]; if (top) { const t = w.addText(top.n + " " + top.p + "%"); t.font = Font.systemFont(12); t.lineLimit = 1; }
+    return w;
+  }
+  w.backgroundColor = C.bg;
+  const small = FAM === "small", large = FAM === "large" || FAM === "extraLarge";
+  w.setPadding(small ? 14 : 16, small ? 14 : 16, small ? 12 : 14, small ? 14 : 16);
+  const hd = w.addStack(); hd.layoutHorizontally(); hd.centerAlignContent();
+  const ht = hd.addText(small ? "GASTOS · " + mon.toUpperCase() : "GASTOS DE " + (d.label || "").toUpperCase()); ht.font = Font.semiboldSystemFont(small ? 10 : 11); ht.textColor = C.accent;
+  hd.addSpacer();
+  if (d.stale && !d.used) { w.addSpacer(8); const e = w.addText(d.error || "Sem dados do Billbot ainda"); e.font = Font.systemFont(12); e.textColor = C.muted; w.addSpacer(); return w; }
+  const summary = (st, bw) => {
+    st.layoutVertically();
+    const big = st.addText(brl(d.used)); big.font = Font.semiboldRoundedSystemFont(small ? 24 : large ? 30 : 26); big.textColor = C.fg; big.minimumScaleFactor = 0.6; big.lineLimit = 1;
+    const sub = st.addText("gastos no mês"); sub.font = Font.systemFont(10); sub.textColor = C.muted;
+    if (d.bTotal) {
+      st.addSpacer(small ? 8 : 10);
+      const bl = st.addText(brl(d.bUsed) + " de " + brl(d.bTotal) + " · " + bp + "%"); bl.font = Font.systemFont(10); bl.textColor = C.muted; bl.lineLimit = 1; bl.minimumScaleFactor = 0.7;
+      st.addSpacer(4); bar(st, bp / 100, bw, 7, pcol(bp));
+    }
+    st.addSpacer(small ? 8 : 6);
+    const al = st.addText(over.length ? "⚠ " + over[0].n + " " + over[0].p + "%" + (over.length > 1 ? " +" + (over.length - 1) : "") : "✓ tudo dentro do budget");
+    al.font = Font.mediumSystemFont(10); al.textColor = over.length ? C.accent : C.good; al.lineLimit = 1;
+  };
+  const catRow = (st, c, bw) => {
+    const r = st.addStack(); r.layoutVertically(); r.spacing = 3;
+    const l = r.addStack(); l.layoutHorizontally();
+    const n = l.addText(c.n); n.font = Font.mediumSystemFont(11); n.textColor = C.fg; n.lineLimit = 1;
+    l.addSpacer();
+    const p = l.addText((large ? brl(c.used) + " / " + brl(c.budget) + " · " : "") + c.p + "%"); p.font = Font.mediumMonospacedSystemFont(10); p.textColor = c.p > 100 ? C.accent : C.muted;
+    bar(r, c.p / 100, bw, 5, pcol(c.p));
+  };
+  w.addSpacer(small ? 4 : 6);
+  if (small) { summary(w.addStack(), 130); w.addSpacer(); return w; }
+  if (large) {
+    summary(w.addStack(), 300); w.addSpacer(12);
+    const box = w.addStack(); box.layoutVertically(); box.spacing = 9;
+    (d.cats || []).slice(0, 7).forEach((c) => catRow(box, c, 300));
+    if ((d.nob || []).length) { w.addSpacer(8); const nb = w.addText("Sem budget: " + d.nob.map((c) => c.n + " " + brl(c.used)).join(" · ")); nb.font = Font.systemFont(9); nb.textColor = C.muted; nb.lineLimit = 1; }
+    w.addSpacer(); return w;
+  }
+  const row2 = w.addStack(); row2.layoutHorizontally(); row2.spacing = 16;
+  const left = row2.addStack(); left.size = new Size(132, 0); summary(left, 132);
+  const right = row2.addStack(); right.layoutVertically(); right.spacing = 7;
+  (d.cats || []).slice(0, 3).forEach((c) => catRow(right, c, 150));
+  w.addSpacer(); return w;
+}
+
 async function build() {
   const d = await load();
   const w = new ListWidget(); w.url = APP; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+  if (VIEW === "gastos") { w.url = "https://cabonatte.github.io/one-life/#painel"; return gastos(w, d); }
 
   if (FAM === "accessoryInline") {
     w.addText(d.error ? "One Life" : (VIEW === "rotina" ? "◎ Rotina " : "✓ Tarefas ") + (d.done || 0) + "/" + (d.total || 0));
