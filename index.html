@@ -1039,6 +1039,12 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dcats>div,.dmac>div{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px}
 .dcats span,.dmac span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dcats small,.dmac small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bbcats .bar.nob i{opacity:.3}
+.bbcats .over small,.bbcats .over span{color:var(--accent)}.bbcats .over .bar i{background:var(--accent);opacity:1}
+.bbnext{white-space:normal;margin:10px 0 0}
+.bbfoot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 0;font-size:10.5px;opacity:.8}
+.bbfoot .bberr{color:var(--accent)}
+.bbsync{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:50%}.bbsync:hover{color:var(--accent);background:var(--track)}
 .dhealth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 @media (max-width:760px){.dhealth{grid-template-columns:minmax(0,1fr)}}
 .bms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
@@ -1154,7 +1160,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v57 · 22/12/2026';
+const APP_VERSION = 'v58 · 26/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1208,6 +1214,17 @@ const overlapsY = (p,q,y) => { const [a,b]=qRng(q,y); return p.start<=b && p.end
 function mqYear(){ if(MQY) return MQY; const has = y => S.projects.some(p=>p.start<=y+'-12-31' && p.end>=y+'-01-01'); return has(YR) || !has(YR+1) ? YR : YR+1; }
 const dayTasks = d => S.tasks.filter(t=>t.date===d).sort((x,y)=>(x.time||'99').localeCompare(y.time||'99',undefined,{numeric:true}));
 
+function bbCard(B,mo){
+  const b=S.billbot, wb=B.cats.filter(c=>c.budget), bU=wb.reduce((s,c)=>s+c.used,0), bT=wb.reduce((s,c)=>s+c.budget,0), max=Math.max(1,...B.cats.map(c=>c.used));
+  const nx=Object.entries(b.ahead||{}).slice(0,3), hm=b.last?new Date(b.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  const ld=b.last?b.last.slice(0,10):'', when=ld===TODAY?'hoje às '+hm:ld?fdate(ld)+' às '+hm:'';
+  return `<div class="dbig"><b>${brl0(B.used)}</b><span>gastos no mês</span></div>
+    ${bT?`<p class="meta" style="white-space:normal;margin:2px 0 0">Categorias com budget: ${brl0(bU)} de ${brl0(bT)}</p>`:''}
+    <div class="dcats bbcats">${B.cats.slice(0,8).map(c=>{ const over=c.budget&&c.used>c.budget;
+      return `<div class="${over?'over':''}" title="${esc(c.n)}: ${brl0(c.used)}${c.budget?' de '+brl0(c.budget):''}"><span>${esc(c.n)}</span>${c.budget?bar(c.used/c.budget*100):`<div class="bar nob"><i style="width:${c.used/max*100}%"></i></div>`}<small>${brl0(c.used)}${c.budget?' / '+brl0(c.budget):''}</small></div>`; }).join('')}</div>
+    ${nx.length?`<p class="meta bbnext">Já comprometido: ${nx.map(([m,v])=>MES[+m.slice(5)-1].slice(0,3).toLowerCase()+' '+brl0(v)).join(' · ')}</p>`:''}
+    <p class="meta bbfoot">Billbot${when?' · atualizado '+when:''}${b.error?` · <span class="bberr">${esc(b.error)}</span>`:''} <button type="button" class="bbsync" data-bbsync aria-label="Atualizar do Billbot" title="Atualizar agora">↻</button></p>`;
+}
 /* ---------- small components ---------- */
 const dots = r => '●'.repeat(r)+'<em>'+'●'.repeat(5-r)+'</em>';
 const bar = (p,exp) => `<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i>${exp!=null?`<b style="left:${Math.min(100,exp)}%"></b>`:''}</div>`;
@@ -1514,7 +1531,18 @@ async function gcalAction(a, btn){
   } catch(e){ toast(e.message||'Não consegui falar com o Google'); }
   if(btn){ btn.disabled=false; btn.textContent=btn.dataset.t||btn.textContent; } render(); }
 let GCAL_AUTO = 0;
-function gcalAuto(){ const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
+/* Billbot: o servidor lê o app de finanças e grava "billbot" (gasto e budget por categoria) */
+const BB_PT = {beauty:'Beleza',clothing:'Roupas',education:'Educação',gifts:'Presentes',groceries:'Mercado',health:'Saúde',housing:'Casa',insurance:'Seguros',leisure:'Lazer',lazer:'Lazer',loan:'Empréstimo',transportation:'Transporte',travel:'Viagem',food:'Alimentação',restaurants:'Restaurantes',pets:'Pets',subscriptions:'Assinaturas',other:'Outros'};
+const bbName = n => BB_PT[String(n).toLowerCase()] || n;
+function bbMonth(mo){ const m=((S.billbot||{}).months||{})[mo]; if(!m) return null; const by={};
+  m.cats.forEach(c=>{ const k=bbName(c.n), x=by[k]||(by[k]={n:k,used:0,budget:null}); x.used+=c.used; if(c.budget!=null) x.budget=(x.budget||0)+c.budget; });
+  return {cats:Object.values(by).sort((a,b)=>b.used-a.used || (b.budget||0)-(a.budget||0)), used:m.used}; }
+let BB_BUSY=false, BB_AUTO=0;
+async function bbSync(manual){ if(!SB || !SESSION || BB_BUSY) return; BB_BUSY=true; if(manual) toast('Atualizando do Billbot…');
+  try{ const {data,error}=await SB.functions.invoke('billbot',{body:{action:'sync'}}); if(error) throw error; if(data&&data.error) throw new Error(data.error); await pull(); if(manual) toast('Finanças atualizadas'); }
+  catch(e){ if(manual) toast('Não consegui atualizar: '+String(e.message||e).slice(0,80)); } finally{ BB_BUSY=false; } }
+function bbAuto(){ const b=S.billbot; if(!b || !SESSION || Date.now()-BB_AUTO<10*60e3) return; if(b.last && Date.now()-Date.parse(b.last)<60*60e3) return; BB_AUTO=Date.now(); bbSync(false); }
+function gcalAuto(){ setTimeout(bbAuto, 800); const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
 function gcalSection(){ const g=GS(), cals=g.calendars||[], ago = g.last ? new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
   if(!g.connected) return `<section><h2 class="label">Google Agenda</h2>
     <p class="meta" style="white-space:normal;margin:0 0 10px">Traz os eventos das suas agendas do Google para o Dia, a Semana e o Mês. Atualiza a cada 15 minutos.</p>
@@ -2737,9 +2765,9 @@ V.painel = () => {
     <ul class="rows tl-tasks" data-dnd="wprio:${wkk}" data-solo>${wpr.map(t=>trow(t,{noStar:1,date:1})).join('')||`<li class="row ed ph" data-add="task" data-ctx="wprio:${wkk}" role="button" tabindex="0">Adicionar prioridade</li>`}</ul>`;
 
   /* finanças */
-  const F = S.fin||{}, inv = finInv(), mo = TODAY.slice(0,7), M = (F.mes||{})[mo], fp = inv.p;
+  const F = S.fin||{}, inv = finInv(), mo = TODAY.slice(0,7), M = (F.mes||{})[mo], fp = inv.p, BB = bbMonth(mo);
   let finC;
-  if(!inv.meta && !M) finC = `<button class="dempty" data-xedit="fin|"><b>＋ Definir finanças</b><small>Meta de investimento e resumo de gastos do mês. Você pode preencher quando quiser.</small></button>`;
+  if(!inv.meta && !M && !BB) finC = `<button class="dempty" data-xedit="fin|"><b>＋ Definir finanças</b><small>Meta de investimento e resumo de gastos do mês. Você pode preencher quando quiser.</small></button>`;
   else {
     const left = Math.max(0,(inv.meta||0)-(inv.atual||0));
     const mLeft = inv.prazo && inv.prazo>TODAY ? Math.max(1,(+inv.prazo.slice(0,4)-YR)*12 + (+inv.prazo.slice(5,7)) - (+TODAY.slice(5,7))) : 0;
@@ -2750,7 +2778,7 @@ V.painel = () => {
         ${!eM?HID:`<div class="dbig"><b>${brl0(inv.atual)}</b><span>de ${brl0(inv.meta)}${inv.prazo?' até '+fdate(inv.prazo):''}</span></div>${bar(pctOf(inv.atual,inv.meta))}
         <p class="meta" style="white-space:normal">${pctOf(inv.atual,inv.meta)}% · faltam ${brl0(left)}${mLeft&&left?` · ~${brl0(left/mLeft)} por mês`:''}</p>`}`:''}
       <div class="slot"><span>Gastos de ${MES[+mo.slice(5)-1]} ${EYE('fgastos',eG,'gastos')}</span></div>
-      ${!eG?HID:M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
+      ${!eG?HID:BB?bbCard(BB,mo):M?`<div class="dbig"><b>${brl0(tot)}</b><span>${M.orc?`de ${brl0(M.orc)} no orçamento`:'no mês'}</span></div>${M.orc?bar(pctOf(tot,M.orc)):''}
         <div class="dcats">${cats.slice(0,6).map(([n,v])=>`<div><span>${esc(n)}</span>${bar(v/cmax*100)}<small>${brl0(v)}</small></div>`).join('')}</div>`
         :'<p class="empty">Sem resumo deste mês ainda</p>'}`;
   }
@@ -4383,6 +4411,7 @@ document.addEventListener('click', e => {
   const msq = t.closest('[data-msq]'); if(msq){ const [gid,i]=msq.dataset.msq.split('|'), g=G(gid), m=g&&g.ms&&g.ms[+i]; if(m){ m[2] = m[2]==='ok' ? '' : m[2]==='cur' ? 'ok' : 'cur'; save(); render(); } return; }
   const qth = t.closest('[data-qtheme]'); if(qth){ openModal(qthemeForm(qth.dataset.qtheme)); return; }
   const qyb = t.closest('[data-qy]'); if(qyb){ MQY = mqYear() + (+qyb.dataset.qy); render(); return; }
+  if(t.closest('[data-bbsync]')){ bbSync(true); return; }
   const rl = t.closest('[data-rollday]'); if(rl){ rollDay(rl.dataset.rollday); return; }
   const drw = t.closest('[data-drawer]'); if(drw){ const a=drw.dataset.drawer; if(a==='open'){ openDrawer(); return; } if(a==='close'){ e.preventDefault(); closeDrawer(true); return; } if(a==='go'){ closeDrawer(); if(drw.getAttribute('href')===location.hash){ e.preventDefault(); render(); } window.scrollTo(0,0); return; } }
   const gtb = t.closest('[data-gdtab]'); if(gtb){ GD.tab=gtb.dataset.gdtab; render(); return; }
