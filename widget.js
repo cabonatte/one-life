@@ -6,8 +6,8 @@ const API = "__API__";
 const APP = "https://cabonatte.github.io/one-life/#hoje";
 
 const param = String(args.widgetParameter || "tarefas").trim().toLowerCase();
-const VIEW = param.startsWith("r") ? "rotina" : param.startsWith("g") || param.startsWith("f") ? "gastos" : "tarefas";
-const FAM = config.widgetFamily || "large";
+let VIEW = param.startsWith("r") ? "rotina" : param.startsWith("g") || param.startsWith("f") ? "gastos" : "tarefas";
+let FAM = config.widgetFamily || "large";
 
 const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
 const C = {
@@ -35,7 +35,7 @@ async function load() {
   }
 }
 
-const TITLE = VIEW === "rotina" ? "Rotina" : VIEW === "gastos" ? "Gastos" : "Tarefas";
+let TITLE = VIEW === "rotina" ? "Rotina" : VIEW === "gastos" ? "Gastos" : "Tarefas";
 const ordered = (d) => (d.items || []).filter((x) => !x.done).concat((d.items || []).filter((x) => x.done));
 
 function ring(done, total, size) {
@@ -195,7 +195,23 @@ async function build() {
   return w;
 }
 
-const widget = await build();
-if (config.runsInWidget) Script.setWidget(widget);
+let SKIP = false;
+if (!config.runsInWidget) {
+  // pré-visualização dentro do Scriptable: escolha o que ver (no widget, quem escolhe é o Parameter)
+  const a = new Alert(); a.title = "One Life"; a.message = "O que você quer pré-visualizar? No widget da tela de início, escolha pelo Parameter: tarefas, rotina ou gastos.";
+  ["Tarefas", "Rotina", "Gastos"].forEach((x) => a.addAction(x)); a.addCancelAction("Cancelar");
+  const i = await a.presentSheet();
+  if (i < 0) SKIP = true;
+  else {
+    VIEW = ["tarefas", "rotina", "gastos"][i]; TITLE = ["Tarefas", "Rotina", "Gastos"][i];
+    const b = new Alert(); b.title = "Tamanho"; ["Pequeno", "Médio", "Grande"].forEach((x) => b.addAction(x));
+    const j = await b.presentSheet(); FAM = ["small", "medium", "large"][Math.max(0, j)];
+  }
+}
+const widget = SKIP ? null : await build();
+if (SKIP) { /* cancelado */ }
+else if (config.runsInWidget) Script.setWidget(widget);
+else if (FAM === "small") await widget.presentSmall();
+else if (FAM === "medium") await widget.presentMedium();
 else await widget.presentLarge();
 Script.complete();
