@@ -1167,7 +1167,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v61 · 26/12/2026';
+const APP_VERSION = 'v62 · 26/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1193,11 +1193,22 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch(e){ S = seed(); }
 let saveHook = null;
 const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Armazenamento do aparelho cheio'); } };
+/* Lembretes do iPhone: o script "One Life Sync" manda conclusões e tarefas novas para a fila "rminbox"; aqui aplicamos e guardamos até onde já lemos (rmseen) */
+let RM_BUSY=false;
+function rmApply(){ if(RM_BUSY) return; const box=S.rminbox; if(!box || !Array.isArray(box.items)) return;
+  const seen=+S.rmseen||0, its=box.items.filter(x=>x.s>seen).sort((a,b)=>a.s-b.s); if(!its.length) return;
+  RM_BUSY=true; let n=0;
+  its.forEach(x=>{
+    if(x.done){ const t=S.tasks.find(y=>y.id===x.done.id); if(t && t.status!=='cancel'){ const st=x.done.done?'done':'todo'; if(t.status!==st){ t.status=st; n++; } } }
+    if(x.add && !S.tasks.some(y=>y.id===x.add.id)){ S.tasks.push({id:x.add.id,t:x.add.t,link:'',date:x.add.date||TODAY,time:x.add.time||'',slot:'',rec:'',status:'todo',from:'lembretes'}); n++; }
+  });
+  S.rmseen=its[its.length-1].s; save(); RM_BUSY=false; render(); if(n) toast(n+(n===1?' tarefa atualizada':' tarefas atualizadas')+' pelo Lembretes');
+}
 let WSNAP='';
 function wSnap(){ try{
   const days={}; for(let i=0;i<3;i++){ const D=addDays(TODAY,i);
     const ts=dayTasks(D).filter(t=>t.status!=='cancel'), tasks=[];
-    Object.keys(SLOTS).forEach(k=>byO(ts.filter(t=>(t.slot||'bonus')===k)).forEach(t=>tasks.push({t:t.t,time:/^\d{1,2}$/.test(String(t.time||'').trim())?String(t.time).trim()+'h':(t.time||''),done:t.status==='done',star:!!(t.prio||t.wprio)})));
+    Object.keys(SLOTS).forEach(k=>byO(ts.filter(t=>(t.slot||'bonus')===k)).forEach(t=>tasks.push({id:t.id,t:t.t,time:/^\d{1,2}$/.test(String(t.time||'').trim())?String(t.time).trim()+'h':(t.time||''),done:t.status==='done',star:!!(t.prio||t.wprio)})));
     const rot=S.habits.filter(h=>SCH(h,D)&&!isWater(h)).sort((a,b)=>htime(a,D).localeCompare(htime(b,D))).map(h=>({t:h.n,time:htime(h,D),done:!!(S.hlog||{})[h.id+'|'+D]}));
     days[D]={tasks,rot,water:[waterDay(D),waterGoal()]}; }
   const s=JSON.stringify(days); if(s!==WSNAP){ WSNAP=s; S.widget={v:1,days}; return true; } }catch(e){} return false; }
@@ -1558,6 +1569,17 @@ async function bbSync(manual){ if(!SB || !SESSION || BB_BUSY) return; BB_BUSY=tr
   try{ const {data,error}=await SB.functions.invoke('billbot',{body:{action:'sync'}}); if(error) throw error; if(data&&data.error) throw new Error(data.error); await pull(); if(manual) toast('Finanças atualizadas'); }
   catch(e){ if(manual) toast('Não consegui atualizar: '+String(e.message||e).slice(0,80)); } finally{ BB_BUSY=false; } }
 function bbAuto(){ const b=S.billbot; if(!b || !SESSION || Date.now()-BB_AUTO<10*60e3) return; if(b.last && Date.now()-Date.parse(b.last)<60*60e3) return; BB_AUTO=Date.now(); bbSync(false); }
+async function rmdScript(rotate){
+  if(!SB || !SESSION){ toast('Entre na sua conta do One Life'); return; }
+  if(rotate && !confirm('Gerar uma nova chave? O One Life Sync atual para de funcionar até você colar o script novo.')) return;
+  toast('Preparando o script…');
+  try{ const {data,error}=await SB.functions.invoke('remind',{body:{action:'rkey',rotate:!!rotate}}); if(error) throw error; if(!data||!data.key) throw new Error((data&&data.error)||'sem chave');
+    const tpl=await (await fetch('remind.js?'+Date.now(),{cache:'no-store'})).text();
+    const code=tpl.replace('__KEY__',data.key).replace('__API__',CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/remind');
+    openModal(`<h2 id="mtitle">Script One Life Sync</h2><p class="meta" style="white-space:normal">Copie e cole num script novo do Scriptable chamado <b>One Life Sync</b>.</p>
+      <textarea id="wdg-code" readonly rows="8" style="width:100%;font:11px ui-monospace,monospace">${esc(code)}</textarea>
+      <div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-wdgcopy>Copiar</button></div>`);
+  }catch(e){ toast('Não consegui gerar o script: '+String(e.message||e).slice(0,80)); } }
 async function wdgScript(rotate){
   if(!SB || !SESSION){ toast('Entre na sua conta do One Life'); return; }
   if(rotate && !confirm('Gerar uma nova chave? O widget atual para de funcionar até você colar o script novo.')) return;
@@ -1569,7 +1591,7 @@ async function wdgScript(rotate){
       <textarea id="wdg-code" readonly rows="8" style="width:100%;font:11px ui-monospace,monospace">${esc(code)}</textarea>
       <div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-wdgcopy>Copiar</button></div>`);
   }catch(e){ toast('Não consegui gerar o script: '+String(e.message||e).slice(0,80)); } }
-function gcalAuto(){ setTimeout(bbAuto, 800); { const old=JSON.stringify((S.widget||{}).days||null); WSNAP=''; wSnap(); if(S.widget && JSON.stringify(S.widget.days)!==old) save(); } const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
+function gcalAuto(){ setTimeout(bbAuto, 800); rmApply(); { const old=JSON.stringify((S.widget||{}).days||null); WSNAP=''; wSnap(); if(S.widget && JSON.stringify(S.widget.days)!==old) save(); } const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
 function gcalSection(){ const g=GS(), cals=g.calendars||[], ago = g.last ? new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
   if(!g.connected) return `<section><h2 class="label">Google Agenda</h2>
     <p class="meta" style="white-space:normal;margin:0 0 10px">Traz os eventos das suas agendas do Google para o Dia, a Semana e o Mês. Atualiza a cada 15 minutos.</p>
@@ -1632,6 +1654,13 @@ const ajustesView = () => {
         <p class="meta" style="margin:0 0 18px">${APP_VERSION} · se algo novo não aparecer, feche o app por completo e abra de novo</p>
       </section>
       ${gcalSection()}
+      <section><h2 class="label">Lembretes do iPhone</h2>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">As tarefas de <b>hoje e amanhã</b> aparecem na lista <b>One Life</b> do app Lembretes. Concluir lá conclui aqui (e vice-versa), e o que você criar nessa lista, até pela Siri, vira tarefa no One Life.</p>
+        <ol class="wsteps"><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life Sync</b> e toque em <b>Done</b>. Rode uma vez tocando nele e permita o acesso aos Lembretes.</li>
+        <li>No app <b>Atalhos</b> › Automação › <b>+</b> › <b>App</b> › escolha <b>Lembretes</b> › marque <b>Foi Fechado</b> › <b>Executar Imediatamente</b> › Avançar › Nova Automação em Branco › adicione <b>Run Script</b> (Scriptable) › escolha <b>One Life Sync</b>.</li>
+        <li>Crie também automações de <b>Horário do Dia</b> (ex.: 7h, 12h e 18h) com o mesmo <b>Run Script</b>, para as tarefas novas aparecerem no Lembretes.</li></ol>
+        <div class="btnrow"><button class="add" data-rmd="copy">Copiar script</button><button class="add sm" data-rmd="rotate">Gerar nova chave</button></div>
+        <p class="pcap">Não é instantâneo: atualiza quando o script roda e quando o One Life abre. Subtarefas e mudanças de texto feitas no Lembretes não voltam para cá.</p></section>
       <section><h2 class="label">Widget no iPhone</h2>
         <p class="meta" style="white-space:normal;margin:0 0 10px">Mostra as tarefas do dia, a rotina ou o resumo dos gastos na tela de início e na tela bloqueada, usando o app gratuito <b>Scriptable</b>.</p>
         <ol class="wsteps"><li>Instale o <b>Scriptable</b> na App Store.</li><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life</b> e toque em <b>Done</b>.</li>
@@ -4348,6 +4377,7 @@ document.addEventListener('click', e => {
   const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
   const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
+  const rmd = t.closest('[data-rmd]'); if(rmd){ rmdScript(rmd.dataset.rmd==='rotate'); return; }
   const wdg = t.closest('[data-wdg]'); if(wdg){ wdgScript(wdg.dataset.wdg==='rotate'); return; }
   if(t.closest('[data-wdgcopy]')){ const ta=document.getElementById('wdg-code'); const done=()=>{ toast('Script copiado · cole no Scriptable'); closeModal(); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done).catch(()=>{ ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } return; }
@@ -5007,6 +5037,7 @@ function markDirty(){
 saveHook = markDirty;
 function applyRemote(k,val){
   if(LOCAL_KEYS.includes(k)) return;
+  if(k==='rminbox') setTimeout(rmApply, 0);
   if(k.startsWith('cover:')){ const [,col,id]=k.split(':'); const o=(S[col]||[]).find(x=>x.id===id);
     if(o){ if(val) o.cover=val; else delete o.cover; } else if(val) PENDING_COVERS[k]=val; return; }
   if(['goals','projects','closet'].includes(k)){
