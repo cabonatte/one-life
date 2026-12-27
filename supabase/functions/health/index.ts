@@ -1,0 +1,84 @@
+// One Life · dados do app Saúde do iPhone, enviados por um Atalho (sem IA)
+// POST ?k=<hkey> {d?, kcal, p, c, g, fib, passos, ativa, sono, treino, exercicio} → fila "hinbox"; o app aplica e substitui o dia
+// GET  ?k=<hkey>                    → teste rápido da chave
+// POST {action:"hkey", rotate?}     → (logada) devolve/gera a chave
+// A chave só consegue gravar esses números; não lê nada.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
+const sp = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const kvGet = async (uid: string, key: string) => (await admin.from("onelife_kv").select("value").eq("user_id", uid).eq("key", key).maybeSingle()).data?.value ?? null;
+
+// número vindo do Atalhos: 1234 · "1234" · "1.234,5" · "12,5 g" · lista (soma)
+function num(x: unknown): number | null {
+  if (Array.isArray(x)) { const v = x.map(num).filter((n) => n != null) as number[]; return v.length ? v.reduce((a, b) => a + b, 0) : null; }
+  if (typeof x === "number") return isFinite(x) && x >= 0 ? x : null;
+  let s = String(x ?? "").trim().replace(/[^\d.,]/g, ""); if (!s) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  else if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const v = parseFloat(s); return isFinite(v) && v >= 0 ? v : null;
+}
+const r1 = (v: number) => Math.round(v * 10) / 10;
+// duração: segundos (>1000) · minutos (>24) · horas
+const hours = (v: number) => v > 1000 ? v / 3600 : v > 24 ? v / 60 : v;
+const mins = (v: number) => v > 600 ? v / 60 : v;
+
+function parse(b: any) {
+  const v: Record<string, number | string> = {};
+  for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
+  const so = num(b.sono); if (so != null) v.sono = r1(Math.min(16, hours(so)));
+  const tr = num(b.treino); if (tr != null) v.treino = Math.round(Math.min(600, mins(tr)));
+  const ex = num(b.exercicio); if (ex != null) v.exercicio = Math.round(Math.min(600, mins(ex)));
+  const tp = String(b.tipo ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60); if (tp) v.tipo = tp;
+  return v;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const u = new URL(req.url), k = u.searchParams.get("k") ?? "";
+
+  if (k) {
+    if (!/^olh_[0-9a-f]{48}$/.test(k)) return json({ error: "Chave inválida. Copie o link de novo em Ajustes." }, 401);
+    const { data: wk } = await admin.from("widget_keys").select("user_id").eq("hkey", k).maybeSingle();
+    if (!wk) return json({ error: "Chave inválida. Copie o link de novo em Ajustes." }, 401);
+    const uid = wk.user_id;
+    if (req.method === "GET") return json({ ok: true, hoje: sp() });
+    if (req.method !== "POST") return json({ error: "método inválido" }, 405);
+    let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
+    if (!b || typeof b !== "object") b = {};
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(String(b.d ?? "")) && String(b.d) <= sp() ? String(b.d) : sp();
+    const v = parse(b);
+    if (!Object.keys(v).length) return json({ error: "Nenhum número chegou. Confira os nomes dos campos (kcal, p, c, g, fib, passos, sono, treino)." }, 400);
+    const [box, seen] = await Promise.all([kvGet(uid, "hinbox"), kvGet(uid, "hseen")]);
+    const s0 = typeof seen === "number" ? seen : 0;
+    let seq = box?.seq ?? 0;
+    const items = ((box?.items ?? []) as any[]).filter((x) => x.s > s0);
+    items.push({ s: ++seq, at: new Date().toISOString(), d, v });
+    const { error } = await admin.from("onelife_kv").upsert({ user_id: uid, key: "hinbox", value: { seq, items: items.slice(-60) } }, { onConflict: "user_id,key" });
+    if (error) return json({ error: "Não consegui salvar: " + error.message }, 500);
+    return json({ ok: true, d, v });
+  }
+
+  if (req.method !== "POST") return json({ error: "método inválido" }, 405);
+  let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
+  const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data } = jwt ? await admin.auth.getUser(jwt) : { data: { user: null } };
+  const uid = data.user?.id; if (!uid) return json({ error: "Entre na sua conta do One Life." }, 401);
+  if (b.action === "hkey") {
+    const { data: cur } = await admin.from("widget_keys").select("key, hkey").eq("user_id", uid).maybeSingle();
+    if (cur?.hkey && !b.rotate) return json({ key: cur.hkey });
+    const hkey = "olh_" + hex(24);
+    const { error } = await admin.from("widget_keys").upsert({ user_id: uid, key: cur?.key ?? "ol_" + hex(24), hkey }, { onConflict: "user_id" });
+    if (error) return json({ error: "Não consegui gerar a chave: " + error.message }, 500);
+    return json({ key: hkey });
+  }
+  return json({ error: "ação inválida" }, 400);
+});
