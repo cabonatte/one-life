@@ -1074,7 +1074,7 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .hkv{display:grid;grid-template-columns:auto auto;gap:6px 14px;margin:0;font-size:12.5px;justify-content:start}
 .hkv dt{color:var(--muted)}.hkv dd{margin:0;font-variant-numeric:tabular-nums}
 .lnk{color:var(--accent);font-size:inherit}
-.hq4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:4px}
+.hq4{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:4px}
 .hq4>div{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;min-width:0;border-left:1px solid var(--line);padding:0 4px}
 .hq4>div:first-child{border-left:0}
 .hq4 span{font-size:15px}.hq4 small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -1168,7 +1168,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v65 · 27/12/2026';
+const APP_VERSION = 'v66 · 27/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1200,7 +1200,7 @@ function hApply(){ if(H_BUSY) return; const box=S.hinbox; if(!box || !Array.isAr
   const seen=+S.hseen||0, its=box.items.filter(x=>x.s>seen && x.d && x.v).sort((a,b)=>a.s-b.s); if(!its.length) return;
   H_BUSY=true; const days=new Set();
   its.forEach(({d:D,v})=>{ days.add(D);
-    const NK=['kcal','p','c','g','fib','passos'];
+    const NK=['kcal','p','c','g','fib','passos','ativa'];
     if(NK.some(k=>k in v)){ const r={}; NK.forEach(k=>{ if(v[k]>0) r[k]=v[k]; }); S.nutri=S.nutri||{};
       if(Object.keys(r).length){ r.src='saude'; S.nutri[D]=r; } else delete S.nutri[D]; }
     if('sono' in v){ const o=S.sleep[D]; if(v.sono>0) S.sleep[D]={h:v.sono,q:(o&&o.q)||0,src:'saude'}; else if(o&&o.src==='saude') delete S.sleep[D]; }
@@ -2767,7 +2767,7 @@ function healthMini(){
   } else top = `<p class="empty">Sem medições ainda. <button class="add sm" data-add="body" data-ctx="">Registrar</button></p>`;
   const ag = r.agua||0;
   const q4 = [['💧','Água', ag?`${nf(ag/1000)}<em> / ${nf(g.agua/1000)} L</em>`:'—'],['👟','Passos', r.passos?Math.round(r.passos).toLocaleString('pt-BR'):'—'],
-    ['🌙','Sono', sl?hrs(sl.h):'—'],['🔥','Calorias', r.kcal?Math.round(r.kcal).toLocaleString('pt-BR')+`<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`:'—']];
+    ['🌙','Sono', sl?hrs(sl.h):'—'],['🔥','Gasto ativo', r.ativa?Math.round(r.ativa).toLocaleString('pt-BR')+'<em> kcal</em>':'—'],['🍽','Consumo', r.kcal?Math.round(r.kcal).toLocaleString('pt-BR')+`<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`:'—']];
   const days = last7(), logged = days.filter(d=>(nday(d)||{}).kcal);
   const MAC = [['Carboidrato','c','var(--c-fin)',0],['Gordura','g','var(--c-self)',0],['Proteína','p','var(--warn)',1]];
   const mac = MAC.map(([l,k,c,isMin])=>{ const vs=logged.map(d=>+nday(d)[k]||0), avg=vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):0, G=g[k]||0;
@@ -2810,6 +2810,7 @@ function healthDetail(){
         <div class="dbig"><b>${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}</b><span>de ${g.kcal.toLocaleString('pt-BR')} kcal${r.kcal?` · ${r.kcal>g.kcal?'+':''}${Math.round(r.kcal-g.kcal)}`:''}</span></div>${bar(pctOf(r.kcal||0,g.kcal))}
         <div class="dmac">${mac.map(([l,k,u])=>`<div><span>${l}</span>${bar(g[k]?pctOf(r[k]||0,g[k]):0)}<small>${r[k]!=null?Math.round(r[k]):'—'}${g[k]?' / '+g[k]:''} ${u}</small></div>`).join('')}
           <div><span>Passos 👟</span>${bar(pctOf(st||0,10000))}<small>${st?Math.round(st).toLocaleString('pt-BR'):'—'}</small></div>
+          <div><span>Gasto ativo 🔥</span>${bar(pctOf(r.ativa||0,600))}<small>${r.ativa?Math.round(r.ativa).toLocaleString('pt-BR')+' kcal':'—'}</small></div>
           <div><span>Água 💧</span>${bar(pctOf(ag,g.agua))}<small>${ag?nf(ag/1000):'—'} / ${nf(g.agua/1000)} L</small></div></div>
         <div class="slot"><span>Calorias · 7 dias</span><span class="meta">${nOkN}/7 na meta</span></div>
         ${miniBars(kc7, g.kcal, 0, last7().map((d,i)=>i===6?'hoje':DAYN[pd(d).getDay()]), v=>v?String(v):'')}
