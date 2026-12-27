@@ -1168,7 +1168,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v63 · 27/12/2026';
+const APP_VERSION = 'v64 · 27/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1194,6 +1194,30 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch(e){ S = seed(); }
 let saveHook = null;
 const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Armazenamento do aparelho cheio'); } };
+/* App Saúde do iPhone: o Atalho manda os totais do dia para a fila "hinbox"; o Saúde é a fonte de verdade e substitui o dia */
+let H_BUSY=false;
+function hApply(){ if(H_BUSY) return; const box=S.hinbox; if(!box || !Array.isArray(box.items)) return;
+  const seen=+S.hseen||0, its=box.items.filter(x=>x.s>seen && x.d && x.v).sort((a,b)=>a.s-b.s); if(!its.length) return;
+  H_BUSY=true; const days=new Set();
+  its.forEach(({d:D,v})=>{ days.add(D);
+    const NK=['kcal','p','c','g','fib','passos'];
+    if(NK.some(k=>k in v)){ const r={}; NK.forEach(k=>{ if(v[k]>0) r[k]=v[k]; }); S.nutri=S.nutri||{};
+      if(Object.keys(r).length){ r.src='saude'; S.nutri[D]=r; } else delete S.nutri[D]; }
+    if('sono' in v){ const o=S.sleep[D]; if(v.sono>0) S.sleep[D]={h:v.sono,q:(o&&o.q)||0,src:'saude'}; else if(o&&o.src==='saude') delete S.sleep[D]; }
+    if('treino' in v || 'exercicio' in v){ const m = 'treino' in v ? v.treino : (v.exercicio>=20 ? v.exercicio : 0);
+      S.sessions = S.sessions.filter(x=>x.d!==D || (m<=0 && x.src!=='saude'));
+      if(m>0){ S.sessions.push({d:D,f:v.tipo||'Treino',min:m,feel:2,src:'saude'}); S.sessions.sort((a,b)=>b.d.localeCompare(a.d)); } } });
+  S.hseen=its[its.length-1].s; save(); H_BUSY=false; render();
+  toast('Saúde atualizado · '+[...days].sort().map(fmt).join(', ')); }
+async function hlthLink(rotate){
+  if(!SB || !SESSION){ toast('Entre na sua conta do One Life'); return; }
+  if(rotate && !confirm('Gerar um novo link? O Atalho atual para de funcionar até você colar o link novo.')) return;
+  try{ const {data,error}=await SB.functions.invoke('health',{body:{action:'hkey',rotate:!!rotate}}); if(error) throw error; if(!data||!data.key) throw new Error((data&&data.error)||'sem chave');
+    const url=CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/health?k='+data.key;
+    openModal(`<h2 id="mtitle">Link do Atalho Saúde</h2><p class="meta" style="white-space:normal">Cole na ação <b>Get Contents of URL</b> do atalho. Ele só consegue gravar os números do Saúde, não lê nada.</p>
+      <textarea id="wdg-code" readonly rows="3" style="width:100%;font:11px ui-monospace,monospace">${esc(url)}</textarea>
+      <div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-wdgcopy>Copiar</button></div>`);
+  }catch(e){ toast('Não consegui gerar o link: '+String(e.message||e).slice(0,80)); } }
 /* Lembretes do iPhone: o script "One Life Sync" manda conclusões e tarefas novas para a fila "rminbox"; aqui aplicamos e guardamos até onde já lemos (rmseen) */
 let RM_BUSY=false;
 function rmApply(){ if(RM_BUSY) return; const box=S.rminbox; if(!box || !Array.isArray(box.items)) return;
@@ -1592,7 +1616,7 @@ async function wdgScript(rotate){
       <textarea id="wdg-code" readonly rows="8" style="width:100%;font:11px ui-monospace,monospace">${esc(code)}</textarea>
       <div class="btns"><button class="ghost" data-close>Fechar</button><button class="primary" data-wdgcopy>Copiar</button></div>`);
   }catch(e){ toast('Não consegui gerar o script: '+String(e.message||e).slice(0,80)); } }
-function gcalAuto(){ setTimeout(bbAuto, 800); rmApply(); { const old=JSON.stringify((S.widget||{}).days||null); WSNAP=''; wSnap(); if(S.widget && JSON.stringify(S.widget.days)!==old) save(); } const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
+function gcalAuto(){ setTimeout(bbAuto, 800); rmApply(); hApply(); { const old=JSON.stringify((S.widget||{}).days||null); WSNAP=''; wSnap(); if(S.widget && JSON.stringify(S.widget.days)!==old) save(); } const g=GS(); if(!g.connected || !SESSION || Date.now()-GCAL_AUTO<5*60e3) return; if(g.last && Date.now()-Date.parse(g.last)<10*60e3) return; GCAL_AUTO=Date.now(); gcalCall('sync').then(()=>pull()).catch(()=>{}); }
 function gcalSection(){ const g=GS(), cals=g.calendars||[], ago = g.last ? new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
   if(!g.connected) return `<section><h2 class="label">Google Agenda</h2>
     <p class="meta" style="white-space:normal;margin:0 0 10px">Traz os eventos das suas agendas do Google para o Dia, a Semana e o Mês. Atualiza a cada 15 minutos.</p>
@@ -1655,6 +1679,12 @@ const ajustesView = () => {
         <p class="meta" style="margin:0 0 18px">${APP_VERSION} · se algo novo não aparecer, feche o app por completo e abra de novo</p>
       </section>
       ${gcalSection()}
+      <section><h2 class="label">App Saúde do iPhone</h2>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Um atalho lê no Saúde os totais do dia (alimentação do MyFitnessPal, treino do BeFit, sono e passos) e manda para cá, sozinho. O que vem do Saúde <b>substitui</b> o registro do dia.</p>
+        <ol class="wsteps"><li>Toque em <b>Copiar link</b> abaixo.</li><li>No app <b>Atalhos</b>, monte o atalho <b>One Life Saúde</b> seguindo o passo a passo (lê o Saúde e termina em <b>Get Contents of URL</b> com esse link).</li>
+        <li>Em Automação, rode quando fechar o <b>MyFitnessPal</b>, quando fechar o <b>BeFit</b> e às <b>22h</b>.</li></ol>
+        <div class="btnrow"><button class="add" data-hlth="copy">Copiar link</button><button class="add sm" data-hlth="rotate">Gerar novo link</button></div>
+        <p class="pcap">O iPhone só libera o Saúde com a tela desbloqueada, por isso as automações de fechar o app são as mais confiáveis.</p></section>
       <section><h2 class="label">Lembretes do iPhone</h2>
         <p class="meta" style="white-space:normal;margin:0 0 10px">As tarefas de <b>hoje e amanhã</b> aparecem na lista <b>One Life</b> do app Lembretes. Concluir lá conclui aqui (e vice-versa), e o que você criar nessa lista, até pela Siri, vira tarefa no One Life.</p>
         <ol class="wsteps"><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life Sync</b> e toque em <b>Done</b>. Rode uma vez tocando nele e permita o acesso aos Lembretes.</li>
@@ -2776,7 +2806,7 @@ function healthDetail(){
   const ag = r.agua||0;
   return `<div class="dhealth">
       <div>
-        <div class="slot"><span>Nutrição hoje${r.src?` · ${r.src==='mfp'?'MyFitnessPal':r.src==='atalho'?'via Atalho':'manual'}`:''}</span><span><button class="add sm" data-xedit="nutri|${TODAY}">${nT?'Editar':'Registrar'}</button></span></div>
+        <div class="slot"><span>Nutrição hoje${r.src?` · ${r.src==='mfp'?'MyFitnessPal':r.src==='saude'?'via Saúde':r.src==='atalho'?'via Atalho':'manual'}`:''}</span><span><button class="add sm" data-xedit="nutri|${TODAY}">${nT?'Editar':'Registrar'}</button></span></div>
         <div class="dbig"><b>${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}</b><span>de ${g.kcal.toLocaleString('pt-BR')} kcal${r.kcal?` · ${r.kcal>g.kcal?'+':''}${Math.round(r.kcal-g.kcal)}`:''}</span></div>${bar(pctOf(r.kcal||0,g.kcal))}
         <div class="dmac">${mac.map(([l,k,u])=>`<div><span>${l}</span>${bar(g[k]?pctOf(r[k]||0,g[k]):0)}<small>${r[k]!=null?Math.round(r[k]):'—'}${g[k]?' / '+g[k]:''} ${u}</small></div>`).join('')}
           <div><span>Passos 👟</span>${bar(pctOf(st||0,10000))}<small>${st?Math.round(st).toLocaleString('pt-BR'):'—'}</small></div>
@@ -4378,6 +4408,7 @@ document.addEventListener('click', e => {
   const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
   const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
+  const hl = t.closest('[data-hlth]'); if(hl){ hlthLink(hl.dataset.hlth==='rotate'); return; }
   const rmd = t.closest('[data-rmd]'); if(rmd){ rmdScript(rmd.dataset.rmd==='rotate'); return; }
   const wdg = t.closest('[data-wdg]'); if(wdg){ wdgScript(wdg.dataset.wdg==='rotate'); return; }
   if(t.closest('[data-wdgcopy]')){ const ta=document.getElementById('wdg-code'); const done=()=>{ toast('Script copiado · cole no Scriptable'); closeModal(); };
@@ -5039,6 +5070,7 @@ saveHook = markDirty;
 function applyRemote(k,val){
   if(LOCAL_KEYS.includes(k)) return;
   if(k==='rminbox') setTimeout(rmApply, 0);
+  if(k==='hinbox') setTimeout(hApply, 0);
   if(k.startsWith('cover:')){ const [,col,id]=k.split(':'); const o=(S[col]||[]).find(x=>x.id===id);
     if(o){ if(val) o.cover=val; else delete o.cover; } else if(val) PENDING_COVERS[k]=val; return; }
   if(['goals','projects','closet'].includes(k)){
