@@ -957,7 +957,8 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dstat small{font-size:11px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .dcard.vbc{display:flex;flex-direction:column}
-.vbfill{flex:1;display:block;min-height:340px;border-radius:10px;background:var(--soft) center/cover no-repeat}
+.vbfill{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);overflow:hidden}
+.vbfill img{display:block;max-width:100%;max-height:420px;width:auto;height:auto;object-fit:contain;border-radius:10px}
 .dcard.vbc .vbempty{flex:1;aspect-ratio:auto}
 .dmot{display:flex;align-items:flex-end;width:100%;height:230px;border-radius:10px;background:var(--soft) center/cover no-repeat;padding:16px;position:relative;overflow:hidden}
 .dmot.img::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(30,22,18,.55))}
@@ -970,8 +971,8 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .dmvrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:stretch}
 .dmvrow .dmot{height:150px;padding:12px 14px}.dmvrow .dmot q{font-size:13.5px;line-height:1.35}
 .dmvrow .dafs li{font-size:12px}
-.dmvrow .vbc .vbfill{flex:1;min-height:220px}
-@media (max-width:640px){.dmvrow{grid-template-columns:minmax(0,1fr)}}
+.dmvrow .vbc .vbfill{flex:1}
+@media (max-width:640px){.dmvrow{grid-template-columns:minmax(0,1fr)}.vbfill img{max-height:360px}}
 .vbwrap.solo{grid-template-columns:minmax(0,1fr)}
 .cprojs{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:5px}
 .cprojs{gap:9px}
@@ -1167,7 +1168,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v62 · 26/12/2026';
+const APP_VERSION = 'v63 · 27/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2867,7 +2868,7 @@ V.painel = () => {
   const MO = S.motiv||{}, afs = (MO.afirm||[]).filter(Boolean);
   const motC = `<button class="dmot${MO.img?' img':''}" data-xedit="motiv|" aria-label="Editar motivação"${MO.img?` style="background-image:url(${MO.img})"`:''}><q>${esc(MO.frase||'Escolha uma frase que te lembre por que você começou.')}</q></button>
     ${afs.length?`<ul class="dafs">${afs.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="meta" style="white-space:normal;margin-top:10px">Toque na imagem para escrever sua frase, suas afirmações e escolher uma foto.</p>'}`;
-  const vbC = S.vision ? `<div class="vbfill" role="img" aria-label="Meu vision board" style="background-image:url(${S.vision})"></div>`
+  const vbC = S.vision ? `<div class="vbfill"><img src="${S.vision}" alt="Meu vision board"></div>`
     : `<label class="vbempty"><input type="file" accept="image/*" data-vision="1" hidden><span>＋</span><b>Subir meu vision board</b></label>`;
 
   return `
