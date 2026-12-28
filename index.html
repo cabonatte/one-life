@@ -1168,7 +1168,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v66 · 27/12/2026';
+const APP_VERSION = 'v67 · 28/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1204,9 +1204,11 @@ function hApply(){ if(H_BUSY) return; const box=S.hinbox; if(!box || !Array.isAr
     if(NK.some(k=>k in v)){ const r={}; NK.forEach(k=>{ if(v[k]>0) r[k]=v[k]; }); S.nutri=S.nutri||{};
       if(Object.keys(r).length){ r.src='saude'; S.nutri[D]=r; } else delete S.nutri[D]; }
     if('sono' in v){ const o=S.sleep[D]; if(v.sono>0) S.sleep[D]={h:v.sono,q:(o&&o.q)||0,src:'saude'}; else if(o&&o.src==='saude') delete S.sleep[D]; }
+    if('peso' in v && v.peso>0){ S.wlog=S.wlog||{}; S.wlog[D]={kg:v.peso}; }
     if('treino' in v || 'exercicio' in v){ const m = 'treino' in v ? v.treino : (v.exercicio>=30 ? v.exercicio : 0);
+      const old = S.sessions.find(x=>x.d===D), fi = S.fichas.find(f=>f.days.includes(pd(D).getDay()));
       S.sessions = S.sessions.filter(x=>x.d!==D || (m<=0 && x.src!=='saude'));
-      if(m>0){ S.sessions.push({d:D,f:v.tipo||'Treino',min:m,feel:2,src:'saude'}); S.sessions.sort((a,b)=>b.d.localeCompare(a.d)); } } });
+      if(m>0){ S.sessions.push({d:D,f:v.tipo||(old&&old.f)||(fi&&fi.n)||'Treino',min:m,feel:old?old.feel:2,src:'saude'}); S.sessions.sort((a,b)=>b.d.localeCompare(a.d)); } } });
   S.hseen=its[its.length-1].s; save(); H_BUSY=false; render();
   toast('Saúde atualizado · '+[...days].sort().map(fmt).join(', ')); }
 async function hlthLink(rotate){
@@ -1440,6 +1442,10 @@ const MEALS = {cafe:'Café',almoco:'Almoço',lanche:'Lanche',jantar:'Jantar'};
 const SECS = ['Hortifrúti','Açougue & peixes','Laticínios & ovos','Mercearia','Suplementos','Limpeza'];
 const BST = {quero:'Quero ler',lendo:'Lendo',lido:'Lido'}, SST = {quero:'Quero ver',vendo:'Vendo',visto:'Visto'};
 const BGP = () => (S.bodyGoal||{}).peso || 0;
+/* série de peso: pesagens diárias da balança (via Saúde, S.wlog) + bioimpedância (S.body); no dia da bioimpedância ela vale */
+const WS = () => { const m={}; Object.entries(S.wlog||{}).forEach(([d,x])=>{ if(x&&+x.kg>0) m[d]=+x.kg; }); S.body.forEach(b=>{ if(+b.peso>0) m[b.d]=+b.peso; }); return Object.keys(m).sort().map(d=>({d,peso:m[d]})); };
+/* sexta é dia de bioimpedância; se pular, o lembrete segue no sáb e dom */
+const bioDue = () => { const wd=pd(TODAY).getDay(); if(![5,6,0].includes(wd)) return false; const fri=addDays(TODAY, wd===5?0:wd===6?-1:-2); return !S.body.some(b=>b.d>=fri); };
 const lidos2026 = () => S.books.filter(b=>b.status==='lido'&&b.fim&&b.fim.startsWith(String(YR)));
 function readCover(inp){
   const f = inp&&inp.files&&inp.files[0]; if(!f) return Promise.resolve(null);
@@ -1531,15 +1537,14 @@ function healthToday(){
   const fs = S.fichas.filter(f=>f.days.includes(wd));
   const done = S.sessions.filter(s=>s.d===TODAY);
   const ws = monday(TODAY); const wk = S.sessions.filter(s=>s.d>=ws&&s.d<=addDays(ws,6)).length;
-  const B = S.body, l = B[B.length-1], pv = B[B.length-2] || l;
-  const nextMon = addDays(ws,7);
+  const W = WS(), l = W[W.length-1], pv = W[W.length-2] || l, due = bioDue(), bioT = S.body.some(b=>b.d===TODAY);
   const dlt = (a,b) => { const v=a-b; return `<small class="${v<=0?'down':'up'}">${v>0?'+':''}${nf(v)}</small>`; };
   const f0 = fs[0];
-  const HB = () => `<div class="hcard${l.d===TODAY?' is-done':''}">
-      <a class="hc-ico" href="#area-health-evolucao" aria-label="Abrir evolução física">📏</a>
-      <div class="hc-l"><a class="hc-t" href="#area-health-evolucao">${nf(l.peso)} kg ${dlt(l.peso,pv.peso)} · ${nf(l.g)}% ${dlt(l.g,pv.g)}</a>
-        <span class="meta">${l.d===TODAY?'<span class="ok">✓ medido hoje</span> · ':''}${BGP()?`faltam ${nf(l.peso-BGP())} kg · `:''}próx. seg ${fmt(nextMon)}</span></div>
-      ${l.d===TODAY?'':'<button class="add" data-add="body" data-ctx="">Registrar</button>'}</div>`;
+  const HB = () => `<div class="hcard${bioT?' is-done':''}">
+      <a class="hc-ico" href="#area-health-evolucao" aria-label="Abrir evolução física">⚖️</a>
+      <div class="hc-l"><a class="hc-t" href="#area-health-evolucao">${nf(l.peso)} kg ${l!==pv?dlt(l.peso,pv.peso):''}</a>
+        <span class="meta">${[bioT?'<span class="ok">✓ bioimpedância hoje</span>':l.d===TODAY?'balança hoje':'última pesagem '+fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nf(l.peso-BGP())} kg`:'', due?'<b>dia de bioimpedância</b>':''].filter(Boolean).join(' · ')}</span></div>
+      ${due?'<button class="add" data-add="body" data-ctx="">Registrar</button>':''}</div>`;
   return `<div class="hcards">
     <div class="hcard${done.length?' is-done':''}">
       <a class="hc-ico" href="#area-health-treinos" aria-label="Abrir treinos">🏋️‍♀️</a>
@@ -1680,11 +1685,11 @@ const ajustesView = () => {
       </section>
       ${gcalSection()}
       <section><h2 class="label">App Saúde do iPhone</h2>
-        <p class="meta" style="white-space:normal;margin:0 0 10px">Um atalho lê no Saúde os totais do dia (alimentação do MyFitnessPal, treino do BeFit, sono e passos) e manda para cá, sozinho. O que vem do Saúde <b>substitui</b> o registro do dia.</p>
+        <p class="meta" style="white-space:normal;margin:0 0 10px">Um atalho lê no Saúde os totais do dia (alimentação do MyFitnessPal, treino do BeFit, sono, passos e o peso da balança) e manda para cá, sozinho. O que vem do Saúde <b>substitui</b> o registro do dia; só o peso da bioimpedância (sextas) vale mais que o da balança.</p>
         <ol class="wsteps"><li>Toque em <b>Copiar link</b> abaixo.</li><li>No app <b>Atalhos</b>, monte o atalho <b>One Life Saúde</b> seguindo o passo a passo (lê o Saúde e termina em <b>Get Contents of URL</b> com esse link).</li>
         <li>Em Automação, rode quando fechar o <b>MyFitnessPal</b>, quando fechar o <b>BeFit</b> e às <b>22h</b>.</li></ol>
         <div class="btnrow"><button class="add" data-hlth="copy">Copiar link</button><button class="add sm" data-hlth="rotate">Gerar novo link</button></div>
-        <p class="pcap">O iPhone só libera o Saúde com a tela desbloqueada, por isso as automações de fechar o app são as mais confiáveis.</p></section>
+        <p class="pcap">O iPhone só libera o Saúde com a tela desbloqueada, por isso as automações de fechar o app são as mais confiáveis. No <b>Get Contents of URL</b>, deixe os campos como <b>Text</b> (não Number): com o iPhone em formato brasileiro, Number apaga a vírgula dos decimais.</p></section>
       <section><h2 class="label">Lembretes do iPhone</h2>
         <p class="meta" style="white-space:normal;margin:0 0 10px">As tarefas de <b>hoje e amanhã</b> aparecem na lista <b>One Life</b> do app Lembretes. Concluir lá conclui aqui (e vice-versa), e o que você criar nessa lista, até pela Siri, vira tarefa no One Life.</p>
         <ol class="wsteps"><li>Toque em <b>Copiar script</b> abaixo. No Scriptable, toque em <b>+</b>, cole, renomeie para <b>One Life Sync</b> e toque em <b>Done</b>. Rode uma vez tocando nele e permita o acesso aos Lembretes.</li>
@@ -1743,10 +1748,10 @@ function addSub(tid){ const inp=document.getElementById('sub-new-'+tid); const v
 const V = {};
 V.ajustes = ajustesView;
 function dayHealth(D){
-  const ss = S.sessions.filter(s=>s.d===D), b = S.body.find(x=>x.d===D);
-  if(!ss.length && !b) return '<p class="empty">Nenhum treino ou medida registrados neste dia</p>';
+  const ss = S.sessions.filter(s=>s.d===D), b = S.body.find(x=>x.d===D), wk = !b && ((S.wlog||{})[D]||{}).kg;
+  if(!ss.length && !b && !wk) return '<p class="empty">Nenhum treino ou medida registrados neste dia</p>';
   return `<ul class="rows">${ss.map(s=>`<li class="row"><span class="txt">🏋️‍♀️ ${esc(s.f)}</span><span class="meta">${s.min} min ${FEEL[s.feel]||''}</span></li>`).join('')}
-    ${b?`<li class="row"><span class="txt">📏 ${nf(b.peso)} kg · ${nf(b.g)}% gordura</span></li>`:''}</ul>`;
+    ${b?`<li class="row"><span class="txt">📏 ${nf(b.peso)} kg · ${nf(b.g)}% gordura</span></li>`:''}${wk?`<li class="row"><span class="txt">⚖️ ${nf(wk)} kg</span><span class="meta">balança</span></li>`:''}</ul>`;
 }
 V.hoje = () => V.dia(TODAY);
 V.dia = D => {
@@ -2677,10 +2682,10 @@ const evoBody = () => {
   return `
   <div class="metabox"><span>${BGP()?`<b>META:</b> ${esc((S.bodyGoal||{}).txt||BGP()+' kg')}`:''}</span><i>Medir sempre igual: mesmo horário, em jejum, após o banheiro, antes do treino. Anotar fase do ciclo.</i></div>
   <div class="stats" style="margin:16px 0 30px">
-    <div class="stat"><span>Peso</span><b>${last.peso.toFixed(1)}</b><span style="display:inline">kg</span>${delta(last.peso-first.peso)}</div>
+    <div class="stat"><span>Peso</span><b>${WS().at(-1).peso.toFixed(1)}</b><span style="display:inline">kg</span>${delta(WS().at(-1).peso-first.peso)}</div>
     <div class="stat"><span>Gordura</span><b>${last.g.toFixed(1)}%</b>${delta(last.g-first.g)}</div>
     <div class="stat"><span>Massa magra</span><b>${mm(last).toFixed(1)}</b><span style="display:inline">kg</span><small class="${mm(last)>=mm(first)?'down':'up'}">${(mm(last)-mm(first)>0?'+':'')+(mm(last)-mm(first)).toFixed(1)}</small></div>
-    <div class="stat"><span>Falta para a meta</span><b>${BGP()?(last.peso-BGP()).toFixed(1):'—'}</b><span style="display:inline">kg</span></div>
+    <div class="stat"><span>Falta para a meta</span><b>${BGP()?(WS().at(-1).peso-BGP()).toFixed(1):'—'}</b><span style="display:inline">kg</span></div>
   </div>
   <div class="cols">
     <section><h2 class="label">Peso <span class="r"><small>desde a Fase 1</small></span></h2>
@@ -2758,7 +2763,7 @@ const wspark = (B,h=44) => { if(B.length<2) return ''; const L8=B.slice(-10), ps
 const hrs = h => { const m=Math.round(h*60); return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''); };
 /* card resumido de saúde no painel */
 function healthMini(){
-  const B = S.body, first = B[0], last = B[B.length-1], tgt = BGP(), g = NG(), r = nday(TODAY)||{}, sl = S.sleep[TODAY];
+  const B = WS(), first = B[0], last = B[B.length-1], tgt = BGP(), g = NG(), r = nday(TODAY)||{}, sl = S.sleep[TODAY];
   let top;
   if(last){ const pr = tgt && first.peso!==tgt ? pctOf(first.peso-last.peso, first.peso-tgt) : 0, C = 2*Math.PI*42;
     top = `<div class="htop"><div class="hring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="${(C*pr/100).toFixed(1)} ${C.toFixed(1)}"/></svg>
@@ -2777,7 +2782,7 @@ function healthMini(){
     <div class="hq4">${q4.map(([i,l,v])=>`<div><span aria-hidden="true">${i}</span><small>${l}</small><b>${v}</b></div>`).join('')}</div>
     <div class="slot"><span>Macros da semana</span><span class="meta">média · ${logged.length}/7 dias</span></div>
     <div class="hmacs">${mac}</div>
-    ${B.length>1?`<div class="slot"><span>Peso · últimas medições</span><span class="meta">${fmt(B[Math.max(0,B.length-10)].d)} → ${fmt(last.d)}</span></div>${wspark(B,60)}`:''}
+    ${B.length>1?`<div class="slot"><span>Peso · últimas pesagens</span><span class="meta">${fmt(B[Math.max(0,B.length-10)].d)} → ${fmt(last.d)}</span></div>${wspark(B,60)}`:''}
     <div class="btns" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="add" data-xedit="nutri|${TODAY}">Registrar dia</button><a class="add sm" href="#area-health-evolucao">Ver detalhes</a></div>`;
 }
 function motivForm(){
@@ -2819,8 +2824,8 @@ function healthDetail(){
         <div class="slot"><span>Bioimpedância${b1?' · '+fmt(b1.d):''}</span><span><button class="add sm" data-add="body" data-ctx="">Registrar</button></span></div>
         ${b1?`<div class="bms">${bm('Peso','peso',' kg',1)}${bm('Gordura','g','%',1)}${bm('Músculo','mus',' kg',0)}${bm('Visceral','visc','',1)}${bm('Água','agua','%',0)}
             <div class="bm"><span>Massa magra</span><b>${nf(b1.peso-b1.peso*b1.g/100)}<em> kg</em></b></div></div>
-          ${B.length>1?`${wspark(B)}
-            <p class="meta">peso nas últimas ${Math.min(8,B.length)} medições</p>`:''}`
+          ${WS().length>1?`${wspark(WS())}
+            <p class="meta">peso nas últimas ${Math.min(10,WS().length)} pesagens</p>`:''}`
           :'<p class="empty">Nenhuma medição ainda. Registre a bioimpedância 1x por semana.</p>'}
       </div></div>
     <div class="btns dimp"><label class="add" style="cursor:pointer">Importar MyFitnessPal (.csv)<input type="file" accept=".csv,text/csv" data-mfp="1" hidden></label><button class="add sm" data-xedit="mfp|">Como trazer do MyFitnessPal</button><button class="add sm" data-xedit="ngoal|">Metas de nutrição</button></div>`;
@@ -4342,7 +4347,8 @@ async function openBodyPdf(path){
 }
 function bodyForm(i){
   const ed = i!=null && i!=='' ? S.body[+i] : null;
-  const l = ed || S.body[S.body.length-1] || {peso:'',g:'',mus:'',visc:'',agua:'',cint:null,quad:null};
+  const l0 = ed || S.body[S.body.length-1] || {peso:'',g:'',mus:'',visc:'',agua:'',cint:null,quad:null};
+  const l = ed ? l0 : {...l0, peso: ((S.wlog||{})[TODAY]||{}).kg || l0.peso};
   const x = (ed && ed.x) || {};
   return `<h2 id="mtitle">${ed?'Editar medição '+ed.w:'Registrar medidas'}</h2><form class="form" id="f-body"><input type="hidden" id="fb-i" value="${ed?i:''}"><input type="hidden" id="fb-x" value="${esc(JSON.stringify(x))}">
     <div class="bioimp"><label class="add" style="cursor:pointer">📄 Importar PDF da balança<input type="file" accept="application/pdf,.pdf,image/*" data-bioimp="1" hidden></label>
