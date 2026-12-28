@@ -41,7 +41,7 @@ const ALIAS: [RegExp, string][] = [
   [/^(fib|fiber|fibra)$/, "fib"], [/^(passos|steps?)$/, "passos"],
   [/^(ativa|active(calories|energy)?|exercisecalories|activeenergyburned)$/, "ativa"],
   [/^(exercicio|exercise(time|minutes)?|exercisemin)$/, "exercicio"], [/^(treino|workouts?)$/, "treino"],
-  [/^(sono|sleep|sleepanalysis)$/, "sono"], [/^(tipo|type)$/, "tipo"], [/^(d|date|data)$/, "d"],
+  [/^(sono|sleep|sleepanalysis)$/, "sono"], [/^(peso|weight|bodymass|massacorporal)$/, "peso"], [/^(tipo|type)$/, "tipo"], [/^(d|date|data)$/, "d"],
 ];
 function norm(b: any) {
   const o: any = {};
@@ -53,7 +53,11 @@ function norm(b: any) {
 }
 function parse(b: any) {
   const v: Record<string, number | string> = {};
-  for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
+  // limites de bom senso: valor absurdo é descartado em vez de ir pro app
+  const MAX: Record<string, number> = { kcal: 15000, p: 1500, c: 2000, g: 1500, fib: 500, passos: 150000, ativa: 10000 };
+  for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null && n <= MAX[k]) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
+  // peso em kg (se vier em libras, >300, converte); fora de 25–300 kg é descartado
+  let pk = num(b.peso); if (pk != null && pk > 300) pk = pk * 0.45359237; if (pk != null && pk >= 25 && pk <= 300) v.peso = Math.round(pk * 100) / 100;
   const so = num(b.sono); if (so != null) v.sono = r1(Math.min(16, hours(so)));
   const tr = num(b.treino); if (tr != null) v.treino = Math.round(Math.min(600, mins(tr)));
   const ex = num(b.exercicio); if (ex != null) v.exercicio = Math.round(Math.min(600, mins(ex)));
@@ -72,7 +76,8 @@ Deno.serve(async (req) => {
     const uid = wk.user_id;
     if (req.method === "GET") return json({ ok: true, hoje: sp() });
     if (req.method !== "POST") return json({ error: "método inválido" }, 405);
-    let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
+    const raw = await req.text().catch(() => "");
+    let b: any = {}; try { b = JSON.parse(raw); } catch { /* vazio */ }
     if (!b || typeof b !== "object") b = {};
     b = norm(b);
     const d = /^\d{4}-\d{2}-\d{2}$/.test(String(b.d ?? "")) && String(b.d) <= sp() ? String(b.d) : sp();
@@ -82,7 +87,7 @@ Deno.serve(async (req) => {
     const s0 = typeof seen === "number" ? seen : 0;
     let seq = box?.seq ?? 0;
     const items = ((box?.items ?? []) as any[]).filter((x) => x.s > s0);
-    items.push({ s: ++seq, at: new Date().toISOString(), d, v });
+    items.push({ s: ++seq, at: new Date().toISOString(), d, v, raw: raw.slice(0, 800) });
     const { error } = await admin.from("onelife_kv").upsert({ user_id: uid, key: "hinbox", value: { seq, items: items.slice(-60) } }, { onConflict: "user_id,key" });
     if (error) return json({ error: "Não consegui salvar: " + error.message }, 500);
     return json({ ok: true, d, v });
