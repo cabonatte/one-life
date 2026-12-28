@@ -31,6 +31,23 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const hours = (v: number) => v > 1000 ? v / 3600 : v > 24 ? v / 60 : v;
 const mins = (v: number) => v > 600 ? v / 60 : v;
 
+// aceita também os nomes em inglês do app Saúde (ex.: "Protein", "Steps", "Active Calories")
+const ALIAS: [RegExp, string][] = [
+  [/^(kcal|dietary(energy|calories)?|calories|energy|consumo)$/, "kcal"], [/^(p|protein|proteina)$/, "p"],
+  [/^(c|carb|carbs|carbohydrates?|carboidratos?)$/, "c"], [/^(g|fat|totalfat|gordura|gorduratotal)$/, "g"],
+  [/^(fib|fiber|fibra)$/, "fib"], [/^(passos|steps?)$/, "passos"],
+  [/^(ativa|active(calories|energy)?|exercisecalories|activeenergyburned)$/, "ativa"],
+  [/^(exercicio|exercise(time|minutes)?|exercisemin)$/, "exercicio"], [/^(treino|workouts?)$/, "treino"],
+  [/^(sono|sleep|sleepanalysis)$/, "sono"], [/^(tipo|type)$/, "tipo"], [/^(d|date|data)$/, "d"],
+];
+function norm(b: any) {
+  const o: any = {};
+  for (const [k, val] of Object.entries(b ?? {})) {
+    const n = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+    const hit = ALIAS.find(([re]) => re.test(n)); if (hit && !(hit[1] in o)) o[hit[1]] = val;
+  }
+  return o;
+}
 function parse(b: any) {
   const v: Record<string, number | string> = {};
   for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
@@ -54,6 +71,7 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") return json({ error: "método inválido" }, 405);
     let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
     if (!b || typeof b !== "object") b = {};
+    b = norm(b);
     const d = /^\d{4}-\d{2}-\d{2}$/.test(String(b.d ?? "")) && String(b.d) <= sp() ? String(b.d) : sp();
     const v = parse(b);
     if (!Object.keys(v).length) return json({ error: "Nenhum número chegou. Confira os nomes dos campos (kcal, p, c, g, fib, passos, sono, treino)." }, 400);
