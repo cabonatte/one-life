@@ -1168,7 +1168,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v67 · 28/12/2026';
+const APP_VERSION = 'v68 · 28/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1437,6 +1437,8 @@ const filterBar = () => {
     <div class="fq"><button data-filtset="active">Só ativos</button><button data-filtset="all">Todos</button></div></div></details>`;
 };
 const nf = (v,d=1) => (+v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* peso: até 2 casas (a balança mede de 0,05 em 0,05: 59,95 não vira 60,0) */
+const nkg = v => (Math.round(+v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
 const brl = v => v==null||v===''?'—':'R$ '+(+v).toLocaleString('pt-BR');
 const MEALS = {cafe:'Café',almoco:'Almoço',lanche:'Lanche',jantar:'Jantar'};
 const SECS = ['Hortifrúti','Açougue & peixes','Laticínios & ovos','Mercearia','Suplementos','Limpeza'];
@@ -1542,8 +1544,8 @@ function healthToday(){
   const f0 = fs[0];
   const HB = () => `<div class="hcard${bioT?' is-done':''}">
       <a class="hc-ico" href="#area-health-evolucao" aria-label="Abrir evolução física">⚖️</a>
-      <div class="hc-l"><a class="hc-t" href="#area-health-evolucao">${nf(l.peso)} kg ${l!==pv?dlt(l.peso,pv.peso):''}</a>
-        <span class="meta">${[bioT?'<span class="ok">✓ bioimpedância hoje</span>':l.d===TODAY?'balança hoje':'última pesagem '+fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nf(l.peso-BGP())} kg`:'', due?'<b>dia de bioimpedância</b>':''].filter(Boolean).join(' · ')}</span></div>
+      <div class="hc-l"><a class="hc-t" href="#area-health-evolucao">${nkg(l.peso)} kg ${l!==pv?dlt(l.peso,pv.peso):''}</a>
+        <span class="meta">${[bioT?'<span class="ok">✓ bioimpedância hoje</span>':l.d===TODAY?'balança hoje':'última pesagem '+fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nkg(l.peso-BGP())} kg`:'', due?'<b>dia de bioimpedância</b>':''].filter(Boolean).join(' · ')}</span></div>
       ${due?'<button class="add" data-add="body" data-ctx="">Registrar</button>':''}</div>`;
   return `<div class="hcards">
     <div class="hcard${done.length?' is-done':''}">
@@ -1751,7 +1753,7 @@ function dayHealth(D){
   const ss = S.sessions.filter(s=>s.d===D), b = S.body.find(x=>x.d===D), wk = !b && ((S.wlog||{})[D]||{}).kg;
   if(!ss.length && !b && !wk) return '<p class="empty">Nenhum treino ou medida registrados neste dia</p>';
   return `<ul class="rows">${ss.map(s=>`<li class="row"><span class="txt">🏋️‍♀️ ${esc(s.f)}</span><span class="meta">${s.min} min ${FEEL[s.feel]||''}</span></li>`).join('')}
-    ${b?`<li class="row"><span class="txt">📏 ${nf(b.peso)} kg · ${nf(b.g)}% gordura</span></li>`:''}${wk?`<li class="row"><span class="txt">⚖️ ${nf(wk)} kg</span><span class="meta">balança</span></li>`:''}</ul>`;
+    ${b?`<li class="row"><span class="txt">📏 ${nkg(b.peso)} kg · ${nf(b.g)}% gordura</span></li>`:''}${wk?`<li class="row"><span class="txt">⚖️ ${nkg(wk)} kg</span><span class="meta">balança</span></li>`:''}</ul>`;
 }
 V.hoje = () => V.dia(TODAY);
 V.dia = D => {
@@ -2682,10 +2684,10 @@ const evoBody = () => {
   return `
   <div class="metabox"><span>${BGP()?`<b>META:</b> ${esc((S.bodyGoal||{}).txt||BGP()+' kg')}`:''}</span><i>Medir sempre igual: mesmo horário, em jejum, após o banheiro, antes do treino. Anotar fase do ciclo.</i></div>
   <div class="stats" style="margin:16px 0 30px">
-    <div class="stat"><span>Peso</span><b>${WS().at(-1).peso.toFixed(1)}</b><span style="display:inline">kg</span>${delta(WS().at(-1).peso-first.peso)}</div>
+    <div class="stat"><span>Peso</span><b>${nkg(WS().at(-1).peso)}</b><span style="display:inline">kg</span>${delta(WS().at(-1).peso-first.peso)}</div>
     <div class="stat"><span>Gordura</span><b>${last.g.toFixed(1)}%</b>${delta(last.g-first.g)}</div>
     <div class="stat"><span>Massa magra</span><b>${mm(last).toFixed(1)}</b><span style="display:inline">kg</span><small class="${mm(last)>=mm(first)?'down':'up'}">${(mm(last)-mm(first)>0?'+':'')+(mm(last)-mm(first)).toFixed(1)}</small></div>
-    <div class="stat"><span>Falta para a meta</span><b>${BGP()?(WS().at(-1).peso-BGP()).toFixed(1):'—'}</b><span style="display:inline">kg</span></div>
+    <div class="stat"><span>Falta para a meta</span><b>${BGP()?nkg(WS().at(-1).peso-BGP()):'—'}</b><span style="display:inline">kg</span></div>
   </div>
   <div class="cols">
     <section><h2 class="label">Peso <span class="r"><small>desde a Fase 1</small></span></h2>
@@ -2759,7 +2761,7 @@ const brl0 = v => 'R$ '+Math.round(+v||0).toLocaleString('pt-BR');
 
 const wspark = (B,h=44) => { if(B.length<2) return ''; const L8=B.slice(-10), ps=L8.map(x=>x.peso), lo=Math.min(...ps)-0.3, hi=Math.max(...ps)+0.3;
   const X=i=>6+i*188/Math.max(1,L8.length-1), Y=v=>6+(hi-v)/(hi-lo)*(h-16);
-  return `<svg class="spark" viewBox="0 0 200 ${h}" style="height:${h}px" role="img" aria-label="Peso nas últimas medições"><polyline points="${L8.map((x,i)=>X(i).toFixed(1)+','+Y(x.peso).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>${L8.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.peso).toFixed(1)}" r="${i===L8.length-1?3.2:2.2}" fill="${i===L8.length-1?'var(--accent)':'var(--bg)'}" stroke="var(--accent)" stroke-width="1.2"><title>${fmt(x.d)} · ${nf(x.peso)} kg</title></circle>`).join('')}</svg>`; };
+  return `<svg class="spark" viewBox="0 0 200 ${h}" style="height:${h}px" role="img" aria-label="Peso nas últimas medições"><polyline points="${L8.map((x,i)=>X(i).toFixed(1)+','+Y(x.peso).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>${L8.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.peso).toFixed(1)}" r="${i===L8.length-1?3.2:2.2}" fill="${i===L8.length-1?'var(--accent)':'var(--bg)'}" stroke="var(--accent)" stroke-width="1.2"><title>${fmt(x.d)} · ${nkg(x.peso)} kg</title></circle>`).join('')}</svg>`; };
 const hrs = h => { const m=Math.round(h*60); return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''); };
 /* card resumido de saúde no painel */
 function healthMini(){
@@ -2767,8 +2769,8 @@ function healthMini(){
   let top;
   if(last){ const pr = tgt && first.peso!==tgt ? pctOf(first.peso-last.peso, first.peso-tgt) : 0, C = 2*Math.PI*42;
     top = `<div class="htop"><div class="hring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="${(C*pr/100).toFixed(1)} ${C.toFixed(1)}"/></svg>
-        <div><b>${nf(last.peso)}</b><span>kg</span>${tgt?`<small>${last.peso>tgt?'−'+nf(last.peso-tgt)+' kg<br>para a meta':'meta atingida'}</small>`:''}</div></div>
-      <dl class="hkv"><dt>Início</dt><dd>${nf(first.peso)} kg</dd><dt>Atual</dt><dd>${nf(last.peso)} kg</dd><dt>Meta</dt><dd>${tgt?`<button class="lnk" data-xedit="bgoal|">${nf(tgt)} kg</button>`:'<button class="add sm" data-xedit="bgoal|">Definir</button>'}</dd></dl></div>`;
+        <div><b>${nkg(last.peso)}</b><span>kg</span>${tgt?`<small>${last.peso>tgt?'−'+nkg(last.peso-tgt)+' kg<br>para a meta':'meta atingida'}</small>`:''}</div></div>
+      <dl class="hkv"><dt>Início</dt><dd>${nkg(first.peso)} kg</dd><dt>Atual</dt><dd>${nkg(last.peso)} kg</dd><dt>Meta</dt><dd>${tgt?`<button class="lnk" data-xedit="bgoal|">${nf(tgt)} kg</button>`:'<button class="add sm" data-xedit="bgoal|">Definir</button>'}</dd></dl></div>`;
   } else top = `<p class="empty">Sem medições ainda. <button class="add sm" data-add="body" data-ctx="">Registrar</button></p>`;
   const ag = r.agua||0;
   const q4 = [['💧','Água', ag?`${nf(ag/1000)}<em> / ${nf(g.agua/1000)} L</em>`:'—'],['👟','Passos', r.passos?Math.round(r.passos).toLocaleString('pt-BR'):'—'],
