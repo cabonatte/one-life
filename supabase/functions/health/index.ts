@@ -20,9 +20,12 @@ const kvGet = async (uid: string, key: string) => (await admin.from("onelife_kv"
 function num(x: unknown): number | null {
   if (Array.isArray(x)) { const v = x.map(num).filter((n) => n != null) as number[]; return v.length ? v.reduce((a, b) => a + b, 0) : null; }
   if (typeof x === "number") return isFinite(x) && x >= 0 ? x : null;
-  let s = String(x ?? "").trim().replace(/[^\d.,]/g, ""); if (!s) return null;
-  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
-  else if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  // pega o 1º número do texto (ex.: "236.99 kcal", "236,99,", "1,414 steps") e decide qual separador é decimal
+  const m = String(x ?? "").match(/\d[\d.,]*/); if (!m) return null;
+  let s = m[0].replace(/[.,]+$/, "");
+  const ld = s.lastIndexOf("."), lc = s.lastIndexOf(",");
+  if (ld >= 0 && lc >= 0) s = ld > lc ? s.replace(/,/g, "") : s.replace(/\./g, "").replace(",", ".");
+  else if (lc >= 0) s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(/,/g, ".").replace(/\.(?=.*\.)/g, "");
   else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   const v = parseFloat(s); return isFinite(v) && v >= 0 ? v : null;
 }
