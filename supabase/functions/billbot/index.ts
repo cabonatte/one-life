@@ -41,18 +41,23 @@ async function syncOwner() {
     const [f1, f2] = await Promise.all([fetchMonth(n1).catch(() => null), fetchMonth(n2).catch(() => null)]);
     const budgetOf: Record<string, number> = {};
     for (const c of a.categories ?? []) if (c.budget_cents != null) budgetOf[c.category] = c.budget_cents / 100;
-    const month = (j: any) => {
-      const used: Record<string, number> = {};
-      for (const x of j.budgets ?? []) used[x.category] = num(x.used);
+    // valor do mês = committed_by_month[mês] de cada categoria: já é a PARTE da usuária (overall/used são o total do grupo).
+    // Reembolso (Refund) abate do total em vez de virar categoria de gasto.
+    const REFUND = /^refunds?$|^reembolsos?$/i;
+    const month = (j: any, ym: string) => {
+      const used: Record<string, number> = {}; let refund = 0;
+      for (const c of j.categories ?? []) { const v = ((c.committed_by_month ?? {})[ym] ?? 0) / 100; if (REFUND.test(c.category)) refund += v; else if (v) used[c.category] = num(v); }
+      // meses passados não vêm em committed_by_month: usa o "used" dos budgets
+      if (!Object.keys(used).length && !refund) for (const x of j.budgets ?? []) if (!REFUND.test(x.category)) used[x.category] = num(x.used);
       const names = new Set([...Object.keys(used), ...Object.keys(budgetOf)]);
       const cats = [...names].map((n) => ({ n, used: used[n] ?? 0, budget: budgetOf[n] ?? (j.budgets ?? []).find((x: any) => x.category === n)?.limit ?? null }))
         .map((c) => ({ ...c, budget: c.budget == null ? null : num(c.budget) }))
         .filter((c) => c.used > 0 || c.budget);
-      return { cats, used: num(cats.reduce((s, c) => s + c.used, 0)), budget: num(cats.reduce((s, c) => s + (c.budget ?? 0), 0)) };
+      return { cats: cats.filter((c) => !REFUND.test(c.n)), used: num(cats.reduce((s, c) => s + (REFUND.test(c.n) ? 0 : c.used), 0) - refund), refund: num(refund), budget: num(cats.reduce((s, c) => s + (c.budget ?? 0), 0)) };
     };
     const ahead: Record<string, number> = {};
     for (const c of a.categories ?? []) for (const [m, v] of Object.entries(c.committed_by_month ?? {})) if (m > cur) ahead[m] = (ahead[m] ?? 0) + (v as number) / 100;
-    const out = { ok: true, error: null, last: new Date().toISOString(), cur, months: { [cur]: month(a), [prev]: month(b), ...(f1 ? { [n1]: month(f1) } : {}), ...(f2 ? { [n2]: month(f2) } : {}) },
+    const out = { ok: true, error: null, last: new Date().toISOString(), cur, months: { [cur]: month(a, cur), [prev]: month(b, prev), ...(f1 ? { [n1]: month(f1, n1) } : {}), ...(f2 ? { [n2]: month(f2, n2) } : {}) },
       ahead: Object.fromEntries(Object.entries(ahead).sort().slice(0, 6).map(([m, v]) => [m, num(v)])) };
     await kvPut(OWNER, out);
     return { ok: true, cur, cats: out.months[cur].cats.length };
