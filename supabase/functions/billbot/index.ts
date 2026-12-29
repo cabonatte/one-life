@@ -1,14 +1,14 @@
 // One Life · Billbot (app de finanças do Telegram)
 // Lê GET /v1/me/finances (token só leitura) e grava no onelife_kv a chave "billbot":
 // gasto e budget por categoria do mês anterior, atual e dos 2 próximos (já comprometido) + total comprometido nos próximos meses.
-// Ações: sync (usuária logada), cron (CRON_SECRET). Segredos: BILLBOT_TOKEN, BILLBOT_UID, CRON_SECRET. Sem IA.
+// Ações: sync (usuária logada), cron (CRON_SECRET). Segredos: BILLBOT_API, BILLBOT_TOKEN, BILLBOT_UID, CRON_SECRET. Sem IA.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const TOKEN = Deno.env.get("BILLBOT_TOKEN") ?? "";
 const OWNER = Deno.env.get("BILLBOT_UID") ?? "";
 const CRON = Deno.env.get("CRON_SECRET") ?? "";
-const API = "https://billbot-api-4pyjjk5wqa-rj.a.run.app/v1/me/finances";
+const API = Deno.env.get("BILLBOT_API") ?? ""; // endereço do /v1/me/finances (segredo, fora do código)
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "use POST" }, 405);
   let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
-  if (!TOKEN || !OWNER) return json({ error: "Faltam BILLBOT_TOKEN / BILLBOT_UID nos segredos do Supabase." }, 500);
+  if (!TOKEN || !OWNER || !API) return json({ error: "Faltam BILLBOT_TOKEN / BILLBOT_UID / BILLBOT_API nos segredos do Supabase." }, 500);
   if (b.action === "cron") {
     if (!CRON || req.headers.get("x-cron-secret") !== CRON) return json({ error: "forbidden" }, 403);
     return json(await syncOwner());
