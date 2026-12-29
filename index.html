@@ -1183,7 +1183,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v73 · 29/12/2026';
+const APP_VERSION = 'v74 · 29/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -4074,7 +4074,9 @@ async function clSubmit(f){
 /* ---------- modal & forms ---------- */
 function openModal(html){ $('#mbody').innerHTML = html; $('#modal').hidden = false; updRec(); const f=$('#mbody input:not([type=hidden]),#mbody select,#mbody button'); f&&f.focus(); }
 function closeModal(){ $('#modal').hidden = true; $('#mbody').innerHTML=''; if(typeof REFRESH!=='undefined' && REFRESH){ REFRESH=false; render(); } }
-const ctxGet = (ctx,k) => { const m = (ctx||'').split('|').find(x=>x.startsWith(k+':')); return m?m.slice(k.length+1):''; };
+/* ids de tarefas importadas podem conter "|" (ex.: "S-Log de medidas|2026-12-28"): estes cortes respeitam isso */
+const cutL = s => { const i=s.lastIndexOf('|'); return [s.slice(0,i), s.slice(i+1)]; }, cutF = s => { const i=s.indexOf('|'); return [s.slice(0,i), s.slice(i+1)]; };
+const ctxGet = (ctx,k) => { if(k==='edit' && (ctx||'').startsWith('edit:')) return ctx.slice(5); const m = (ctx||'').split('|').find(x=>x.startsWith(k+':')); return m?m.slice(k.length+1):''; };
 function linkOptions(sel){
   const o = (v,l) => `<option value="${v}"${v===sel?' selected':''}>${esc(l)}</option>`;
   return `<option value=""${!sel?' selected':''}>Sem vínculo</option><optgroup label="Projetos">${S.projects.filter(p=>!['done'].includes(p.s)).map(p=>o('p:'+p.id,p.short+' · '+G(p.goal).n)).join('')}</optgroup>
@@ -4425,8 +4427,8 @@ document.addEventListener('click', e => {
   if(fs){ FOPEN=[...document.querySelectorAll('.fdrop')].indexOf(fs.closest('.fdrop')); S.filter = fs.dataset.filtset==='all'?Object.keys(STATUS):['plan','pilot','run']; save(); render(); return; }
   const wdb = t.closest('[data-wd]'); if(wdb){ wdb.setAttribute('aria-pressed', wdb.getAttribute('aria-pressed')==='true'?'false':'true'); updRec(); return; }
   const stg = t.closest('[data-subtog]'); if(stg){ const id=stg.dataset.subtog; SUBOPEN.has(id)?SUBOPEN.delete(id):SUBOPEN.add(id); render(); if(SUBOPEN.has(id)){ const tk=S.tasks.find(x=>x.id===id); if(tk&&!(tk.subs||[]).length){ SUBNEXT={tid:id,i:0}; subFocus(); } } return; }
-  const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=sc.dataset.subchk.split('|'); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
-  const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=sdl.dataset.subdel.split('|'); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
+  const sc = t.closest('[data-subchk]'); if(sc){ const [tid,i]=cutL(sc.dataset.subchk); const s=S.tasks.find(x=>x.id===tid).subs[+i]; s.done=!s.done; refreshSubs(tid); return; }
+  const sdl = t.closest('[data-subdel]'); if(sdl){ const [tid,i]=cutL(sdl.dataset.subdel); S.tasks.find(x=>x.id===tid).subs.splice(+i,1); refreshSubs(tid); return; }
   const sa = t.closest('[data-subadd]'); if(sa){ addSub(sa.dataset.subadd); return; }
   const hl = t.closest('[data-hlth]'); if(hl){ hlthLink(hl.dataset.hlth==='rotate'); return; }
   const rmd = t.closest('[data-rmd]'); if(rmd){ rmdScript(rmd.dataset.rmd==='rotate'); return; }
@@ -4569,7 +4571,7 @@ document.addEventListener('click', e => {
   if(st){ const task=S.tasks.find(x=>x.id===st.dataset.id); task.status=st.dataset.setst; save(); taskDetail(task.id); render(); return; }
   const dak = t.closest('[data-delask]'); if(dak){ delAsk(dak.dataset.delask); return; }
   const dsr = t.closest('[data-delser]');
-  if(dsr){ const [k,id]=dsr.dataset.delser.split('|'), ex=S.tasks.find(x=>x.id===id); if(!ex) return;
+  if(dsr){ const [k,id]=cutF(dsr.dataset.delser), ex=S.tasks.find(x=>x.id===id); if(!ex) return;
     S.tasks = S.tasks.filter(x=> k==='one' ? x.id!==id : !(x.series===ex.series && (k==='all' || (x.date||'')>=(ex.date||''))));
     save(); closeModal(); render(); toast('Excluído'); return; }
   const hdb = t.closest('[data-hday]'); if(hdb){ S.hday=+hdb.dataset.hday; render(); return; }
@@ -4841,13 +4843,13 @@ function commitInline(inp, rerender=true){
 }
 function startSubInline(span){
   commitAllInline(false);
-  const [tid,i] = span.dataset.sedit.split('|'), t = S.tasks.find(x=>x.id===tid); if(!t||!t.subs||!t.subs[+i]) return;
+  const [tid,i] = cutL(span.dataset.sedit), t = S.tasks.find(x=>x.id===tid); if(!t||!t.subs||!t.subs[+i]) return;
   const inp = document.createElement('input'); inp.className='sinline'; inp.value=t.subs[+i].t; inp.dataset.sk=span.dataset.sedit; inp.setAttribute('aria-label','Editar subtarefa'); inp.setAttribute('enterkeyhint','done');
   span.replaceWith(inp); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){}
 }
 function commitSubInline(inp, next){
   if(!inp || inp.dataset.done) return; inp.dataset.done='1';
-  const [tid,i] = inp.dataset.sk.split('|'), t = S.tasks.find(x=>x.id===tid), v = inp.value.trim();
+  const [tid,i] = cutL(inp.dataset.sk), t = S.tasks.find(x=>x.id===tid), v = inp.value.trim();
   const inList = !!inp.closest('.subdrop');
   if(t && t.subs && t.subs[+i]){ if(v) t.subs[+i].t=v; else t.subs.splice(+i,1); }
   if(inList){ save(); render(); if(next){ SUBNEXT={tid, i: v ? +i+1 : +i}; subFocus(); } return; }
