@@ -33,7 +33,10 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 // duração em texto ("7:23:10", "7 hr 23 min", "7h23", "443 min") → horas; número puro segue a regra de hours()
 function durH(x: unknown): number | null {
   if (Array.isArray(x)) { const v = x.map(durH).filter((n) => n != null) as number[]; return v.length ? v.reduce((a, b) => a + b, 0) : null; }
-  const t = String(x ?? "").toLowerCase().split("\n")[0];
+  // lista vinda do Atalho (uma duração por linha, ex.: cada fase do sono) → soma
+  const ls = String(x ?? "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  if (ls.length > 1) return durH(ls);
+  const t = (ls[0] ?? "").toLowerCase();
   const c = t.match(/(\d+):(\d{1,2})(?::(\d{1,2}))?/); if (c) return +c[1] + +c[2] / 60 + (c[3] ? +c[3] / 3600 : 0);
   const hm = t.match(/(\d+)\s*h\s*(\d{1,2})(?!\d)/); if (hm) return +hm[1] + +hm[2] / 60;
   const h = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hr|hrs|hour|hours|hora|horas)\b/), m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minute|minutes|minuto|minutos)\b/);
