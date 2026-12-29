@@ -881,6 +881,18 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .qdots button.on{background:var(--accent)}
 @media (max-width:520px){.tl-row.sleep{grid-template-columns:38px minmax(0,1fr)}.sleepctl{grid-column:2;padding-bottom:6px}}
 /* health shortcuts */
+.hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px}
+.hs{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;min-width:0;color:inherit;text-decoration:none}
+.hs+.hs{border-left:1px solid var(--line)}
+.hs:hover b{color:var(--accent)}
+.hs-i{font-size:18px;line-height:1.2}
+.hs-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hs-t small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hs-t b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-t b em,.hs-t .meta em{font-style:normal;color:var(--muted);font-size:.85em;font-weight:300}
+.hs-t .meta{white-space:normal}
+.hs-bio{margin-top:8px;font-size:12.5px;display:flex;align-items:center;gap:8px}
+@media (max-width:560px){.hsum{grid-template-columns:minmax(0,1fr)}.hs+.hs{border-left:0;border-top:1px solid var(--line)}}
 .hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.hcards{grid-template-columns:minmax(0,1fr)}}
 .hcard{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -1168,7 +1180,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v68 · 28/12/2026';
+const APP_VERSION = 'v69 · 29/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1535,27 +1547,19 @@ const waterRow = (D=TODAY) => {
 /* health shortcuts */
 const DAYN = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function healthToday(){
-  const wd = pd(TODAY).getDay();
-  const fs = S.fichas.filter(f=>f.days.includes(wd));
-  const done = S.sessions.filter(s=>s.d===TODAY);
-  const ws = monday(TODAY); const wk = S.sessions.filter(s=>s.d>=ws&&s.d<=addDays(ws,6)).length;
-  const W = WS(), l = W[W.length-1], pv = W[W.length-2] || l, due = bioDue(), bioT = S.body.some(b=>b.d===TODAY);
-  const dlt = (a,b) => { const v=a-b; return `<small class="${v<=0?'down':'up'}">${v>0?'+':''}${nf(v)}</small>`; };
-  const f0 = fs[0];
-  const HB = () => `<div class="hcard${bioT?' is-done':''}">
-      <a class="hc-ico" href="#area-health-evolucao" aria-label="Abrir evolução física">⚖️</a>
-      <div class="hc-l"><a class="hc-t" href="#area-health-evolucao">${nkg(l.peso)} kg ${l!==pv?dlt(l.peso,pv.peso):''}</a>
-        <span class="meta">${[bioT?'<span class="ok">✓ bioimpedância hoje</span>':l.d===TODAY?'balança hoje':'última pesagem '+fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nkg(l.peso-BGP())} kg`:'', due?'<b>dia de bioimpedância</b>':''].filter(Boolean).join(' · ')}</span></div>
-      ${due?'<button class="add" data-add="body" data-ctx="">Registrar</button>':''}</div>`;
-  return `<div class="hcards">
-    <div class="hcard${done.length?' is-done':''}">
-      <a class="hc-ico" href="#area-health-treinos" aria-label="Abrir treinos">🏋️‍♀️</a>
-      <div class="hc-l"><a class="hc-t" href="#area-health-treinos">${f0?esc(f0.n):'Descanso hoje'}</a>
-        <span class="meta">${done.length?`<span class="ok">✓ ${done[0].min} min ${FEEL[done[0].feel]}</span> · `:''}${f0?f0.ex.length+' exercícios · ':''}semana ${wk}/6</span></div>
-      ${done.length||!f0?'':`<button class="add" data-add="workout" data-ctx="ficha:${esc(f0.n)}">Registrar</button>`}
-    </div>
-    ${!l?`<div class="hcard"><a class="hc-ico" href="#area-health-evolucao" aria-label="Abrir evolução física">📏</a><div class="hc-l"><a class="hc-t" href="#area-health-evolucao">Evolução física</a><span class="meta">nenhuma medida ainda</span></div><button class="add" data-add="body" data-ctx="">Registrar</button></div>`:HB()}
-    </div>`;
+  /* resumo do dia: balança (última pesagem), treino (feito ou pendente, pelo BeFit/Saúde) e alimentação; o check do treino fica na rotina */
+  const wd = pd(TODAY).getDay(), f0 = S.fichas.find(f=>f.days.includes(wd)), done = S.sessions.filter(s=>s.d===TODAY);
+  const W = WS(), l = W[W.length-1], pv = W[W.length-2], r = nday(TODAY)||{}, g = NG();
+  const dl = v => Math.abs(v)<0.05 ? '' : `<small class="${v<=0?'down':'up'}">${v>0?'+':''}${nf(v)}</small>`;
+  const cell = (href,ico,lab,main,sub,cls='') => `<a class="hs${cls}" href="${href}"><span class="hs-i" aria-hidden="true">${ico}</span><span class="hs-t"><small>${lab}</small><b>${main}</b><span class="meta">${sub}</span></span></a>`;
+  const bal = l ? cell('#area-health-evolucao','⚖️','Balança',`${nkg(l.peso)} kg ${pv?dl(l.peso-pv.peso):''}`, [l.d===TODAY?'hoje':fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nkg(l.peso-BGP())} kg`:''].filter(Boolean).join(' · '))
+    : cell('#area-health-evolucao','⚖️','Balança','—','sem pesagem');
+  const tr = done.length ? cell('#area-health-treinos','🏋️‍♀️','Treino',esc(done[0].f),`<span class="ok">✓ ${done[0].min} min</span>${done[0].src==='saude'?' · BeFit':''}`,' is-ok')
+    : f0 ? cell('#area-health-treinos','🏋️‍♀️','Treino',esc(f0.n),'pendente') : cell('#area-health-treinos','🧘','Treino','Descanso','sem treino hoje');
+  const al = cell('#area-health-evolucao','🍽','Alimentação', r.kcal ? `${Math.round(r.kcal).toLocaleString('pt-BR')}<em> / ${g.kcal.toLocaleString('pt-BR')} kcal</em>` : '—',
+    r.kcal ? [['C','c'],['G','g'],['P','p']].map(([a,k])=>`${a} ${Math.round(r[k]||0)}<em>/${g[k]}</em>`).join(' · ')+' g' : 'nada registrado ainda');
+  const bio = bioDue() ? `<div class="hs-bio">📏 Dia de bioimpedância <button class="lnk" data-add="body" data-ctx="">Registrar</button></div>` : '';
+  return `<div class="hsum">${bal}${tr}${al}</div>${bio}`;
 }
 
 /* Google Agenda (simulated in the prototype) */
