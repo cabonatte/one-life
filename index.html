@@ -881,13 +881,19 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .qdots button.on{background:var(--accent)}
 @media (max-width:520px){.tl-row.sleep{grid-template-columns:38px minmax(0,1fr)}.sleepctl{grid-column:2;padding-bottom:6px}}
 /* health shortcuts */
-.hday{display:flex;flex-direction:column;gap:14px}
+.hday{display:flex;flex-direction:column;gap:8px}
 .hday a:hover b{color:var(--accent)}
-.hday .bm,.hday .hmac{color:inherit;text-decoration:none}.hday .bm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hday .hd-t{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-.hday .hd-m{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hday .bm,.hday .hmac{color:inherit;text-decoration:none}
+.hday .hd-t{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.hday .bm{padding:7px 10px}
+.hday .bm b{font-size:14px;white-space:nowrap}
+.hday .bm small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hday .bm .hbar{height:4px;margin-top:5px}
+.hday .hd-m{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:var(--soft);border-radius:8px;padding:9px 12px 11px;margin:0}
+.hday .hd-m .hmac span{font-size:10.5px}
+.hday .hd-m .hmac b{font-size:13px}
+.hday .hd-m .hbar{height:5px}
 .hd-d{font-style:normal}
-@media (max-width:560px){.hday .hd-m{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hs-bio{margin-top:10px;font-size:12.5px;display:flex;align-items:center;gap:8px}
 .hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.hcards{grid-template-columns:minmax(0,1fr)}}
@@ -1176,7 +1182,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v71 · 29/12/2026';
+const APP_VERSION = 'v72 · 29/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1553,10 +1559,11 @@ function healthToday(){
   const ex = tile('#area-health-treinos','Exercício', done.length?`✓ ${done[0].min}<em> min</em>`:f0?'pendente':'descanso',
     `🔥 ${r.ativa?Math.round(r.ativa).toLocaleString('pt-BR'):0} kcal ativo${done.length?' · '+esc(done[0].f):f0?' · '+esc(f0.n):''}`);
   const bar = (lab,val,pct,color) => `<a class="hmac" href="#area-health-evolucao"><span>${lab}</span><b>${val}</b><i class="hbar"><i style="width:${Math.max(0,Math.min(100,pct||0))}%;background:${color}"></i></i></a>`;
-  const kc = bar('Calorias', r.kcal?`${Math.round(r.kcal).toLocaleString('pt-BR')}<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`:`—<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`, pctOf(r.kcal||0,g.kcal), 'var(--fg)');
+  const kc = tile('#area-health-evolucao','Calorias', `${r.kcal?Math.round(r.kcal).toLocaleString('pt-BR'):'—'}<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`,
+    `<i class="hbar"><i style="width:${Math.min(100,pctOf(r.kcal||0,g.kcal))}%;background:var(--fg)"></i></i>`);
   const mac = [['Carboidrato','c','var(--c-fin)'],['Gordura','g','var(--c-self)'],['Proteína','p','var(--warn)']].map(([lab,k,c])=>bar(lab,`${r.kcal?Math.round(r[k]||0):'—'} g<em> / ${g[k]}</em>`,pctOf(r[k]||0,g[k]),c)).join('');
   const bio = bioDue() ? `<div class="hs-bio">📏 Dia de bioimpedância <button class="lnk" data-add="body" data-ctx="">Registrar</button></div>` : '';
-  return `<div class="hday"><div class="bms hd-t">${peso}${ex}</div><div class="hmacs hd-m">${kc}${mac}</div></div>${bio}`;
+  return `<div class="hday"><div class="bms hd-t">${peso}${ex}${kc}</div><div class="hmacs hd-m">${mac}</div></div>${bio}`;
 }
 
 /* Google Agenda (simulated in the prototype) */
