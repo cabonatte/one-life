@@ -35,9 +35,12 @@ function durH(x: unknown): number | null {
   if (Array.isArray(x)) { const v = x.map(durH).filter((n) => n != null) as number[]; return v.length ? v.reduce((a, b) => a + b, 0) : null; }
   // lista vinda do Atalho (uma duração por linha, ex.: cada fase do sono) → soma
   const ls = String(x ?? "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  // no Atalho a duração vem como cronômetro: "24:30" = 24 min 30 s; "1:00:01" = 1 h; "30" = 30 s
+  if (ls.length > 1 && ls.every((l) => /^\d+(:\d{1,2}){0,2}$/.test(l)))
+    return ls.reduce((a, l) => { const p = l.split(":").map(Number); const sec = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0]; return a + sec; }, 0) / 3600;
   if (ls.length > 1) return durH(ls);
   const t = (ls[0] ?? "").toLowerCase();
-  const c = t.match(/(\d+):(\d{1,2})(?::(\d{1,2}))?/); if (c) return +c[1] + +c[2] / 60 + (c[3] ? +c[3] / 3600 : 0);
+  const c = t.match(/(\d+):(\d{1,2})(?::(\d{1,2}))?/); if (c) return c[3] ? +c[1] + +c[2] / 60 + +c[3] / 3600 : (+c[1] * 60 + +c[2]) / 3600;
   const hm = t.match(/(\d+)\s*h\s*(\d{1,2})(?!\d)/); if (hm) return +hm[1] + +hm[2] / 60;
   const h = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hr|hrs|hour|hours|hora|horas)\b/), m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minute|minutes|minuto|minutos)\b/);
   if (h || m) return (h ? num(h[1])! : 0) + (m ? num(m[1])! / 60 : 0);
@@ -68,7 +71,8 @@ function parse(b: any) {
   const v: Record<string, number | string> = {};
   // limites de bom senso: valor absurdo é descartado em vez de ir pro app
   const MAX: Record<string, number> = { kcal: 15000, p: 1500, c: 2000, g: 1500, fib: 500, passos: 150000, ativa: 10000 };
-  for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null && n <= MAX[k]) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
+  const alt = (x: unknown) => { const m = String(x ?? "").match(/\d+\.\d+/); return m ? parseFloat(m[0]) : null; };
+  for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { let n = num(b[k]); if (n != null && n > MAX[k]) n = alt(b[k]); if (n != null && n <= MAX[k]) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
   // peso em kg (se vier em libras, >300, converte); fora de 25–300 kg é descartado
   let pk = num(b.peso); if (pk != null && pk > 300) pk = pk * 0.45359237; if (pk != null && pk >= 25 && pk <= 300) v.peso = Math.round(pk * 100) / 100;
   const so = durH(b.sono); if (so != null) v.sono = r1(Math.min(16, so));
