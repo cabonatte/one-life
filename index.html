@@ -881,18 +881,10 @@ a.ab{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;displ
 .qdots button.on{background:var(--accent)}
 @media (max-width:520px){.tl-row.sleep{grid-template-columns:38px minmax(0,1fr)}.sleepctl{grid-column:2;padding-bottom:6px}}
 /* health shortcuts */
-.hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px}
-.hs{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;min-width:0;color:inherit;text-decoration:none}
-.hs+.hs{border-left:1px solid var(--line)}
-.hs:hover b{color:var(--accent)}
-.hs-i{font-size:18px;line-height:1.2}
-.hs-t{display:flex;flex-direction:column;gap:1px;min-width:0}
-.hs-t small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.hs-t b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hs-t b em,.hs-t .meta em{font-style:normal;color:var(--muted);font-size:.85em;font-weight:300}
-.hs-t .meta{white-space:normal}
-.hs-bio{margin-top:8px;font-size:12.5px;display:flex;align-items:center;gap:8px}
-@media (max-width:560px){.hsum{grid-template-columns:minmax(0,1fr)}.hs+.hs{border-left:0;border-top:1px solid var(--line)}}
+.hday{display:flex;flex-direction:column;gap:14px}
+.hday a.hmac{color:inherit;text-decoration:none}.hday a.hmac:hover b{color:var(--accent)}
+.hday .hmac small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-bio{margin-top:10px;font-size:12.5px;display:flex;align-items:center;gap:8px}
 .hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.hcards{grid-template-columns:minmax(0,1fr)}}
 .hcard{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -1180,7 +1172,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v69 · 29/12/2026';
+const APP_VERSION = 'v70 · 29/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1547,19 +1539,20 @@ const waterRow = (D=TODAY) => {
 /* health shortcuts */
 const DAYN = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function healthToday(){
-  /* resumo do dia: balança (última pesagem), treino (feito ou pendente, pelo BeFit/Saúde) e alimentação; o check do treino fica na rotina */
+  /* resumo do dia no mesmo estilo dos macros do painel: balança, exercício (BeFit + gasto ativo), calorias e macros; o check do treino fica na rotina */
   const wd = pd(TODAY).getDay(), f0 = S.fichas.find(f=>f.days.includes(wd)), done = S.sessions.filter(s=>s.d===TODAY);
-  const W = WS(), l = W[W.length-1], pv = W[W.length-2], r = nday(TODAY)||{}, g = NG();
-  const dl = v => Math.abs(v)<0.05 ? '' : `<small class="${v<=0?'down':'up'}">${v>0?'+':''}${nf(v)}</small>`;
-  const cell = (href,ico,lab,main,sub,cls='') => `<a class="hs${cls}" href="${href}"><span class="hs-i" aria-hidden="true">${ico}</span><span class="hs-t"><small>${lab}</small><b>${main}</b><span class="meta">${sub}</span></span></a>`;
-  const bal = l ? cell('#area-health-evolucao','⚖️','Balança',`${nkg(l.peso)} kg ${pv?dl(l.peso-pv.peso):''}`, [l.d===TODAY?'hoje':fmt(l.d), BGP()&&l.peso>BGP()?`faltam ${nkg(l.peso-BGP())} kg`:''].filter(Boolean).join(' · '))
-    : cell('#area-health-evolucao','⚖️','Balança','—','sem pesagem');
-  const tr = done.length ? cell('#area-health-treinos','🏋️‍♀️','Treino',esc(done[0].f),`<span class="ok">✓ ${done[0].min} min</span>${done[0].src==='saude'?' · BeFit':''}`,' is-ok')
-    : f0 ? cell('#area-health-treinos','🏋️‍♀️','Treino',esc(f0.n),'pendente') : cell('#area-health-treinos','🧘','Treino','Descanso','sem treino hoje');
-  const al = cell('#area-health-evolucao','🍽','Alimentação', r.kcal ? `${Math.round(r.kcal).toLocaleString('pt-BR')}<em> / ${g.kcal.toLocaleString('pt-BR')} kcal</em>` : '—',
-    r.kcal ? [['C','c'],['G','g'],['P','p']].map(([a,k])=>`${a} ${Math.round(r[k]||0)}<em>/${g[k]}</em>`).join(' · ')+' g' : 'nada registrado ainda');
+  const W = WS(), first = W[0], l = W[W.length-1], r = nday(TODAY)||{}, g = NG(), tgt = BGP();
+  const cell = (href,lab,val,pct,color,sub) => `<a class="hmac" href="${href}"><span>${lab}</span><b>${val}</b><i class="hbar"><i style="width:${Math.max(0,Math.min(100,pct||0))}%;background:${color}"></i></i><small>${sub}</small></a>`;
+  const bal = l ? cell('#area-health-evolucao','Balança',`${nkg(l.peso)}<em> kg</em>`, tgt&&first.peso!==tgt?pctOf(first.peso-l.peso,first.peso-tgt):0,'var(--accent)',
+      [l.d===TODAY?'hoje':fmt(l.d), tgt&&l.peso>tgt?`faltam ${nkg(l.peso-tgt)} kg`:''].filter(Boolean).join(' · '))
+    : cell('#area-health-evolucao','Balança','—',0,'var(--accent)','sem pesagem');
+  const ex = cell('#area-health-treinos', 'Exercício', done.length?`✓ ${done[0].min}<em> min</em>`:f0?'pendente':'descanso', pctOf(r.ativa||0,600), 'var(--warn)',
+    `🔥 ${r.ativa?Math.round(r.ativa).toLocaleString('pt-BR'):0} kcal ativo${f0||done.length?' · '+esc((done[0]||f0).f||f0.n):''}`);
+  const kc = cell('#area-health-evolucao','Calorias', r.kcal?`${Math.round(r.kcal).toLocaleString('pt-BR')}<em> / ${g.kcal.toLocaleString('pt-BR')}</em>`:'—', pctOf(r.kcal||0,g.kcal), 'var(--fg)', r.kcal?'consumo hoje':'nada registrado');
+  const MAC = [['Carboidrato','c','var(--c-fin)'],['Gordura','g','var(--c-self)'],['Proteína','p','var(--warn)']];
+  const mac = MAC.map(([lab,k,c])=>cell('#area-health-evolucao',lab,`${r.kcal?Math.round(r[k]||0):'—'} g<em> / ${g[k]}</em>`,pctOf(r[k]||0,g[k]),c,'hoje')).join('');
   const bio = bioDue() ? `<div class="hs-bio">📏 Dia de bioimpedância <button class="lnk" data-add="body" data-ctx="">Registrar</button></div>` : '';
-  return `<div class="hsum">${bal}${tr}${al}</div>${bio}`;
+  return `<div class="hday"><div class="hmacs">${bal}${ex}${kc}</div><div class="hmacs">${mac}</div></div>${bio}`;
 }
 
 /* Google Agenda (simulated in the prototype) */
