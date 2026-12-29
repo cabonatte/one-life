@@ -30,6 +30,16 @@ function num(x: unknown): number | null {
   const v = parseFloat(s); return isFinite(v) && v >= 0 ? v : null;
 }
 const r1 = (v: number) => Math.round(v * 10) / 10;
+// duração em texto ("7:23:10", "7 hr 23 min", "7h23", "443 min") → horas; número puro segue a regra de hours()
+function durH(x: unknown): number | null {
+  if (Array.isArray(x)) { const v = x.map(durH).filter((n) => n != null) as number[]; return v.length ? v.reduce((a, b) => a + b, 0) : null; }
+  const t = String(x ?? "").toLowerCase().split("\n")[0];
+  const c = t.match(/(\d+):(\d{1,2})(?::(\d{1,2}))?/); if (c) return +c[1] + +c[2] / 60 + (c[3] ? +c[3] / 3600 : 0);
+  const hm = t.match(/(\d+)\s*h\s*(\d{1,2})(?!\d)/); if (hm) return +hm[1] + +hm[2] / 60;
+  const h = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hr|hrs|hour|hours|hora|horas)\b/), m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minute|minutes|minuto|minutos)\b/);
+  if (h || m) return (h ? num(h[1])! : 0) + (m ? num(m[1])! / 60 : 0);
+  const n = num(x); return n == null ? null : hours(n);
+}
 // duração: segundos (>1000) · minutos (>24) · horas
 const hours = (v: number) => v > 1000 ? v / 3600 : v > 24 ? v / 60 : v;
 const mins = (v: number) => v > 600 ? v / 60 : v;
@@ -58,7 +68,7 @@ function parse(b: any) {
   for (const k of ["kcal", "p", "c", "g", "fib", "passos", "ativa"]) { const n = num(b[k]); if (n != null && n <= MAX[k]) v[k] = k === "kcal" || k === "passos" || k === "ativa" ? Math.round(n) : r1(n); }
   // peso em kg (se vier em libras, >300, converte); fora de 25–300 kg é descartado
   let pk = num(b.peso); if (pk != null && pk > 300) pk = pk * 0.45359237; if (pk != null && pk >= 25 && pk <= 300) v.peso = Math.round(pk * 100) / 100;
-  const so = num(b.sono); if (so != null) v.sono = r1(Math.min(16, hours(so)));
+  const so = durH(b.sono); if (so != null) v.sono = r1(Math.min(16, so));
   const tr = num(b.treino); if (tr != null) v.treino = Math.round(Math.min(600, mins(tr)));
   const ex = num(b.exercicio); if (ex != null) v.exercicio = Math.round(Math.min(600, mins(ex)));
   const tp = String(b.tipo ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60); if (tp) v.tipo = tp;
