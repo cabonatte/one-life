@@ -781,6 +781,7 @@ table.fwt{min-width:980px}
 .hadd{width:100%;margin-top:12px}.tl-row.blank.clk{cursor:pointer}.tl-row.blank .hplus{grid-column:2/-1;justify-self:end;color:var(--muted);opacity:0;font-size:13px;padding-right:6px}.tl-row.blank.clk:hover .hplus,.tl-row.blank.clk:focus .hplus{opacity:1}@media (hover:none){.tl-row.blank .hplus{opacity:.35}}
 .actcol{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.lkeye{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:4px}
 .cell .lkdot{font-size:10px;margin-left:3px}
+.hhid{margin:2px 0 0;color:var(--muted)}
 .fin-hid{letter-spacing:.2em;color:var(--muted)}
 .dropmark{height:2px;background:var(--accent);border-radius:2px;margin:-1px 0;list-style:none}
 body.dnd-on,body.dnd-on *{cursor:grabbing!important}
@@ -1182,7 +1183,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v72 · 29/12/2026';
+const APP_VERSION = 'v73 · 29/12/2026';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1808,8 +1809,8 @@ V.dia = D => {
     </div>
     <div class="stack">
       <section class="o-saude">
-        <h2 class="label">${isT?'Saúde hoje':'Saúde no dia'}</h2>
-        ${isT?healthToday():dayHealth(D)}
+        <h2 class="label">${isT?'Saúde hoje':'Saúde no dia'} <span class="r">${EYE('health',!S.heye,'saúde')}</span></h2>
+        ${S.heye?HHID:isT?healthToday():dayHealth(D)}
       </section>
       ${lkDayCard(D)}
       <section class="o-proj">
@@ -2935,7 +2936,7 @@ V.painel = () => {
     ${dcard('Metas principais', '<a class="add sm" href="#metas">Todas</a>', goalsC)}
     ${dcard('Plano de hoje', '<a class="add sm" href="#hoje">Abrir dia</a>', todayC)}
     ${dcard('Semana '+isoWeek(TODAY), '<a class="add sm" href="#semana">Abrir semana</a>', weekC)}
-    ${dcard('Saúde', '<a class="add sm" href="#area-health-evolucao">Detalhes</a>', healthMini())}
+    ${dcard('Saúde', EYE('health',!S.heye,'saúde')+'<a class="add sm" href="#area-health-evolucao">Detalhes</a>', S.heye?HHID:healthMini())}
     ${dcard('Bem-estar & saúde', '<a class="add sm" href="#habitos">Rotina</a>', hhC)}
     ${dcard('Finanças', (inv.meta||M)?'<button class="add sm" data-xedit="fin|">Editar</button>':'', finC)}
     <div class="dmvrow">${dcard('Motivação', '<button class="add sm" data-xedit="motiv|">Editar</button>', motC, 'motc')}
@@ -3341,6 +3342,8 @@ function lkAction(a, p1, p2){
 }
 
 const eyeOn = k => (S.eye||{})[k] !== false;
+/* saúde oculta só neste aparelho (S.heye é local, não sincroniza): dá para esconder no notebook do escritório e manter no celular */
+const HHID = '<p class="meta hhid">Oculto neste aparelho · toque no olho para mostrar</p>';
 
 /* ---------- Closet parte 2: uso por peça, avisos, me surpreenda, indicador, quero comprar (tudo local) ---------- */
 let WM = {k:null, m:{}};
@@ -4541,7 +4544,7 @@ document.addEventListener('click', e => {
   const cwb = t.closest('[data-clwear]'); if(cwb){ const id=cwb.dataset.clwear, dd=(document.getElementById('cle-wd')||{}).value||TODAY; const had=((S.pieceWear||{})[dd]||[]).includes(id); clWearToggle(id,dd); render(); clDetail(id); toast(had?'Uso de '+fmt(dd)+' removido':'Uso registrado em '+fmt(dd)); return; }
   const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
   const ctb = t.closest('[data-cltab]'); if(ctb){ CL.tab=ctb.dataset.cltab; render(); return; }
-  const eyb = t.closest('[data-eye]'); if(eyb){ const k=eyb.dataset.eye; S.eye=S.eye||{}; S.eye[k]=!eyeOn(k); save(); render(); return; }
+  const eyb = t.closest('[data-eye]'); if(eyb){ const k=eyb.dataset.eye; if(k==='health'){ S.heye=!S.heye; save(); render(); return; } S.eye=S.eye||{}; S.eye[k]=!eyeOn(k); save(); render(); return; }
   const clb = t.closest('[data-cl]'); if(clb){ e.preventDefault(); const [a,id]=clb.dataset.cl.split('|'); clAction(a,id); return; }
   const clc = t.closest('[data-clcat]'); if(clc){ CL.f.cat=clc.dataset.clcat; render(); return; }
   const xe = t.closest('[data-xedit]');
@@ -5053,7 +5056,7 @@ function tick(){
 const CFG = window.ONELIFE_CONFIG || {};
 const SB = (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase)
   ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'onelife-auth'}}) : null;
-const LOCAL_KEYS = ['filter','weekStart','month','goalMode','n','wheelSel','hday'];
+const LOCAL_KEYS = ['filter','weekStart','month','goalMode','n','wheelSel','hday','heye'];
 const SYKEY = 'onelife-sync';
 let SY = (()=>{ try { return JSON.parse(localStorage.getItem(SYKEY))||{}; } catch(e){ return {}; } })();
 SY.last = SY.last||{}; SY.dirty = SY.dirty||[];
