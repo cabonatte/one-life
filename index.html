@@ -478,6 +478,22 @@ details summary{cursor:pointer;font-size:11px;letter-spacing:.14em;text-transfor
 .tabs a{padding:4px 14px;border-left:1px solid var(--line);color:var(--muted)}
 .tabs a:first-child{border-left:0;padding-left:0}
 .tabs a[aria-current="page"]{color:var(--accent)}
+.wp-stats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.wp-stats .stat b em{font-style:normal;font-size:.6em;color:var(--muted)}.wp-stats .stat small{display:block;font-size:10.5px;color:var(--muted)}
+.wp-q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.wp-q label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wp-q textarea{font:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:transparent}
+.wp-a{flex-wrap:wrap;row-gap:6px}.wp-a .txt{display:flex;flex-direction:column;cursor:pointer;min-width:160px}.wp-a .txt small{font-size:10.5px}
+.wp-days{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto}
+.wp-days button{border:1px solid var(--line);background:none;border-radius:12px;padding:2px 7px;font-size:10.5px;color:var(--muted);cursor:pointer}
+.wp-days button:hover{color:var(--accent);border-color:var(--accent)}.wp-days .ok:hover{color:var(--good);border-color:var(--good)}
+.wp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.wp-d{border:1px solid var(--line);border-radius:8px;padding:8px;min-height:90px;color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wp-d:hover{border-color:var(--accent)}.wp-d.cur{border-color:var(--accent)}
+.wp-d b{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.wp-d ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.wp-d li{font-size:11.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp-d li.dn{text-decoration:line-through;color:var(--muted)}
+@media (max-width:760px){.wp-q{grid-template-columns:minmax(0,1fr)}.wp-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
@@ -1184,7 +1200,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v76 · 29/12/2026';
+const APP_VERSION = 'v77 · 01/01/2027';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -1349,7 +1365,7 @@ function toastAct(msg, lbl, fn){ toast(msg); const el=document.getElementById('t
 let GPUSH; function gcalSoon(){ if(!GS().connected) return; clearTimeout(GPUSH); GPUSH = setTimeout(()=>gcalCall('sync').then(()=>pull()).catch(()=>{}), 6000); }
 function trow(t,o={}){
   const when = [o.date&&t.date?fmt(t.date):'', t.time, t.with&&t.with.length?'👥 '+withNames(t):''].filter(Boolean).join(' · ');
-  const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : '';
+  const href = t.review ? '#revisao-'+t.review : t.wheel ? '#metas-roda' : isWPlan(t)&&t.date ? '#planejar-'+wplanMon(t) : '';
   return `<li class="row st-${t.status} sl-${t.slot||'bonus'}" data-tid="${t.id}"><span class="grip" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="check" data-check="${t.id}" aria-label="Marcar ${esc(t.t)}"></button>
     ${href?`<a class="txt" href="${href}">${esc(t.t)} <span class="pill run">Abrir</span></a>`:`<span class="txt" data-tedit="${t.id}" role="button" tabindex="0" title="Toque para editar · dois toques para detalhes">${(t.prio||t.wprio)&&!o.noStar?`<span class="star" title="${t.wprio?'Prioridade da semana':'Prioridade do mês'}">★</span> `:''}${esc(t.t)} ${t.status==='wait'?pill('wait'):''}${t.from?' <span class="pill plan" title="Criada a partir de uma revisão">da revisão</span>':''}${t.ody?' <span class="pill plan" title="Veio do Odyssey Planning">odyssey</span>':''}</span>`}
     ${t.subs&&t.subs.length?`<button type="button" class="meta subtog${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Ver subtarefas">☑ ${t.subs.filter(s=>s.done).length}/${t.subs.length} <i>▾</i></button>`:href?'':`<button type="button" class="meta subtog sub0${SUBOPEN.has(t.id)?' on':''}" data-subtog="${t.id}" aria-expanded="${SUBOPEN.has(t.id)}" title="Adicionar subtarefas" aria-label="Adicionar subtarefas">☑ +</button>`}${when?`<span class="meta">${when}</span>`:''}${o.link===false?'':ltag(t.link)}${subDrop(t)}</li>`;
@@ -1804,6 +1820,7 @@ V.dia = D => {
         ${overdue.length?`<div class="alert"><span>${overdue.length} tarefa${overdue.length>1?'s':''} atrasada${overdue.length>1?'s':''}: ${overdue.slice(0,3).map(t=>`<a href="#" data-open="${t.id}">${esc(t.t)} (${fmt(t.date)})</a>`).join(', ')}</span></div>`:''}
         ${behind.map(h=>`<div class="alert"><span>${h.em} <a href="#habitos">${esc(h.n)} (${h.h}h)</a> está ${h.gap} abaixo do ritmo para ${h.meta} no ano.</span></div>`).join('')}
         ${S.tasks.filter(t=>t.review&&t.status!=='done'&&t.date>=TODAY&&t.date<=addDays(TODAY,3)).map(t=>`<div class="alert"><span><a href="#revisao-${t.review}">${esc(t.t)}</a> em ${fmt(t.date)}: reflita sobre o mês e transforme o resultado em ações.</span></div>`).join('')}
+        ${S.tasks.filter(t=>isWPlan(t)&&t.status!=='done'&&t.date>=TODAY&&t.date<=addDays(TODAY,2)).map(t=>`<div class="alert"><span><a href="#planejar-${wplanMon(t)}">${esc(t.t)}</a> em ${fmt(t.date)}: veja como foi a semana, limpe as atrasadas e escolha as prioridades.</span></div>`).join('')}
         ${gdRevDue()?`<div class="alert"><span>🌿 Fim de semana é dia de <a href="#jardim-rev">revisão do Jardim</a>: esvaziar a caixa de entrada e escolher até 3 aprendizados para aplicar.</span></div>`:''}
         ${noNext.map(g=>`<div class="alert"><span><a href="#meta-${g.id}">${esc(g.n)}</a> não tem próxima tarefa com data.</span></div>`).join('')}
       </section>`:''}
@@ -2405,6 +2422,68 @@ const ACTIONABLE = ['aprendi','melhorar','foco'];
 const nextMonth = mo => { const [y,m]=mo.split('-').map(Number); return iso(new Date(y,m,1)).slice(0,7); };
 const prevMonth = mo => { const [y,m]=mo.split('-').map(Number); return iso(new Date(y,m-2,1)).slice(0,7); };
 const reviewOf = mo => S.reviews[mo] || (S.reviews[mo] = Object.fromEntries(RV.map(([k])=>[k,[]])));
+/* ---------- Planejar a semana: análise da semana que passou + atenção + próxima semana (rota #planejar-<segunda da semana planejada>) ---------- */
+const isWPlan = t => /^planejar a semana/i.test(t.t||'');
+const wplanMon = t => monday(addDays(t.date||TODAY,1));
+const WPQ = [['ok','O que funcionou?'],['nok','O que não funcionou?'],['grat','Pelo que sou grata?'],['adj','Um ajuste para a próxima semana']];
+function wplanTask(mon){ return S.tasks.find(t=>isWPlan(t) && t.date && wplanMon(t)===mon); }
+V.planejar = mon => {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(mon||'')) mon = monday(addDays(TODAY, pd(TODAY).getDay()===0?1:7));
+  mon = monday(mon);
+  const p0 = addDays(mon,-7), p6 = addDays(mon,-1), pd7 = [...Array(7)].map((_,i)=>addDays(p0,i)), nd7 = [...Array(7)].map((_,i)=>addDays(mon,i));
+  const W = (S.wplan||{})[mon] || {}, task = wplanTask(mon);
+  /* 1. como foi a semana */
+  const tw = S.tasks.filter(t=>t.date>=p0 && t.date<=p6 && !t.review && !isWPlan(t) && t.status!=='cancel'), twd = tw.filter(t=>t.status==='done');
+  const pk = wkKey(p0), pr = S.tasks.filter(t=>t.wprio===pk), prd = pr.filter(t=>t.status==='done');
+  let hs=0,hn=0; pd7.forEach(d=>{ if(d>TODAY) return; S.habits.forEach(h=>{ const v=hdone(h,d); if(v!==null){ hn++; if(v) hs++; } }); });
+  const wo = S.sessions.filter(s=>s.d>=p0 && s.d<=p6).length;
+  const sl = pd7.map(d=>S.sleep[d]).filter(x=>x&&x.h), slm = sl.length ? sl.reduce((a,x)=>a+x.h,0)/sl.length : 0;
+  const nutOk = pd7.filter(d=>nOk(nday(d))).length, nutLog = pd7.filter(d=>(nday(d)||{}).kcal).length;
+  const ws = WS(), wIn = ws.filter(x=>x.d<=p6), wa = wIn[wIn.length-1], wb = [...wIn].reverse().find(x=>x.d<p0);
+  const dW = wa && wb && wa.d>=p0 ? wa.peso-wb.peso : null;
+  const st = (lab,val,sub='') => `<div class="stat"><span>${lab}</span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  /* 2. atenção */
+  const over = S.tasks.filter(t=>t.date && t.date<TODAY && t.status==='todo' && !isWPlan(t) && !t.review && (!S.startFrom||t.date>=S.startFrom)).sort((a,b)=>a.date.localeCompare(b.date));
+  const ms = mon.slice(0,7)+'-01', me = iso(new Date(+mon.slice(0,4), +mon.slice(5,7), 0));
+  const pMonth = new Set(S.projects.filter(p=>p.s!=='done' && p.start && p.end && p.start<=me && p.end>=ms).map(p=>'p:'+p.id));
+  const undated = S.tasks.filter(t=>!t.date && isOpenT(t) && pMonth.has(t.link));
+  const noNext = S.goals.filter(g=>['run','plan'].includes(g.s) && !goalProjects(g.id).some(p=>nextTask(p.id)));
+  const arow = t => { const pj = t.link&&t.link.startsWith('p:') ? S.projects.find(p=>p.id===t.link.slice(2)) : null;
+    return `<li class="row wp-a"><span class="txt" data-open="${esc(t.id)}" role="button" tabindex="0">${esc(t.t)}<small class="meta">${[t.date?fmt(t.date):'', pj?esc(pj.short||pj.n):''].filter(Boolean).join(' · ')}</small></span>
+      <span class="wp-days">${nd7.map(d=>`<button type="button" data-wpmv="${esc(t.id)}|${d}" title="Mover para ${fmt(d)}">${DAYN[pd(d).getDay()].slice(0,3)}</button>`).join('')}<button type="button" class="ok" data-wpst="${esc(t.id)}|done" title="Concluída" aria-label="Concluída">✓</button><button type="button" class="no" data-wpst="${esc(t.id)}|cancel" title="Cancelar" aria-label="Cancelar">✕</button></span></li>`; };
+  /* 3. próxima semana */
+  const nk = wkKey(mon), npr = byO(S.tasks.filter(t=>t.wprio===nk));
+  return `
+  <div class="crumbs"><a href="#semana" data-goweek="${mon}">Semana ${isoWeek(mon)}</a></div>
+  <div class="head">
+    <div><div class="titlerow"><h1>Planejar a semana</h1>
+      <div class="arrows"><a href="#planejar-${addDays(mon,-7)}" aria-label="Semana anterior">‹</a><a href="#planejar-${addDays(mon,7)}" aria-label="Próxima semana">›</a></div></div>
+      <div class="sub">Semana ${isoWeek(mon)} · ${fmt(mon)} a ${fmt(addDays(mon,6))}${task?' · agendado para '+fmt(task.date):''}</div></div>
+    <div class="actions">${task?`<button class="add${task.status==='done'?' on':''}" data-revdone="${esc(task.id)}">${task.status==='done'?'✓ Planejamento concluído':'Concluir planejamento'}</button>`:''}</div>
+  </div>
+  <section style="margin-bottom:30px"><h2 class="label">1 · Como foi a semana <span class="r"><small>${fmt(p0)} a ${fmt(p6)}</small></span></h2>
+    <div class="stats wp-stats">
+      ${st('Tarefas', `${twd.length}<em> / ${tw.length}</em>`, tw.length?`${Math.round(twd.length/tw.length*100)}% · ${tw.length-twd.length} em aberto`:'nenhuma com data')}
+      ${st('Prioridades', `${prd.length}<em> / ${pr.length}</em>`, pr.length?'da semana':'nenhuma definida')}
+      ${st('Rotina', `${hn?Math.round(hs/hn*100):0}%`)}
+      ${st('Treinos', `${wo}<em> / 6</em>`)}
+      ${st('Sono médio', slm?hrs(slm):'—', sl.length?sl.length+' noites':'')}
+      ${st('Alimentação', `${nutOk}<em> / 7</em>`, nutLog?'dias na meta':'sem registro')}
+      ${st('Peso', wa?nkg(wa.peso)+'<em> kg</em>':'—', dW!=null&&Math.abs(dW)>=0.05?`<span style="color:var(${dW<0?'--good':'--warn'})">${dW<0?'▼':'▲'} ${nf(Math.abs(dW))} kg</span>`:'')}
+    </div>
+    <div class="wp-q">${WPQ.map(([k,l])=>`<label>${l}<textarea rows="2" data-wpl="${mon}|${k}" placeholder="Escreva…">${esc(W[k]||'')}</textarea></label>`).join('')}</div></section>
+  <section style="margin-bottom:30px"><h2 class="label">2 · Atenção <span class="r"><small>escolha um dia da semana ${isoWeek(mon)}, conclua ou cancele</small></span></h2>
+    <div class="slot"><span>Atrasadas (${over.length})</span></div>
+    <ul class="rows">${over.map(arow).join('')||'<li class="empty">Nada atrasado 🎉</li>'}</ul>
+    <div class="slot"><span>Sem data · projetos de ${MES[+mon.slice(5,7)-1]} (${undated.length})</span></div>
+    <ul class="rows">${undated.map(arow).join('')||'<li class="empty">Nenhuma tarefa sem data nos projetos do mês</li>'}</ul>
+    ${noNext.length?`<div class="slot"><span>Metas sem próxima tarefa (${noNext.length})</span></div><ul class="rows">${noNext.map(g=>`<li class="row"><a class="txt" href="#meta-${g.id}">${esc(g.n)}</a><span class="meta">definir próxima tarefa ›</span></li>`).join('')}</ul>`:''}</section>
+  <section><h2 class="label">3 · Próxima semana</h2>
+    <div class="slot"><span>Prioridades da semana (até 3)</span></div>
+    <ul class="rows tl-tasks" data-dnd="wprio:${nk}" data-solo>${npr.map(t=>trow(t,{noStar:1,date:1})).join('')}${npr.length<3?`<li class="row ed ph" data-add="task" data-ctx="wprio:${nk}" role="button" tabindex="0">Adicionar prioridade</li>`:''}</ul>
+    <div class="wp-week">${nd7.map(d=>{ const ts=dayTasks(d).filter(t=>t.status!=='cancel'), ev=dayEvents(d);
+      return `<a class="wp-d${d===TODAY?' cur':''}" href="#dia-${d}"><b>${DAYN[pd(d).getDay()]} ${pd(d).getDate()}</b>${ev.length?`<small class="meta">📅 ${ev.length} evento${ev.length>1?'s':''}</small>`:''}<ul>${ts.slice(0,6).map(t=>`<li class="${t.status==='done'?'dn':''}">${esc(t.t)}</li>`).join('')}${ts.length>6?`<li class="meta">+${ts.length-6}</li>`:''}</ul>${!ts.length?'<small class="meta">livre</small>':''}</a>`; }).join('')}</div></section>`;
+};
 V.revisao = mo => {
   if(!/^\d{4}-\d{2}$/.test(mo)) mo = TODAY.slice(0,7);
   const [y,m] = mo.split('-').map(Number), last = iso(new Date(y,m,0)), first = mo+'-01';
@@ -4412,8 +4491,8 @@ function render(){
   if(/^nutri[?&]/.test(h)){ const nd=importNutriURL(h.slice(6)); history.replaceState(null,'',location.pathname+location.search+'#painel'); h='painel'; setTimeout(()=>toast(nd?'Nutrição de '+fmt(nd)+' registrada':'O link não trouxe números'),60); }
   if(h==='areas'){ history.replaceState(null,'',location.pathname+location.search+'#metas'); h='metas'; }
   let html, tab = h;
-  const m = h.match(/^(area|meta|projeto|revisao|dia)-(.+)$/);
-  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):m[1]==='area'&&m[2].split('-')[0]==='health'?'area-health':m[1]==='revisao'?'mes':'metas'; }
+  const m = h.match(/^(area|meta|projeto|revisao|dia|planejar)-(.+)$/);
+  if(m){ html = V[m[1]](m[2]); tab = m[1]==='dia'?(m[2]===TODAY?'hoje':'semana'):m[1]==='area'&&m[2].split('-')[0]==='health'?'area-health':m[1]==='revisao'?'mes':m[1]==='planejar'?'semana':'metas'; }
   else { html = (V[h]||V.hoje)(); if(!V[h]) tab='hoje'; if(h.startsWith('metas')) tab='metas'; }
   $('#view').innerHTML = html;
   if(FOPEN!=null){ const d=document.querySelectorAll('.fdrop')[FOPEN]; if(d) d.open=true; }
@@ -4552,6 +4631,8 @@ document.addEventListener('click', e => {
   const cwb = t.closest('[data-clwear]'); if(cwb){ const id=cwb.dataset.clwear, dd=(document.getElementById('cle-wd')||{}).value||TODAY; const had=((S.pieceWear||{})[dd]||[]).includes(id); clWearToggle(id,dd); render(); clDetail(id); toast(had?'Uso de '+fmt(dd)+' removido':'Uso registrado em '+fmt(dd)); return; }
   const lkb = t.closest('[data-lk]'); if(lkb){ e.preventDefault(); const [a,p1,p2]=lkb.dataset.lk.split('|'); lkAction(a,p1,p2); return; }
   const ctb = t.closest('[data-cltab]'); if(ctb){ CL.tab=ctb.dataset.cltab; render(); return; }
+  const wpm = t.closest('[data-wpmv]'); if(wpm){ const [id,d]=cutL(wpm.dataset.wpmv), x=S.tasks.find(y=>y.id===id); if(x){ x.date=d; if(x.status!=='todo') x.status='todo'; save(); render(); toast('Movida para '+fmt(d)); } return; }
+  const wps = t.closest('[data-wpst]'); if(wps){ const [id,st]=cutL(wps.dataset.wpst), x=S.tasks.find(y=>y.id===id); if(x){ x.status=st; save(); render(); toast(st==='done'?'Concluída':'Cancelada'); } return; }
   const bbo = t.closest('[data-bboff]'); if(bbo){ S.bbOff=+bbo.dataset.bboff; save(); render(); return; }
   const eyb = t.closest('[data-eye]'); if(eyb){ const k=eyb.dataset.eye; if(k==='health'){ S.heye=!S.heye; save(); render(); return; } S.eye=S.eye||{}; S.eye[k]=!eyeOn(k); save(); render(); return; }
   const clb = t.closest('[data-cl]'); if(clb){ e.preventDefault(); const [a,id]=clb.dataset.cl.split('|'); clAction(a,id); return; }
@@ -4768,6 +4849,7 @@ const onFormChange = e => {
   const id = e.target.id;
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
+  if(e.target.dataset && e.target.dataset.wpl){ const [mon,k]=e.target.dataset.wpl.split('|'); S.wplan=S.wplan||{}; const W=S.wplan[mon]=S.wplan[mon]||{}; const v=e.target.value; if(v.trim()) W[k]=v; else delete W[k]; if(!Object.keys(W).length) delete S.wplan[mon]; save(); return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
   if(id==='cl-url'){ coverPreview(); return; }
