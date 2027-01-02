@@ -703,6 +703,28 @@ table.fwt{min-width:980px}
 .gqadd input{width:100%;border:1px dashed var(--muted);background:transparent;padding:12px 14px;font-size:14px;border-radius:10px}
 .gqadd input:focus{border-style:solid;border-color:var(--accent);outline:none}
 .ginbox{margin-bottom:24px}
+.bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.bky{font:inherit;font-size:inherit;letter-spacing:inherit;text-transform:inherit;border:0;border-bottom:1px solid var(--line);background:none;color:var(--accent);cursor:pointer;padding:0 2px}
+.bkring{position:relative;width:86px;height:86px;flex:none;color:inherit;text-decoration:none;display:grid;place-items:center;text-align:center}
+.bkring svg{position:absolute;inset:0;transform:rotate(-90deg)}.bkring circle{fill:none;stroke-width:6}.bkring .bg{stroke:var(--track)}.bkring .fg{stroke:var(--accent);stroke-linecap:round}
+.bkring b{font-size:22px;font-weight:500;line-height:1;margin-top:10px}.bkring small{font-size:9px;color:var(--muted);line-height:1.2;margin-top:-14px}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px;margin-bottom:26px}
+.bk{background:none;border:0;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;position:relative;min-width:0;color:inherit;font:inherit}
+.bkc{position:relative;display:block;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:hsl(var(--bh,30) 28% 80%);box-shadow:inset 4px 0 0 rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.08);transition:transform .2s}
+.bk:hover .bkc{transform:translateY(-3px)}
+.bkc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bkph{position:absolute;inset:0;padding:10px 8px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;color:hsl(var(--bh,30) 30% 22%)}
+.bkph b{font-size:11.5px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.bkph small{font-size:9.5px;opacity:.8}
+.bk.st-lido .bkc{opacity:.75}.bk.st-quero .bkc{filter:saturate(.75)}
+.bktags{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.bktags i{font-style:normal;font-size:9.5px;background:rgba(255,255,255,.92);color:var(--fg);border-radius:9px;padding:1px 6px;box-shadow:0 1px 2px rgba(0,0,0,.12)}.bktags i.ok{color:var(--good)}
+.bkt{font-size:11.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkadd .bkc{background:var(--soft);box-shadow:none;border:1px dashed var(--line)}.bkadd .bkph{color:var(--muted)}.bkadd .bkph b{font-size:26px;font-weight:300}
+.bklists .row .txt{cursor:pointer}
+.bkdet{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:10px}.bkc.lg{width:96px}
+.bkseed{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.bkseed textarea{flex:1}
+.bklink{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);margin-top:10px}
+@media (max-width:560px){.bkgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.bkhead{flex-direction:column-reverse;align-items:stretch}.bkring{align-self:flex-end}}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:8px}
 .gcard{position:relative;border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:10px;padding:10px 12px 10px;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;background:var(--bg)}
 .gcard:hover{border-color:var(--tc)}
@@ -1200,7 +1222,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v77 · 01/01/2027';
+const APP_VERSION = 'v78 · 02/01/2027';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -2709,12 +2731,14 @@ V.leitura = () => {
   </div>`;
 };
 function bookForm(id){
-  const b = S.books.find(x=>x.id===id) || {id:'',t:'',a:'',pages:200,cur:0,status:'quero',nota:0,fim:''};
+  const nb = String(id||'').startsWith('new:'), b = (!nb && S.books.find(x=>x.id===id)) || {id:'',t:'',a:'',pages:200,cur:0,status:'quero',nota:0,fim:'',own:'',ano:nb?+id.slice(4):YR};
   return `<h2 id="mtitle">${b.id?'Editar livro':'Novo livro'}</h2><form class="form" id="f-book"><input type="hidden" id="fk-id" value="${b.id}">
     <label>Livro<input id="fk-t" required value="${esc(b.t)}"></label><label>Autor<input id="fk-a" value="${esc(b.a)}"></label>
     <div class="two"><label>Total de páginas<input id="fk-p" type="number" min="1" value="${b.pages}"></label><label>Página atual<input id="fk-c" type="number" min="0" value="${b.cur}"></label></div>
     <div class="two"><label>Status<select id="fk-s">${Object.entries(BST).map(([k,l])=>opt(k,l,b.status)).join('')}</select></label><label>Nota<select id="fk-n">${[0,1,2,3,4,5].map(n=>opt(String(n),n?'★'.repeat(n):'—',String(b.nota))).join('')}</select></label></div>
     <label>Concluído em<input id="fk-f" type="date" value="${b.fim||''}"></label>
+    <div class="two"><label>Posse<select id="fk-o">${[['','—'],...Object.entries(BOWN)].map(([k,l])=>opt(k,l,b.own||'')).join('')}</select></label><label>Estante do ano<input id="fk-y" type="number" min="2000" max="2100" value="${bookYear(b)||''}" placeholder="${YR}"></label></div>
+    <label>Capa <small class="meta">opcional · em branco busca sozinha no Open Library</small><input id="fk-cv" type="url" value="${esc(b.cover||'')}" placeholder="https://"></label>
     <div class="btns">${b.id?`<button type="button" class="ghost" data-delbook="${b.id}">Excluir</button>`:''}<button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
 function serieForm(i){
@@ -3622,21 +3646,82 @@ function gdFlush(){
   setTimeout(()=>toast(ok ? 'Guardado no Jardim 🌱' : dup ? 'Esse link já estava no Jardim' : 'Nada para guardar'), 80);
 }
 
+/* ---------- Jardim · Estante: livros por ano (mesmos dados de Livros & séries), posse (tenho/comprar), capas do Open Library e sementes ligadas ---------- */
+const BOWN = {tenho:'Tenho', comprar:'Quero comprar'};
+const bookYear = b => +b.ano || (b.fim ? +String(b.fim).slice(0,4) : 0);
+const bookIn = (b,y) => !y || bookYear(b)===y || (!bookYear(b) && b.status!=='lido' && y===YR);
+const bookSeeds = id => gd().notes.filter(n=>n.book===id);
+const bkHue = t => { let h=0; for(const c of String(t||'')) h=(h*31+c.charCodeAt(0))%360; return h; };
+/* capa: busca 1x por livro no Open Library (catálogo público e gratuito, sem IA); guarda o endereço no livro */
+let BK_COV = 0; const BK_SKIP = new Set();
+function bookCovers(list){ if(typeof fetch!=='function') return;
+  list.filter(b=>!b.cover && !b.coverTried && b.t && !BK_SKIP.has(b.id)).slice(0, Math.max(0,6-BK_COV)).forEach(async b=>{
+  BK_SKIP.add(b.id); BK_COV++; let ok = false;
+  try { const q = new URLSearchParams({title:b.t, limit:'1', fields:'cover_i'}); if(b.a) q.set('author', b.a);
+    const r = await fetch('https://openlibrary.org/search.json?'+q); if(r.ok){ const j = await r.json(), c = j.docs && j.docs[0] && j.docs[0].cover_i;
+      b.coverTried = true; ok = true; if(c) b.cover = 'https://covers.openlibrary.org/b/id/'+c+'-M.jpg'; }
+  } catch(_){ /* sem rede: tenta de novo na próxima vez que o app abrir */ }
+  BK_COV--; if(ok){ save(); if(b.cover && GD.tab==='estante' && /^jardim/.test(location.hash.slice(1)||'')) render(); } }); }
+/* "Quero comprar" entra na Wishlist de finanças (e sai quando deixa de ser) */
+function bookWish(b, gone){
+  const f = fwData(), i = f.items.findIndex(x=>x.book===b.id);
+  if(!gone && b.own==='comprar'){ const t = b.t+(b.a?' · '+b.a:'');
+    if(i<0) f.items.push({id:'fw'+nid(), t, cat:'Livros', loja:'', preco:null, prio:'', porque:'Estante do Jardim', notas:'', book:b.id}); else f.items[i].t = t; }
+  else if(i>=0) f.items.splice(i,1);
+}
+const bkCover = (b, cls='') => `<span class="bkc${cls}" style="--bh:${bkHue(b.t)}"><span class="bkph"><b>${esc(b.t)}</b>${b.a?`<small>${esc(b.a)}</small>`:''}</span>${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
+function gdShelf(){
+  const y = GD.shelfY===undefined ? YR : GD.shelfY, f = GD.shelfF||'';
+  const inY = S.books.filter(b=>bookIn(b,y));
+  const FIL = [['','Todos'],['tenho','Tenho'],['comprar','Comprar'],['quero','Quero ler'],['lendo','Lendo'],['lido','Lidos']];
+  const match = b => !f || (f==='tenho'||f==='comprar' ? b.own===f : b.status===f);
+  const order = {lendo:0,quero:1,lido:2}, list = inY.filter(match).sort((a,b)=>order[a.status]-order[b.status] || String(a.t).localeCompare(String(b.t)));
+  setTimeout(()=>bookCovers(list), 0);
+  const years = [...new Set([YR, YR+1, ...S.books.map(bookYear).filter(Boolean)])].sort();
+  const lidos = S.books.filter(b=>b.status==='lido' && b.fim && b.fim.startsWith(String(y||YR))).length, GOAL = 12, C = 2*Math.PI*34;
+  const lendo = inY.filter(b=>b.status==='lendo'), comprar = S.books.filter(b=>b.own==='comprar' && b.status!=='lido');
+  const meta = (y||YR)===YR ? S.projects.find(p=>p.id==='p31') : null;
+  return `<div class="bkhead"><div><h2 class="label">Estante <select class="bky" data-gdshy="1" aria-label="Ano"><option value="0"${!y?' selected':''}>todos os anos</option>${years.map(x=>`<option value="${x}"${x===y?' selected':''}>${x}</option>`).join('')}</select></h2>
+      <div class="clcats" role="group" aria-label="Filtro">${FIL.map(([k,l])=>`<button data-gdshf="${k}" aria-pressed="${f===k}">${l} <span>${inY.filter(b=>!k||(k==='tenho'||k==='comprar'?b.own===k:b.status===k)).length}</span></button>`).join('')}</div></div>
+    <a class="bkring" href="${meta?'#projeto-'+meta.id:'#leitura'}" title="${meta?'Abrir o projeto da meta':'Livros & séries'}"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="bg"/><circle cx="40" cy="40" r="34" class="fg" stroke-dasharray="${(C*Math.min(1,lidos/GOAL)).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${lidos}</b><small>de ${GOAL} livros<br>${y||YR}</small></a></div>
+  <div class="bkgrid">${list.map(b=>{ const ns=bookSeeds(b.id).length, pc=b.status==='lendo'&&b.pages?Math.round(b.cur/b.pages*100):0;
+      return `<button type="button" class="bk st-${b.status}" data-bk="open|${b.id}" title="${esc(b.t)}">${bkCover(b)}
+        <span class="bktags">${b.status==='lido'?'<i class="ok">✓</i>':b.status==='lendo'?`<i>${pc}%</i>`:''}${b.own==='comprar'?'<i>🛒</i>':''}${ns?`<i>🌱 ${ns}</i>`:''}</span>
+        <span class="bkt">${esc(b.t)}</span></button>`; }).join('')}
+    <button type="button" class="bk bkadd" data-bk="new|${y||YR}"><span class="bkc"><span class="bkph"><b>＋</b><small>Livro</small></span></span><span class="bkt">Adicionar</span></button></div>
+  <div class="grid2 bklists">
+    <section><h2 class="label">Lendo agora</h2><ul class="rows">${lendo.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">${esc(b.t)}<small class="meta"> · p. ${b.cur} de ${b.pages}</small></span><button class="add sm" data-pages="${b.id}|10">+10</button><button class="add sm" data-pages="${b.id}|25">+25</button></li>`).join('')||'<li class="empty">Nenhum livro em andamento</li>'}</ul></section>
+    <section><h2 class="label">Quero comprar <span class="r"><small>também na Wishlist</small></span></h2><ul class="rows">${comprar.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">${esc(b.t)}${b.a?`<small class="meta"> · ${esc(b.a)}</small>`:''}</span><button class="add sm" data-bk="own|${b.id}">Comprei</button></li>`).join('')||'<li class="empty">Nada na lista</li>'}</ul></section></div>`;
+}
+function bookDetail(id){
+  const b = S.books.find(x=>x.id===id); if(!b) return;
+  const ns = bookSeeds(id), free = gd().notes.filter(n=>!n.book).sort((a,c)=>gdStage(a)-gdStage(c));
+  const pc = b.pages ? Math.round(b.cur/b.pages*100) : 0;
+  openModal(`<div class="bkdet">${bkCover(b,' lg')}<div>
+      <h2 id="mtitle">${esc(b.t)}</h2>${b.a?`<p class="meta">${esc(b.a)}</p>`:''}
+      <p class="meta gdm"><span>${BST[b.status]||''}${b.status==='lendo'?' · '+pc+'%':''}</span>${b.own?`<span>${BOWN[b.own]}</span>`:''}${bookYear(b)?`<span>estante ${bookYear(b)}</span>`:''}${b.nota?`<span>${'★'.repeat(b.nota)}</span>`:''}</p>
+      ${b.status==='lendo'?`<p class="meta">página ${b.cur} de ${b.pages}</p>${pbar(pc)}<div class="btns" style="justify-content:flex-start"><button class="add sm" data-pages="${b.id}|10">+10 páginas</button><button class="add sm" data-pages="${b.id}|25">+25</button></div>`:''}</div></div>
+    <div class="gf"><h4>🌱 Sementes deste livro (${ns.length})</h4>
+      <ul class="gconn">${ns.map(n=>`<li><i class="gdot" style="background:${gCol(n.tema)}"></i><a href="#" data-gd="open|${n.id}">${GTYPE[n.tipo][1]} ${esc(n.t)}</a><button class="x" data-bk="unseed|${b.id}|${n.id}" aria-label="Desvincular ${esc(n.t)}">×</button></li>`).join('')||'<li class="meta">Nenhuma ainda</li>'}</ul>
+      <form class="form bkseed" id="f-bkseed"><input type="hidden" id="bks-b" value="${b.id}"><textarea id="bks-t" rows="2" placeholder="Nova semente: uma citação, ideia ou aprendizado do livro" required></textarea><button class="add sm">＋ Semente</button></form>
+      ${free.length?`<label class="bklink">Vincular semente do jardim<select data-bklink="${b.id}"><option value="">Escolher…</option>${free.map(n=>`<option value="${n.id}">${gdStage(n)===1?'🌱 ':''}${esc(String(n.t||'(sem título)').slice(0,70))}</option>`).join('')}</select></label>`:''}</div>
+    <div class="btns"><button type="button" class="ghost" data-close>Fechar</button><button class="primary" data-book="${b.id}">Editar livro</button></div>`);
+}
 /* ---------- visões ---------- */
 V.jardim = () => {
   setTimeout(gdHydrate, 0);
   const g = gd(), ns = g.notes, c = [0,0,0,0]; ns.forEach(n=>c[gdStage(n)]++);
-  const tabs = [['notas','Notas',ns.length],['mapa','Mapa',''],['apr','Aprendizado',ns.filter(n=>n.tipo==='apr').length],['rev','Revisão',gdRevDue()?'•':'']];
+  const tabs = [['notas','Notas',ns.length],['mapa','Mapa',''],['apr','Aprendizado',ns.filter(n=>n.tipo==='apr').length],['estante','Estante',S.books.length],['rev','Revisão',gdRevDue()?'•':'']];
   if(!tabs.some(([k])=>k===GD.tab)) GD.tab = 'notas';
   return `<div class="head"><div><h1>Jardim digital</h1><div class="sub">${ns.length} nota${ns.length===1?'':'s'} · 🌱 ${c[1]} semente${c[1]===1?'':'s'} · 🌿 ${c[2]} broto${c[2]===1?'':'s'} · 🌳 ${c[3]} árvore${c[3]===1?'':'s'}</div></div>
     <div class="actions"><button class="add" data-gd="help">Guardar pelo iPhone</button><button class="add" data-gd="themes">Temas</button><button class="add" data-gd="new">+ Guardar</button></div></div>
   <div class="cltabs" role="group" aria-label="Seção">${tabs.map(([k,l,n])=>`<button data-gdtab="${k}" aria-pressed="${GD.tab===k}">${l}${n!==''?` <span class="meta">${n}</span>`:''}</button>`).join('')}</div>
-  ${({notas:gdNotes, mapa:gdMap, apr:gdBank, rev:gdReview})[GD.tab]()}`;
+  ${({notas:gdNotes, mapa:gdMap, apr:gdBank, estante:gdShelf, rev:gdReview})[GD.tab]()}`;
 };
 function gdCard(n, small){
   const tm = GT(n.tema), st = gdStage(n), txt = n.resumo || n.desc || n.porque || '';
   return `<article class="gcard${small?' sm':''} st${st}" data-gd="open|${n.id}" role="button" tabindex="0" style="--tc:${gCol(n.tema)}">
-    <div class="gch"><span title="${GSTGN[st]}">${GSTG[st]}</span>${tm?`<span class="gtema">${esc(tm.n)}</span>`:'<span class="gtema none">sem tema</span>'}<span class="gtype">${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span></div>
+    <div class="gch"><span title="${GSTGN[st]}">${GSTG[st]}</span>${tm?`<span class="gtema">${esc(tm.n)}</span>`:'<span class="gtema none">sem tema</span>'}<span class="gtype">${GTYPE[n.tipo][1]} ${GTYPE[n.tipo][0]}</span>${n.book&&S.books.some(b=>b.id===n.book)?'<span class="gtype" title="Ligada a um livro">📚</span>':''}</div>
     ${(n.prints||[]).length?`<img class="gthumb" data-gdimg="${esc(n.prints[0].t)}" alt="">`:''}<b>${esc(n.t||'(sem título)')}</b>${!small&&txt?`<p>${esc(txt.slice(0,180))}${txt.length>180?'…':''}</p>`:''}
     <small>${[n.site, n.tipo==='apr'&&n.fnome?esc(n.fnome):'', fmt(n.created), (n.links||[]).length?(n.links.length+' conex'+(n.links.length===1?'ão':'ões')):'', n.aplic?'✓ aplicado':''].filter(Boolean).join(' · ')}</small></article>`;
 }
@@ -3770,6 +3855,7 @@ function gdDetail(id){
     ${f(n.tipo==='apr'?'Ideia principal':n.tipo==='ideia'?'Sua ideia':'Resumo', n.resumo)}${f('Por que vale guardar', n.porque)}
     ${f('Fonte', [n.ftipo, n.fnome].filter(Boolean).join(' · '))}${f('Como aplicar', n.aplicar)}
     ${n.aplic?`<div class="gf gapl"><h4>🌳 Aplicado em ${fmt(n.aplic.d)} <button class="add sm" data-gd="unapply|${n.id}">Desfazer</button></h4>${n.aplic.txt?`<p>${esc(n.aplic.txt)}</p>`:''}</div>`:''}
+    ${(bk=>bk?`<div class="gf"><h4>📚 Livro</h4><p><a href="#" data-bk="open|${bk.id}">${esc(bk.t)}</a>${bk.a?' · '+esc(bk.a):''}</p></div>`:'')(n.book&&S.books.find(b=>b.id===n.book))}
     ${tk?`<div class="gf"><h4>Tarefa</h4><p><a href="#" data-open="${tk.id}">${esc(tk.t)}</a> · ${tk.status==='done'?'concluída':tk.date?fmt(tk.date):'sem data'}</p></div>`:''}
     <div class="gf"><h4>Conexões</h4>${gdLinked(n).length?`<ul class="gconn">${gdLinked(n).map(o=>`<li><i class="gdot" style="background:${gCol(o.tema)}"></i><a href="#" data-gd="open|${o.id}">${GTYPE[o.tipo][1]} ${esc(o.t)}</a><button class="x" data-gd="unlink|${n.id}|${o.id}" aria-label="Desconectar ${esc(o.t)}">×</button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma ainda</p>'}</div>
     ${(s=>s.length?`<div class="gf gsug"><h4>Talvez conecte com</h4><ul class="gconn">${s.map(({o,sh})=>`<li><i class="gdot" style="background:${gCol(o.tema)}"></i><a href="#" data-gd="open|${o.id}">${GTYPE[o.tipo][1]} ${esc(o.t)}<small class="meta"> · em comum: ${esc(sh.slice(0,3).join(', '))}</small></a><button class="add sm" data-gd="link|${n.id}|${o.id}">Conectar</button></li>`).join('')}</ul></div>`:'')(gdSuggestLinks(n))}
@@ -4536,7 +4622,7 @@ document.addEventListener('click', e => {
   const tf = t.closest('[data-trip]'); if(tf){ openModal(tripForm(tf.dataset.trip)); return; }
   const pg = t.closest('[data-pages]'); if(pg){ const [id,n]=pg.dataset.pages.split('|'); const b=S.books.find(x=>x.id===id); const add=Math.min(+n,b.pages-b.cur); b.cur+=add; S.pagesLog[TODAY]=(S.pagesLog[TODAY]||0)+add; if(b.cur>=b.pages){ b.status='lido'; b.fim=TODAY; } save(); render(); return; }
   const bk = t.closest('[data-book]'); if(bk){ openModal(bookForm(bk.dataset.book)); return; }
-  const dbk = t.closest('[data-delbook]'); if(dbk){ S.books=S.books.filter(b=>b.id!==dbk.dataset.delbook); save(); closeModal(); render(); return; }
+  const dbk = t.closest('[data-delbook]'); if(dbk){ const ob=S.books.find(b=>b.id===dbk.dataset.delbook); if(ob){ bookWish(ob,1); gd().notes.forEach(n=>{ if(n.book===ob.id) delete n.book; }); } S.books=S.books.filter(b=>b.id!==dbk.dataset.delbook); save(); closeModal(); render(); return; }
   const se = t.closest('[data-serie]'); if(se){ openModal(serieForm(se.dataset.serie)); return; }
   const ck = t.closest('[data-check]');
   if(ck && ck.dataset.rerender){ const task=S.tasks.find(x=>x.id===ck.dataset.check); task.status='done'; save();
@@ -4620,6 +4706,13 @@ document.addEventListener('click', e => {
   if(t.closest('[data-bbsync]')){ bbSync(true); return; }
   const rl = t.closest('[data-rollday]'); if(rl){ rollDay(rl.dataset.rollday); return; }
   const drw = t.closest('[data-drawer]'); if(drw){ const a=drw.dataset.drawer; if(a==='open'){ openDrawer(); return; } if(a==='close'){ e.preventDefault(); closeDrawer(true); return; } if(a==='go'){ closeDrawer(); if(drw.getAttribute('href')===location.hash){ e.preventDefault(); render(); } window.scrollTo(0,0); return; } }
+  const bkb = t.closest('[data-bk]'); if(bkb){ e.preventDefault(); const [a,id,id2]=bkb.dataset.bk.split('|'), b=S.books.find(x=>x.id===id);
+    if(a==='new'){ openModal(bookForm('new:'+id)); return; }
+    if(a==='open'){ bookDetail(id); return; }
+    if(a==='own' && b){ b.own='tenho'; bookWish(b); save(); render(); toast('Foi para "Tenho" e saiu da Wishlist'); return; }
+    if(a==='unseed'){ const n=GN(id2); if(n) delete n.book; save(); render(); bookDetail(id); return; }
+    return; }
+  const shf = t.closest('[data-gdshf]'); if(shf){ GD.shelfF=shf.dataset.gdshf; render(); return; }
   const gtb = t.closest('[data-gdtab]'); if(gtb){ GD.tab=gtb.dataset.gdtab; render(); return; }
   const gtm = t.closest('[data-gdtema]'); if(gtm){ GD.tema=gtm.dataset.gdtema; render(); return; }
   const gtg = t.closest('[data-gdtema-go]'); if(gtg){ GD.tab='notas'; GD.tema=gtg.dataset.gdtemaGo; GD.tipo='apr'; render(); window.scrollTo(0,0); return; }
@@ -4729,9 +4822,13 @@ document.addEventListener('submit', async e => {
   if(f.id==='f-recipe' && v('fr-id')){ const r=S.recipes.find(x=>x.id===v('fr-id')); Object.assign(r,{n:v('fr-n'),meal:v('fr-m'),ing:v('fr-i').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,s]=l.split('|').map(x=>x.trim()); return [n, SECS.includes(s)?s:'Mercearia'];})}); }
   else if(f.id==='f-recipe'){ S.recipes.push({id:'r'+Date.now(),n:v('fr-n'),meal:v('fr-m'),ing:v('fr-i').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,s]=l.split('|').map(x=>x.trim()); return [n, SECS.includes(s)?s:'Mercearia'];})}); }
   if(f.id==='f-trip'){ const tr=S.trips[v('ftr-id')]; let a=v('ftr-ida'), b=v('ftr-volta'); if(b<a)[a,b]=[b,a]; Object.assign(tr,{dest:v('ftr-dest'),ida:a,volta:b}); }
+  if(f.id==='f-bkseed'){ const bid=v('bks-b'), b=S.books.find(x=>x.id===bid), txt=v('bks-t').trim(); if(b&&txt){ const n=gdNew({tipo:'apr', t:txt.split('\n')[0].slice(0,90), resumo:txt, ftipo:'Livro', fnome:b.t, book:bid}); gd().notes.unshift(n); save(); render(); bookDetail(bid); toast('Semente guardada no jardim 🌱'); } return; }
   if(f.id==='f-book'){ let b=S.books.find(x=>x.id===v('fk-id')); if(!b){ b={id:'b'+Date.now()}; S.books.push(b); }
-    const pages=Math.max(1,+v('fk-p')||1), st=v('fk-s'); Object.assign(b,{t:v('fk-t'),a:v('fk-a'),pages,cur:Math.min(pages,+v('fk-c')||0),status:st,nota:+v('fk-n')||0,fim:v('fk-f')||(st==='lido'?TODAY:null)});
-    if(st==='lido') b.cur=pages; }
+    const pages=Math.max(1,+v('fk-p')||1), st=v('fk-s'), t0=b.t, a0=b.a, cv=v('fk-cv').trim(); Object.assign(b,{t:v('fk-t'),a:v('fk-a'),pages,cur:Math.min(pages,+v('fk-c')||0),status:st,nota:+v('fk-n')||0,fim:v('fk-f')||(st==='lido'?TODAY:null),own:v('fk-o'),ano:+v('fk-y')||null});
+    if(st==='lido') b.cur=pages;
+    if(cv) { b.cover=cv; } else if(b.cover!==undefined && (!cv || b.t!==t0 || b.a!==a0)) { delete b.cover; delete b.coverTried; }
+    if(!b.cover) { delete b.coverTried; BK_SKIP.delete(b.id); setTimeout(()=>bookCovers([b]), 50); }
+    bookWish(b); }
   if(f.id==='f-serie'){ const i=v('fs-i'); const s={t:v('fs-t'),onde:v('fs-o'),status:v('fs-s'),nota:+v('fs-n')||0}; if(i==='') S.series.push(s); else S.series[+i]=s; }
   const cover = (f.id==='f-goal'||f.id==='f-proj') ? await readCover(document.getElementById('fx-cover')) : null;
   const rmCover = (document.getElementById('fx-rm')||{}).checked;
@@ -4849,6 +4946,8 @@ const onFormChange = e => {
   const id = e.target.id;
   if(e.type==='change' && e.target.dataset && e.target.dataset.startfrom){ S.startFrom = e.target.value || ''; save(); render(); toast(S.startFrom ? 'Contagem a partir de '+fdate(S.startFrom) : 'Contagem desde 1º de janeiro'); return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.bioimp){ const f=e.target.files&&e.target.files[0]; if(f) bioImport(f); e.target.value=''; return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.gdshy){ GD.shelfY=+e.target.value; render(); return; }
+  if(e.type==='change' && e.target.dataset && e.target.dataset.bklink){ const n=GN(e.target.value), bid=e.target.dataset.bklink, b=S.books.find(x=>x.id===bid); if(n&&b){ n.book=bid; if(!n.fnome){ n.ftipo=n.ftipo||'Livro'; n.fnome=b.t; } save(); render(); bookDetail(bid); toast('Semente ligada ao livro'); } return; }
   if(e.target.dataset && e.target.dataset.wpl){ const [mon,k]=e.target.dataset.wpl.split('|'); S.wplan=S.wplan||{}; const W=S.wplan[mon]=S.wplan[mon]||{}; const v=e.target.value; if(v.trim()) W[k]=v; else delete W[k]; if(!Object.keys(W).length) delete S.wplan[mon]; save(); return; }
   if(e.target.dataset && e.target.dataset.imp){ const [i,k]=e.target.dataset.imp.split('|'); const g=(CL.imp||[]).find(x=>x.i===+i); if(g) g[k]=e.target.value; return; }
   if(e.type==='change' && e.target.dataset && e.target.dataset.gdprint){ const fl=[...(e.target.files||[])], k=e.target.dataset.gdprint; e.target.value=''; if(k==='new') gdNewPrints(fl); else gdPrintTo(k, fl); return; }
