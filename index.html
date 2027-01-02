@@ -706,6 +706,10 @@ table.fwt{min-width:980px}
 .bkst{margin-top:6px}.bkst button{font-size:9.5px}
 .mdc .bkph{justify-content:flex-end;text-align:left;padding:10px 9px}.mdi{font-style:normal;font-size:22px;position:absolute;top:10px;left:9px}
 .mdc .bkph b{-webkit-line-clamp:4}
+.mdlist{margin:18px 0 8px}.mdlist .label{display:flex;align-items:center}.mdlist .label .r{margin-left:auto}
+.mdr .mdic{font-size:17px;width:24px;text-align:center;flex:none}.mdr .txt{flex:1;min-width:0;cursor:pointer}.mdr .txt small{display:block;margin-top:1px}
+.mdr.st-visto .txt{opacity:.6}.mdr.st-visto .txt{text-decoration:none}.mdok{color:var(--ok,#3a8f5c);font-weight:600;width:42px;text-align:center}
+.mddet{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.mdbig{font-size:38px;line-height:1}.mddet>div{flex:1;min-width:0}
 .bkp{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-3px}
 .bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 .bky{font:inherit;font-size:inherit;letter-spacing:inherit;text-transform:inherit;border:0;border-bottom:1px solid var(--line);background:none;color:var(--accent);cursor:pointer;padding:0 2px}
@@ -1226,7 +1230,7 @@ const fmt = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 /* feriados nacionais fixos + Campinas (8/12); móveis de 2026–2028 */
 const HOL = (()=>{ const h={}; for(let y=2026;y<=2030;y++){ Object.entries({'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'N. Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-08':'N. Sra. da Conceição (Campinas)','12-25':'Natal'}).forEach(([md,n])=>h[y+'-'+md]=n); }
   Object.assign(h,{'2026-02-16':'Carnaval','2026-02-17':'Carnaval','2026-04-03':'Sexta-feira Santa','2026-06-04':'Corpus Christi','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-05-27':'Corpus Christi','2028-02-28':'Carnaval','2028-02-29':'Carnaval','2028-04-14':'Sexta-feira Santa','2028-06-15':'Corpus Christi'}); return h; })();
-const APP_VERSION = 'v79 · 02/01/2027';
+const APP_VERSION = 'v80 · 02/01/2027';
 const nid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h>>>0)%1000)/1000; };
 
@@ -3651,9 +3655,9 @@ function gdFlush(){
 }
 
 /* ---------- Biblioteca: documentários, TED, podcasts… continuam sendo TAREFAS (contam no projeto), marcadas com t.media ---------- */
-const MT = {doc:['Documentário','🎬',200], ted:['TED','🎤',0], pod:['Podcast','🎧',275], video:['Vídeo','▶️',330], curso:['Curso','🎓',150]};
-const MT_RX = /^\s*(document[aá]rios?|ted(?:\s*talks?)?|pod\s*casts?|v[ií]deos?|cursos?)\s*[:\-–]\s*/i;
-const mtKey = w => { w = nrm(w); return w.startsWith('doc')?'doc':w.startsWith('ted')?'ted':w.startsWith('pod')?'pod':w.startsWith('vid')?'video':'curso'; };
+const MT = {doc:['Documentário','🎬',200], filme:['Filme','🍿',15], ted:['TED','🎤',0], pod:['Podcast','🎧',275], video:['Vídeo','▶️',330], curso:['Curso','🎓',150]};
+const MT_RX = /^\s*(document[aá]rios?|filmes?|ted(?:\s*talks?)?|pod\s*casts?|v[ií]deos?|cursos?)\s*[:\-–]\s*/i;
+const mtKey = w => { w = nrm(w); return w.startsWith('doc')?'doc':w.startsWith('film')?'filme':w.startsWith('ted')?'ted':w.startsWith('pod')?'pod':w.startsWith('vid')?'video':'curso'; };
 const mTitle = t => String(t.t||'').replace(MT_RX,'') || t.t;
 /* tarefa com "Documentário:", "Ted Talk:", "Pod cast:"… no começo entra sozinha na Biblioteca */
 function mediaTag(){ let ch = false; S.tasks.forEach(t=>{ if(t.media && t.status==='done' && !t.fim){ t.fim = t.doneAt||TODAY; ch = true; } if(!t.media){ const m = String(t.t||'').match(MT_RX); if(m){ t.media = mtKey(m[1]); ch = true; } } }); return ch; }
@@ -3667,7 +3671,7 @@ const linkName = l => { if(!l) return ''; const [k,id] = [l.slice(0,1), l.slice(
 function mediaDetail(id){
   const t = S.tasks.find(x=>x.id===id); if(!t) return;
   const ns = mediaSeeds(id), free = gd().notes.filter(n=>!n.media && !n.book).sort((a,c)=>gdStage(a)-gdStage(c)), st = mStage(t);
-  openModal(`<div class="bkdet">${mCover(t,' lg')}<div>
+  openModal(`<div class="mddet"><span class="mdbig" aria-hidden="true">${(MT[t.media]||MT.video)[1]}</span><div>
       <h2 id="mtitle">${esc(mTitle(t))}</h2>
       <p class="meta gdm"><span>${(MT[t.media]||MT.video)[1]} ${(MT[t.media]||MT.video)[0]}</span>${t.fim?`<span>visto em ${fmt(t.fim)}</span>`:''}</p>
       <div class="statusbar" role="group" aria-label="Status">${Object.entries(MST).map(([k,l])=>`<button data-md="st|${esc(t.id)}|${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
@@ -3683,9 +3687,9 @@ function mediaForm(id, tipo){
   const t = id && S.tasks.find(x=>x.id===id) || {id:'', t:'', media:tipo||'doc', murl:'', link:'', cover:''};
   return `<h2 id="mtitle">${t.id?'Editar item':'Novo item na Biblioteca'}</h2><form class="form" id="f-media"><input type="hidden" id="fm2-id" value="${esc(t.id)}">
     <div class="two"><label>Tipo<select id="fm2-k">${Object.entries(MT).map(([k,[l,ic]])=>opt(k,ic+' '+l,t.media)).join('')}</select></label><label>Título<input id="fm2-t" required value="${esc(t.id?mTitle(t):'')}"></label></div>
-    <label>Link <small class="meta">opcional · YouTube, TED, Spotify…</small><input id="fm2-u" type="url" value="${esc(t.murl||'')}" placeholder="https://"></label>
+    <label>Link / referência <small class="meta">opcional · YouTube, TED, Netflix, Spotify…</small><input id="fm2-u" type="url" value="${esc(t.murl||'')}" placeholder="https://"></label>
     <label>Projeto ou meta<select id="fm2-l">${linkOptions(t.link||'')}</select></label>
-    <label>Capa <small class="meta">opcional · link de uma imagem</small><input id="fm2-c" type="url" value="${esc(t.cover||'')}" placeholder="https://"></label>
+<input type="hidden" id="fm2-c" value="${esc(t.cover||'')}">
     <p class="pcap">Fica também como tarefa sem data no projeto escolhido: marcar como visto conclui a tarefa, e vice-versa.</p>
     <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button class="primary">Salvar</button></div></form>`;
 }
@@ -3734,19 +3738,16 @@ function gdShelf(){
       <div class="clcats" role="group" aria-label="Tipo">${TYP.map(([kk,l,n])=>`<button data-gdshk="${kk}" aria-pressed="${k===kk}">${l} <span>${n}</span></button>`).join('')}</div>
       <div class="clcats bkst" role="group" aria-label="Status">${FIL.map(([kk,l])=>`<button data-gdshf="${kk}" aria-pressed="${f===kk}">${l}</button>`).join('')}</div></div>
     <a class="bkring" href="${meta?'#projeto-'+meta.id:'#leitura'}" title="${meta?'Abrir o projeto da meta de livros':'Livros & séries'}"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="bg"/><circle cx="40" cy="40" r="34" class="fg" stroke-dasharray="${(C*Math.min(1,lidos/GOAL)).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${lidos}</b><small>de ${GOAL} livros<br>${y||YR}</small></a></div>
-  <div class="bkgrid">${bl.map(b=>{ const ns=bookSeeds(b.id).length, pc=b.status==='lendo'&&b.pages?Math.round(b.cur/b.pages*100):0;
+  ${isB?`<div class="bkgrid">${bl.map(b=>{ const ns=bookSeeds(b.id).length, pc=b.status==='lendo'&&b.pages?Math.round(b.cur/b.pages*100):0;
       return `<button type="button" class="bk st-${b.status}" data-bk="open|${b.id}" title="${esc(b.t)}">${bkCover(b)}
         <span class="bktags">${b.status==='lido'?'<i class="ok">✓</i>':b.status==='lendo'?`<i>${pc}%</i>`:''}${b.own==='comprar'?'<i>🛒</i>':''}${ns?`<i>🌱 ${ns}</i>`:''}</span>
         <span class="bkt">${esc(b.t)}</span></button>`; }).join('')}
-    ${ml.map(t=>{ const ns=mediaSeeds(t.id).length, st=mStage(t), ln=linkName(t.link);
-      return `<button type="button" class="bk st-${st==='visto'?'lido':st==='vendo'?'lendo':'quero'}" data-md="open|${esc(t.id)}" title="${esc(mTitle(t))}">${mCover(t)}
-        <span class="bktags">${st==='visto'?'<i class="ok">✓</i>':st==='vendo'?'<i>▶</i>':''}${ns?`<i>🌱 ${ns}</i>`:''}</span>
-        <span class="bkt">${esc(mTitle(t))}</span>${ln?`<small class="bkp">${esc(ln)}</small>`:''}</button>`; }).join('')}
-    <button type="button" class="bk bkadd" data-${k==='livro'?'bk="new|'+(y||YR)+'"':'md="new|'+(k||'doc')+'"'}><span class="bkc"><span class="bkph"><b>＋</b><small>${k==='livro'?'Livro':k?MT[k][0]:'Item'}</small></span></span><span class="bkt">Adicionar</span></button>
-    ${k===''?`<button type="button" class="bk bkadd" data-bk="new|${y||YR}"><span class="bkc"><span class="bkph"><b>＋</b><small>Livro</small></span></span><span class="bkt">Adicionar livro</span></button>`:''}</div>
-  <div class="grid2 bklists">
-    <section><h2 class="label">Em andamento</h2><ul class="rows">${lendo.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">📚 ${esc(b.t)}<small class="meta"> · p. ${b.cur} de ${b.pages}</small></span><button class="add sm" data-pages="${b.id}|10">+10</button><button class="add sm" data-pages="${b.id}|25">+25</button></li>`).join('')}${vendo.map(t=>`<li class="row"><span class="txt" data-md="open|${esc(t.id)}" role="button" tabindex="0">${(MT[t.media]||MT.video)[1]} ${esc(mTitle(t))}</span><button class="add sm" data-md="st|${esc(t.id)}|visto">Vi ✓</button></li>`).join('')}${!lendo.length&&!vendo.length?'<li class="empty">Nada em andamento</li>':''}</ul></section>
-    <section><h2 class="label">Quero comprar <span class="r"><small>livros · também na Wishlist</small></span></h2><ul class="rows">${comprar.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">${esc(b.t)}${b.a?`<small class="meta"> · ${esc(b.a)}</small>`:''}</span><button class="add sm" data-bk="own|${b.id}">Comprei</button></li>`).join('')||'<li class="empty">Nada na lista</li>'}</ul></section></div>`;
+    <button type="button" class="bk bkadd" data-bk="new|${y||YR}"><span class="bkc"><span class="bkph"><b>＋</b><small>Livro</small></span></span><span class="bkt">Adicionar livro</span></button></div>`:''}
+  ${k==='livro'?'':`<section class="mdlist"><h2 class="label">Para ver e ouvir <span class="r"><button class="add sm" data-md="new|${k||'doc'}">＋ Item</button></span></h2><ul class="rows">${ml.map(t=>{ const ns=mediaSeeds(t.id).length, st=mStage(t), ln=linkName(t.link), [l,ic]=MT[t.media]||MT.video;
+      return `<li class="row mdr st-${st}"><span class="mdic" title="${l}" aria-hidden="true">${ic}</span><span class="txt" data-md="open|${esc(t.id)}" role="button" tabindex="0">${esc(mTitle(t))}<small class="meta">${[l, ln, st==='vendo'?'vendo':'', st==='visto'&&t.fim?'visto em '+fmt(t.fim):'', ns?'🌱 '+ns:''].filter(Boolean).map(x=>' · '+esc(x)).join('').slice(3)}</small></span>${t.murl?`<a class="add sm" href="${esc(t.murl)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(mTitle(t))}">▶ Abrir</a>`:''}${st==='visto'?'<span class="mdok" aria-label="Visto">✓</span>':`<button class="add sm" data-md="st|${esc(t.id)}|visto">Vi ✓</button>`}</li>`; }).join('')||'<li class="empty">Nada por aqui</li>'}</ul></section>`}
+  ${isB?`<div class="grid2 bklists">
+    <section><h2 class="label">Em andamento</h2><ul class="rows">${lendo.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">📚 ${esc(b.t)}<small class="meta"> · p. ${b.cur} de ${b.pages}</small></span><button class="add sm" data-pages="${b.id}|10">+10</button><button class="add sm" data-pages="${b.id}|25">+25</button></li>`).join('')}${!lendo.length?'<li class="empty">Nada em andamento</li>':''}</ul></section>
+    <section><h2 class="label">Quero comprar <span class="r"><small>livros · também na Wishlist</small></span></h2><ul class="rows">${comprar.map(b=>`<li class="row"><span class="txt" data-bk="open|${b.id}" role="button" tabindex="0">${esc(b.t)}${b.a?`<small class="meta"> · ${esc(b.a)}</small>`:''}</span><button class="add sm" data-bk="own|${b.id}">Comprei</button></li>`).join('')||'<li class="empty">Nada na lista</li>'}</ul></section></div>`:''}`;
 }
 function bookDetail(id){
   const b = S.books.find(x=>x.id===id); if(!b) return;
